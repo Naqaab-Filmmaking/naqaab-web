@@ -1,0 +1,20 @@
+import Image from "next/image";
+import Link from "next/link";
+
+export function MaskMark({ size = 36, className = "" }: { size?: number; className?: string }) {
+  return <Image src="/media/brand/mask.png" alt="" width={size} height={size} className={className} priority />;
+}
+
+export function Logo({ compact = false }: { compact?: boolean }) {
+  return (
+    <Link href="/" className="group flex items-center gap-2.5" aria-label="Naqaab Filmmaking, home">
+      <MaskMark size={34} className="transition-transform duration-500 group-hover:-rotate-6" />
+      {!compact && (
+        <span className="flex flex-col leading-none">
+          <span className="type-wide text-[17px] font-black tracking-[0.04em]">NAQAAB</span>
+          <span className="mt-1 text-[8px] font-semibold tracking-[0.42em] text-ink-300">FILMMAKING</span>
+        </span>
+      )}
+    </Link>
+  );
+}

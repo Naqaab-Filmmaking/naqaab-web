@@ -1,0 +1,19 @@
+# Security
+
+## Reporting a vulnerability
+
+Please **don't open a public issue**. Email the club at naqaabfilms.mit@manipal.edu with the subject "Security", or message the project lead directly. Include the page/endpoint, steps to reproduce and the impact. We aim to reply within 3 days.
+
+## What we protect
+
+- **Personal data** from the waitlist and event registrations (name, email, phone, college). It lives in Supabase, accessed only server-side with the service role key. Never log it, never expose it to the browser, never commit exports.
+- **Secrets:** `AUTH_SECRET`, `SUPABASE_SERVICE_ROLE_KEY`, `SANITY_REVALIDATE_SECRET`, Sanity tokens. Only in Vercel env vars and local `.env.local`. Rotate immediately if one is ever committed or shared.
+- **Member sessions:** HMAC-signed cookies; `httpOnly`, `secure` in production, `sameSite=lax`.
+- **Demo accounts** are refused in production unless `ALLOW_DEMO_LOGIN=true`, which must never be set on the live site.
+
+## Practices
+
+- Validate every input on the server; return field-level errors, never stack traces.
+- Webhooks verify signatures (`/api/revalidate` uses `parseBody` with the shared secret).
+- Dependabot alerts and security updates stay enabled; review them weekly.
+- Access is least-privilege: Sanity editors get Editor/Contributor roles, not Administrator; Supabase keys are shared only with maintainers.
