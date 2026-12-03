@@ -169,7 +169,7 @@ function WordReveal({ children }: { children: React.ReactNode }) {
 
 function Marquee({ items, reverse = false, outline = false }: { items: string[]; reverse?: boolean; outline?: boolean }) {
   return (
-    <div className="overflow-hidden">
+    <div className="overflow-hidden md:[mask-image:linear-gradient(to_right,transparent_100px,#000_160px)]">
       <div className={`flex w-max gap-10 whitespace-nowrap ${reverse ? "marquee-reverse" : "marquee"}`}>
         {[...items, ...items].map((c, i) => (
           <span

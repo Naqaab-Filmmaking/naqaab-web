@@ -75,7 +75,7 @@ export function RegisterPanel({ event: e }: { event: ClubEvent }) {
       </div>
 
       {/* Phone bottom bar (sits above the tab bar) */}
-      <div className="fixed inset-x-0 bottom-[64px] z-30 flex items-center justify-between gap-4 border-t border-white/10 bg-ink-900/95 px-5 py-3 backdrop-blur-xl md:bottom-0 lg:hidden">
+      <div data-booking-bar className="fixed inset-x-0 bottom-[64px] z-30 flex items-center justify-between gap-4 border-t border-white/10 bg-ink-900/95 px-5 py-3 backdrop-blur-xl md:bottom-0 lg:hidden">
         <div className="min-w-0">
           <p className={cn("truncate font-bold", expired && "text-alert-soft")}>{price}</p>
           <p className="truncate text-xs text-ink-400">{dateStrip(e)}</p>

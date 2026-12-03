@@ -11,7 +11,7 @@ import { ExperienceToggle } from "./ExperienceToggle";
 import { logout } from "@/app/actions";
 import { cn } from "@/lib/cn";
 
-export type TopBarMember = { name: string; department: string } | null;
+export type TopBarMember = { name: string; role: string } | null;
 type Panel = "bookmark" | "profile" | null;
 
 /**
@@ -133,7 +133,7 @@ export function TopBar({ member }: { member: TopBarMember }) {
                         <span className="grid size-10 place-items-center rounded-full bg-gradient-to-br from-gold to-gold-deep font-bold text-ink-950">{initials}</span>
                         <div>
                           <p className="font-semibold leading-tight">{member.name}</p>
-                          <p className="text-xs text-ink-400">{member.department} · Club member</p>
+                          <p className="text-xs text-ink-400">{member.role}</p>
                         </div>
                       </div>
                       <div className="my-1 h-px bg-white/8" />

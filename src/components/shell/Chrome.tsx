@@ -30,7 +30,7 @@ export async function SessionChrome() {
   return (
     <ChromeView
       role={role}
-      member={member ? { name: member.name, department: member.department } : null}
+      member={member ? { name: member.name, role: member.role } : null}
       announcement={activeAnnouncement(role, new Date(), await getAnnouncements())}
     />
   );

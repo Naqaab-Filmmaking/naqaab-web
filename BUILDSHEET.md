@@ -195,6 +195,14 @@ Waitlist table + CSV export; event registrations per event (count, CSV, door che
 
 ## 10. Change log
 
+### 2026-12-03 (v1.14 — overlaps fixed, member directory)
+
+- **Member home:** the three cards sit below the banner instead of on top of its buttons.
+- **Banner:** text has its own space at every size (beside the picture from 1280px, below it on smaller screens) and words inside photos no longer show through.
+- **Other overlaps:** moving craft names behind the side menu, and the footer behind the booking bar on event pages.
+- **`/members`:** everyone's name and role (Board position, Mancom or Workcom) with search and filters. Opened from **View all members** in the Team section. Members only; guests are sent to login.
+- **Profile menu:** shows the member's name and role.
+
 ### 2026-12-03 (v1.13 — member database)
 
 - **Normalised tables** in `supabase/schema.sql`: `members`, `member_terms` (one row per person per academic year), `member_departments`, `member_skills`, `member_accounts`. Phone and registration numbers, gender, college and year of study are left out.

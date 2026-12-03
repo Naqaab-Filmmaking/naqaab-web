@@ -1,13 +1,27 @@
+import { ArrowRight } from "lucide-react";
 import Image from "next/image";
+import Link from "next/link";
 import { Stagger, StaggerItem } from "@/components/motion/Reveal";
 import { initials, type Person } from "@/content/people";
 import { Section, SectionHeading, type Tone } from "./Section";
 
-export function Team({ tone, team }: { tone: Tone; team: Person[] }) {
+export function Team({ tone, team, guest }: { tone: Tone; team: Person[]; guest: boolean }) {
   return (
     <Section id="team" tone={tone}>
       <div className="gutter">
-        <SectionHeading tone={tone} eyebrow="The team" title="The people behind the mask." sub="The board and coordinators who run Naqaab." />
+        <SectionHeading
+          tone={tone}
+          eyebrow="The team"
+          title="The people behind the mask."
+          sub="The board and coordinators who run Naqaab."
+          aside={
+            !guest && (
+              <Link href="/members" className="group inline-flex items-center gap-2 font-semibold text-gold">
+                View all members <ArrowRight size={18} className="nudge" />
+              </Link>
+            )
+          }
+        />
         <Stagger className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-5">
           {team.map((p) => (
             <StaggerItem key={p.name} className="group rounded-3xl border border-white/8 bg-white/[0.035] p-6 transition-colors duration-500 hover:border-gold/40">

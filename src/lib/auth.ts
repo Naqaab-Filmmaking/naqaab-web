@@ -18,7 +18,7 @@ export type Member = {
   id: string;
   name: string;
   email: string;
-  department: string; // title shown in the profile menu, e.g. "President"
+  role: string; // shown under the name: a board position, "Mancom" or "Workcom"
 };
 
 type DemoMember = Member & { password: string };
@@ -28,14 +28,14 @@ const DEMO_MEMBERS: DemoMember[] = [
     id: "demo-president",
     name: "Tharun Adithyan",
     email: "president@naqaab.demo",
-    department: "Board",
+    role: "President",
     password: "naqaab-demo",
   },
   {
     id: "demo-member",
     name: "Demo Member",
     email: "member@naqaab.demo",
-    department: "Cinematography",
+    role: "Workcom",
     password: "naqaab-demo",
   },
 ];
@@ -78,7 +78,7 @@ function decodeSession(token: string | undefined): { id: string; stamp: string }
   }
 }
 
-const publicMember = (d: DemoMember): Member => ({ id: d.id, name: d.name, email: d.email, department: d.department });
+const publicMember = (d: DemoMember): Member => ({ id: d.id, name: d.name, email: d.email, role: d.role });
 
 export type Session = { member: Member; mustChange: boolean; demo: boolean };
 
@@ -93,7 +93,7 @@ export const getSession = cache(async (): Promise<Session | null> => {
   try {
     const m = await findMember("id", session.id);
     if (!m?.account || stampOf(m.account.password_hash) !== session.stamp) return null;
-    return { member: { id: m.id, name: m.name, email: m.email, department: m.title }, mustChange: m.account.must_change, demo: false };
+    return { member: { id: m.id, name: m.name, email: m.email, role: m.title }, mustChange: m.account.must_change, demo: false };
   } catch (e) {
     console.error("[auth]", e); // database down: show the guest site instead of an error
     return null;

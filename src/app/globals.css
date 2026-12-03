@@ -99,6 +99,13 @@ body {
   font-size: clamp(2.1rem, 1.4rem + 2.6vw, 3.6rem);
 }
 
+/* Event pages pin a booking bar to the bottom of small screens: leave room for it under the footer. */
+@media (max-width: 1023px) {
+  body:has([data-booking-bar]) footer {
+    padding-bottom: 10.5rem;
+  }
+}
+
 /* Mona Sans width axis: wide for cinematic display type */
 .type-wide {
   font-variation-settings: "wdth" 118;

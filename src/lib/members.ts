@@ -20,12 +20,24 @@ function remote(query: string) {
 const readLocal = async (): Promise<Record<string, Record<string, unknown>[]>> =>
   process.env.NODE_ENV === "production" ? {} : JSON.parse(await fs.readFile(FILE, "utf8").catch(() => "{}"));
 
-async function rows<T>(table: string, column: string, value: string): Promise<T[]> {
-  const db = remote(`${table}?${column}=eq.${encodeURIComponent(value)}`);
-  if (!db) return ((await readLocal())[table] ?? []).filter((r) => r[column] === value) as T[];
+async function read<T>(table: string, query: string): Promise<T[]> {
+  const db = remote(`${table}?${query}`);
+  if (!db) return ((await readLocal())[table] ?? []) as T[]; // the whole table: callers filter too
   const res = await fetch(db.url, { headers: db.headers, cache: "no-store" });
   if (!res.ok) throw new Error(`Reading ${table} failed (${res.status})`);
   return res.json();
+}
+
+const rows = async <T>(table: string, column: string, value: string) =>
+  (await read<T & Record<string, unknown>>(table, `${column}=eq.${encodeURIComponent(value)}`)).filter((r) => r[column] === value);
+
+type Term = { member_id: string; academic_year: string; committee: string; position: string | null };
+type Head = { member_id: string; academic_year: string; department: string };
+
+/** "President", "Head, Marketing", or the committee for everyone else. */
+function titleOf(term: Term | undefined, heads: Head[]) {
+  const departments = heads.filter((h) => h.academic_year === term?.academic_year && h.member_id === term.member_id).map((h) => h.department);
+  return term?.position ?? (departments.length ? `Head, ${departments.join(" & ")}` : (term?.committee ?? "Member"));
 }
 
 /** An active member with this year's title, or null. */
@@ -33,14 +45,30 @@ export async function findMember(by: "id" | "email", value: string): Promise<Mem
   const [m] = await rows<{ id: string; name: string; email: string; active: boolean }>("members", by, value);
   if (!m?.active) return null;
   const [terms, heads, [account]] = await Promise.all([
-    rows<{ academic_year: string; committee: string; position: string | null }>("member_terms", "member_id", m.id),
-    rows<{ academic_year: string; department: string }>("member_departments", "member_id", m.id),
+    rows<Term>("member_terms", "member_id", m.id),
+    rows<Head>("member_departments", "member_id", m.id),
     rows<Account>("member_accounts", "member_id", m.id),
   ]);
   const term = terms.sort((a, b) => b.academic_year.localeCompare(a.academic_year))[0];
-  const departments = heads.filter((h) => h.academic_year === term?.academic_year).map((h) => h.department);
-  const title = term?.position ?? (departments.length ? `Head, ${departments.join(" & ")}` : (term?.committee ?? "Member"));
-  return { id: m.id, name: m.name, email: m.email, title, account };
+  return { id: m.id, name: m.name, email: m.email, title: titleOf(term, heads), account };
+}
+
+export type DirectoryEntry = { id: string; name: string; committee: string; title: string };
+const COMMITTEES = ["Board", "Mancom", "Workcom"];
+
+/** Everyone active this year, by committee. Names and roles only: show this to members, never to guests. */
+export async function listMembers(): Promise<DirectoryEntry[]> {
+  const [members, terms, heads] = await Promise.all([
+    read<{ id: string; name: string; active: boolean }>("members", "select=id,name,active&active=is.true"),
+    read<Term>("member_terms", "order=academic_year.desc,member_id"),
+    read<Head>("member_departments", "order=academic_year.desc"),
+  ]);
+  const year = terms.reduce((latest, t) => (t.academic_year > latest ? t.academic_year : latest), "");
+  const current = new Map(terms.filter((t) => t.academic_year === year).map((t) => [t.member_id, t]));
+  return members
+    .filter((m) => m.active && current.has(m.id))
+    .map((m) => ({ id: m.id, name: m.name, committee: current.get(m.id)!.committee, title: titleOf(current.get(m.id), heads) }))
+    .sort((a, b) => COMMITTEES.indexOf(a.committee) - COMMITTEES.indexOf(b.committee) || (a.committee === "Board" ? a.id.localeCompare(b.id) : a.name.localeCompare(b.name)));
 }
 
 export async function updateAccount(memberId: string, patch: Partial<Account>) {

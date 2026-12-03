@@ -49,7 +49,7 @@ export function HeroCarousel({ slides, memberName }: { slides: HeroSlide[]; memb
       id="hero"
       aria-roledescription="carousel"
       aria-label="Featured"
-      className="relative -mt-[72px] h-[min(100svh,880px)] min-h-[620px] overflow-hidden bg-ink-950"
+      className="relative -mt-[72px] h-[min(calc(100svh-8rem),880px)] min-h-[580px] md:h-[min(calc(100svh-2.5rem),880px)] md:min-h-[585px] overflow-hidden bg-ink-950"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onFocusCapture={() => setPaused(true)}
@@ -79,11 +79,16 @@ export function HeroCarousel({ slides, memberName }: { slides: HeroSlide[]; memb
           <SlideArt slide={s} reduce={!!reduce} />
         </motion.div>
       </AnimatePresence>
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-ink-950 via-ink-950/80 to-ink-950/0 md:via-ink-950/60" />
+      {/* Text sits below the picture on small screens and beside it on wide ones. The shade covers the
+          text side almost fully, so words inside a photo or poster never show through. */}
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink-950 from-25% via-ink-950/90 via-62% to-ink-950/10 xl:bg-gradient-to-r xl:from-15% xl:via-ink-950/95 xl:via-54% xl:to-transparent xl:to-74%" />
       <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[38%] bg-gradient-to-t from-ink-950 via-ink-950/60 to-transparent" />
 
+      {/* Keeps the top bar readable over posters */}
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-ink-950/90 from-35% to-transparent" />
+
       {/* Copy */}
-      <div className="relative flex h-full items-end pb-24 md:items-center md:pb-0">
+      <div className="relative flex h-full items-end pb-20 pt-20 xl:items-center">
         <AnimatePresence mode="wait" custom={dir}>
           <motion.div
             key={s.id}
@@ -97,15 +102,15 @@ export function HeroCarousel({ slides, memberName }: { slides: HeroSlide[]; memb
             aria-label={`${i + 1} of ${n}: ${title}`}
           >
             <p className="mb-4 text-[13px] font-bold uppercase tracking-[0.16em] text-gold">{s.eyebrow}</p>
-            <h1 className="type-wide display text-[clamp(2.8rem,7.2vw,6.6rem)]">{title}</h1>
-            {s.meta && <p className="mt-5 text-lg font-bold text-paper/95 md:text-xl">{s.meta}</p>}
+            <h1 className="type-wide display text-[clamp(2.4rem,min(7.2vw,11.5svh),6.4rem)]">{title}</h1>
+            {s.meta && <p className="mt-4 text-base font-bold text-paper/95 md:text-lg">{s.meta}</p>}
             {s.status && (
-              <p className={cn("mt-4 flex items-center gap-2 font-bold", s.status.tone === "green" ? "text-ok" : "text-gold")}>
+              <p className={cn("mt-3 flex items-center gap-2 font-bold", s.status.tone === "green" ? "text-ok" : "text-gold")}>
                 <TrendingUp size={20} strokeWidth={2.4} /> {s.status.text}
               </p>
             )}
-            <p className="mt-4 line-clamp-2 max-w-xl text-lg leading-relaxed text-paper/85">{s.synopsis}</p>
-            <div className="mt-7 flex items-center gap-3">
+            <p className="mt-3 line-clamp-3 max-w-xl text-base leading-relaxed text-paper/85 md:line-clamp-2 md:text-lg">{s.synopsis}</p>
+            <div className="mt-5 flex items-center gap-3">
               <CtaLink
                 href={s.cta.href}
                 className="press sheen inline-flex h-14 items-center gap-3 rounded-xl bg-paper pl-5 pr-6 text-lg font-bold text-ink-950 transition hover:bg-white md:h-16"
@@ -123,7 +128,7 @@ export function HeroCarousel({ slides, memberName }: { slides: HeroSlide[]; memb
               )}
             </div>
             {s.trust && (
-              <p className="mt-4 flex items-center gap-2 text-sm font-semibold text-paper/85">
+              <p className="mt-3 flex items-center gap-2 text-sm font-semibold text-paper/85">
                 <BadgeCheck size={18} className="text-gold" /> {s.trust}
               </p>
             )}
@@ -201,12 +206,12 @@ function SlideArt({ slide, reduce }: { slide: HeroSlide; reduce: boolean }) {
       <>
         {/* Warm stage light behind a designed title card (no poster for this film yet). */}
         <div className="absolute inset-0 bg-[radial-gradient(60%_80%_at_78%_45%,rgba(226,182,95,0.28),transparent_65%)]" />
-        <Image src="/media/brand/mask.png" alt="" width={900} height={900} className="absolute -right-[8%] top-1/2 w-[70vw] max-w-[900px] -translate-y-1/2 opacity-[0.06] md:hidden" />
+        <Image src="/media/brand/mask.png" alt="" width={900} height={900} className="absolute -right-[8%] top-1/2 w-[70vw] max-w-[900px] -translate-y-1/2 opacity-[0.06] xl:hidden" />
         <motion.div
           initial={{ opacity: 0, y: reduce ? 0 : 30, rotate: reduce ? 0 : 2 }}
           animate={{ opacity: 1, y: 0, rotate: 0 }}
           transition={{ duration: 1.1, ease, delay: 0.15 }}
-          className="absolute bottom-[30%] right-[7%] top-[13%] hidden aspect-[1/1.414] overflow-hidden rounded-2xl bg-gradient-to-br from-[#2a2117] via-ink-850 to-ink-950 shadow-[0_40px_120px_rgba(0,0,0,0.7)] ring-1 ring-gold/25 md:flex md:flex-col md:justify-end md:p-8"
+          className="absolute bottom-[30%] right-[7%] top-[13%] hidden aspect-[1/1.414] overflow-hidden rounded-2xl bg-gradient-to-br from-[#2a2117] via-ink-850 to-ink-950 shadow-[0_40px_120px_rgba(0,0,0,0.7)] ring-1 ring-gold/25 xl:flex xl:flex-col xl:justify-end xl:p-8"
         >
           <Image src="/media/brand/mask.png" alt="" width={420} height={420} className="absolute -right-16 -top-10 opacity-[0.12]" />
           <div className="absolute inset-x-0 top-0 h-1/2 bg-[radial-gradient(70%_60%_at_30%_0%,rgba(226,182,95,0.22),transparent)]" />
@@ -221,10 +226,10 @@ function SlideArt({ slide, reduce }: { slide: HeroSlide; reduce: boolean }) {
     return (
       <>
         <Image src={slide.poster} alt="" fill sizes="100vw" className="scale-125 object-cover opacity-40 blur-3xl" priority />
-        <div className="absolute inset-y-[8%] right-[6%] hidden aspect-[1/1.414] overflow-hidden rounded-2xl shadow-[0_40px_120px_rgba(0,0,0,0.7)] ring-1 ring-white/10 md:block">
+        <div className="absolute right-[6%] top-[calc(50%+4px)] hidden aspect-[1/1.414] w-[min(28vw,calc((min(100svh,880px)-240px)/1.414))] -translate-y-1/2 overflow-hidden rounded-2xl shadow-[0_40px_120px_rgba(0,0,0,0.7)] ring-1 ring-white/10 xl:block">
           <Image src={slide.poster} alt="" fill sizes="40vw" className="object-cover" priority />
         </div>
-        <div className="absolute inset-0 md:hidden">
+        <div className="absolute inset-0 xl:hidden">
           <Image src={slide.poster} alt="" fill sizes="100vw" className="object-cover object-top opacity-70" />
         </div>
       </>

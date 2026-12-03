@@ -62,7 +62,7 @@ export async function HomeView({ role, memberName }: { role: Role; memberName?: 
     events: () => <Events key="events" tone={tone.events} events={events} />,
     picks: () => <PicksTeaser key="picks" />,
     gallery: () => <Gallery key="gallery" tone={tone.gallery} photos={gallery} />,
-    team: () => <Team key="team" tone={tone.team} team={team} />,
+    team: () => <Team key="team" tone={tone.team} team={team} guest={guest} />,
     join: () => <JoinCTA key="join" tone={tone.join} />,
   };
 

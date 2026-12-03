@@ -6,7 +6,7 @@ import type { MemberNotice } from "@/content/member";
 /** Functional strip under the member hero (PRD Changes v1.1, F8). */
 export function MemberStrip({ notices: memberNotices, next: nextActivity }: { notices: MemberNotice[]; next?: MemberNotice }) {
   return (
-    <section aria-label="Your club" className="relative z-10 -mt-24 px-5 md:pl-[128px] md:pr-14">
+    <section aria-label="Your club" className="gutter pb-10 pt-6">
       <Stagger className="grid gap-4 md:grid-cols-3">
         <StaggerItem>
           <Card icon={<BellRing size={18} />} title="Announcements">
