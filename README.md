@@ -1,5 +1,7 @@
 # Naqaab Filmmaking — Website
 
+[![CI](https://github.com/TharunAdithyan120506/naqaab-web/actions/workflows/ci.yml/badge.svg)](https://github.com/TharunAdithyan120506/naqaab-web/actions/workflows/ci.yml)
+
 The website of **Naqaab Filmmaking**, the film club of MIT Manipal: our films (streamed from YouTube), events with online registration, recruitment, the club story, and — from R1.1 — **NQ Picks**, the members' film community.
 
 | | |
@@ -36,6 +38,15 @@ The website of **Naqaab Filmmaking**, the film club of MIT Manipal: our films (s
 ## 1. Links
 
 Ask the project lead for access to the Notion workspace, Figma file and Drive folder if a link doesn't open.
+
+**Code**
+
+| What | Link |
+| --- | --- |
+| Repository (private) | https://github.com/TharunAdithyan120506/naqaab-web |
+| Issues | https://github.com/TharunAdithyan120506/naqaab-web/issues |
+| Pull requests | https://github.com/TharunAdithyan120506/naqaab-web/pulls |
+| CI runs | https://github.com/TharunAdithyan120506/naqaab-web/actions |
 
 **Product and planning (Notion)**
 
@@ -114,7 +125,7 @@ The authoritative, always-current status is [`BUILDSHEET.md` §1](BUILDSHEET.md#
 **Prerequisites:** Node **24** (see `.nvmrc`; ≥ 20.9 works), npm 10+, Git. Windows, macOS and Linux all work.
 
 ```bash
-git clone <repo-url> naqaab-web
+git clone https://github.com/TharunAdithyan120506/naqaab-web.git
 cd naqaab-web
 nvm use                 # optional, picks Node 24 from .nvmrc
 npm ci                  # exact versions from package-lock.json
@@ -350,7 +361,7 @@ Full details in [`CONTRIBUTING.md`](CONTRIBUTING.md). The short version:
 8. **Merge:** squash-merge into `main` → Vercel deploys production automatically.
 9. **Log it:** a line in `BUILDSHEET.md` §10 (in the PR) and, for user-visible changes, a row in the Notion Changelog.
 
-`main` is protected: no direct pushes, CI must pass, one approval, branches up to date.
+**`main` is not protected by GitHub yet.** Branch protection on a private repo needs GitHub Pro or Team. Until then these are team rules that GitHub does not enforce: no direct pushes, CI must be green, one approval, branch up to date. See §14.
 
 ---
 
@@ -396,10 +407,10 @@ Full details in [`CONTRIBUTING.md`](CONTRIBUTING.md). The short version:
 
 ## 14. Repository owner setup (one time)
 
-- [ ] Create the GitHub repo (private), push `main`.
+- [x] Create the GitHub repo (private), push `main`.
 - [ ] Add the dev team as collaborators with **Maintain** (or **Admin** for co-owners) and add their handles to `.github/CODEOWNERS`.
-- [ ] Branch protection on `main`: require PR, 1 approval, review from Code Owners, status check **CI / Lint, typecheck, build**, up-to-date branches, no force-push.
-- [ ] Enable Dependabot alerts and security updates (Settings → Code security).
+- [ ] Branch protection on `main` (**needs GitHub Pro/Team while the repo is private**): require PR, 1 approval, review from Code Owners, status check **Lint, typecheck, build**, up-to-date branches, no force-push.
+- [x] Enable Dependabot alerts and security updates.
 - [ ] Connect Vercel to the repo; add env vars; add collaborators to the Vercel team.
 - [ ] Share the Notion hub, Figma file and Drive brand folder with the team.
 - [ ] Transfer Sanity and Supabase project ownership to a club account (not a personal one).

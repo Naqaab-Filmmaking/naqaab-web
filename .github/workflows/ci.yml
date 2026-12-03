@@ -1,5 +1,5 @@
 # Runs on every pull request and on pushes to main.
-# A PR can merge only when this passes (enable "Require status checks" on main → "CI / check").
+# To block merging on failure, require the "Lint, typecheck, build" check on main (README §14).
 name: CI
 
 on:

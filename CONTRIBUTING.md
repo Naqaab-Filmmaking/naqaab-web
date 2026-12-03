@@ -13,7 +13,7 @@ Backlog item / issue → branch → small commits → npm run check + build → 
 
 ## 2. Branches
 
-- `main` is always deployable and protected. Never push to it directly.
+- `main` is always deployable. Never push to it directly. GitHub does not enforce this yet (README §14), so it depends on all of us.
 - One branch per task, from the latest `main`:
 
 | Prefix | For |
