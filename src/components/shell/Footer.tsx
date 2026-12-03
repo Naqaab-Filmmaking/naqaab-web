@@ -11,7 +11,7 @@ export async function Footer() {
   ].filter(Boolean) as { label: string; href: string }[];
 
   return (
-    <footer className="border-t border-white/8 px-5 pb-28 pt-16 md:pb-14 md:pl-[104px] md:pr-14">
+    <footer className="border-t border-white/8 px-5 pb-28 pt-16 md:pb-14 md:pl-[128px] md:pr-14">
       <div className="mx-auto grid max-w-[1400px] gap-12 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
         <div className="space-y-4">
           <Logo />

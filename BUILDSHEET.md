@@ -22,7 +22,7 @@ Launch target **Tue 15 Dec 2026** (14 days). Legend: ✅ built and verified · �
 | Guest home (hero → films → collective → events → Picks teaser → gallery → team → join) | ✅ | Section rhythm v1.7, page flow v1.8 |
 | Member home (hero + member strip → films → collective → events → gallery → team) | 🟡 | Real member login built; needs Supabase on the live site |
 | Hero carousel (5 slides incl. Mannpasand key art, sting video, swipe, keys, autoplay) | ✅ | Arrows bottom-right; 24px dot hit areas |
-| Liquid side rail (goo bubble, follows sections, aligned to the logo axis x=48) | ✅ | Desktop/tablet ≥ 768px |
+| Side rail (gold disc in a curved bite; it follows the scroll, aligned to the logo axis x=48) | ✅ | Desktop/tablet ≥ 768px |
 | Top bar: haptic Naqaab ⇄ NQ Picks toggle with guest gate + join dialog, Explore grid, watchlist, profile menu | ✅ | Watchlist is a placeholder |
 | Announcement bar (audience, dates, priority, dismiss) | ✅ | |
 | Phone tab bar | ✅ | |
@@ -87,7 +87,7 @@ Environment variables (`.env.local`, never committed):
 src/
   app/        layout, template (page flow), page, actions.ts, api/{waitlist,register}, events, join, login, movies, picks, not-found
   components/
-    shell/    AnnouncementBar, TopBar, ExperienceToggle (haptic switch), JoinGateDialog, SideRail (liquid), MobileTabBar, Footer, Chrome
+    shell/    AnnouncementBar, TopBar, ExperienceToggle (haptic switch), JoinGateDialog, SideRail, MobileTabBar, Footer, Chrome
     home/     HeroCarousel, MemberStrip, Productions, Collective, Events (box office), PicksTeaser, Gallery, Team, JoinCTA, Section (+SectionHeading, ScrollZoom), HomeView
     events/   EventCard (ticket + DateBlock + Barcode), FeaturedTicket (+TicketRow), EventsBrowser (filters), RegisterPanel (booking card + stepper + ticket)
     films/    PosterCard (+TypePoster), FilmRow, ExploreClient (search-first Explore), YouTubePlayer
@@ -126,11 +126,11 @@ Defined once in `src/lib/sections.ts`; the rail reads the same list.
 ## 6. Design system in code
 
 - **Tokens** (`globals.css` `@theme`): `ink-950…300`, `paper`, `paper-200`, `gold`, `gold-deep`, `gold-soft`, `stage`, `ok`, `alert`; text-safe variants `gold-ink` (gold text on paper), `alert-ink` (red on paper), `alert-soft` (red on dark). Rule: never put `gold` / `gold-deep` / `alert` **text** on paper; never put `ink-500` text on dark.
-- **Layout lines:** left axis x = 48px (logo mask + rail centre), content line x = 128px (`.gutter`), rail bubble ends ≈ 88px.
+- **Layout lines:** left axis x = 48px (logo mask + rail centre), content line x = 128px (`.gutter`), rail disc ends at 83px.
 - **Section rhythm:** `.section` (`--section-y` ≈ 102px at 1440), `[data-hero] + .section` half top padding, `SectionHeading` (eyebrow + headline + grey sub), `--head-gap`.
 - **Utilities:** `.display`, `.headline`, `.type-wide`, `.eyebrow`, `.grain`, `.marquee`, `.no-scrollbar`.
 - **Tickets:** `.ticket-top` / `.ticket-bottom` (vertical), `.ticket-main` / `.ticket-stub` (horizontal from md up), `.ticket-strip`. Notches are CSS masks.
-- **Micro-interactions:** `.press` (every primary button and chip: squash to 0.965 on press), `.nudge` (arrows slide 4px on hover/focus), `.sheen` (one light sweep on gold CTAs and featured tickets), cards lift and tilt, ticket stubs "tear" on hover, rail bubble squash-and-stretch, toggle springs, page flow (rise from blur), splash into Explore. All off under reduced motion.
+- **Micro-interactions:** `.press` (every primary button and chip: squash to 0.965 on press), `.nudge` (arrows slide 4px on hover/focus), `.sheen` (one light sweep on gold CTAs and featured tickets), cards lift and tilt, ticket stubs "tear" on hover, rail disc follows the scroll, toggle springs, page flow (rise from blur), splash into Explore. All off under reduced motion.
 - **Accessibility:** 2px gold focus ring; tap targets ≥ 24px; AA contrast audited per release (method in the v1.10 change-log entry).
 
 ## 7. Admin — how the site gets updated
@@ -194,6 +194,11 @@ Waitlist table + CSV export; event registrations per event (count, CSV, door che
 - Splash and page-flow timing were checked by measurement in a throttled preview; check the feel on a real phone before launch.
 
 ## 10. Change log
+
+### 2026-12-04 (v1.16 — new side rail)
+
+- **New look:** a dark rail with the current item on a gold disc, in a bite cut from its edge. The shape is a calculated path, which replaces the blur filter.
+- **Motion:** on Home the disc glides with the scroll and settles on an icon when scrolling stops. On Movies, Events and Members it moves to the matching item; on other pages it closes.
 
 ### 2026-12-04 (v1.15 — board carousel)
 
