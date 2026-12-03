@@ -408,7 +408,7 @@ Full details in [`CONTRIBUTING.md`](CONTRIBUTING.md). The short version:
 ## 14. Repository owner setup (one time)
 
 - [x] Create the GitHub repo (private), push `main`.
-- [ ] Add the dev team as collaborators with **Maintain** (or **Admin** for co-owners) and add their handles to `.github/CODEOWNERS`.
+- [ ] Add the dev team. On a **personal** account there is one owner and collaborators get write access only. For real co-owners, create a free GitHub **organisation** for the club, transfer this repo to it (Settings → General → Transfer ownership), and make the leads organisation owners. Then add everyone's handles to `.github/CODEOWNERS`.
 - [ ] Branch protection on `main` (**needs GitHub Pro/Team while the repo is private**): require PR, 1 approval, review from Code Owners, status check **Lint, typecheck, build**, up-to-date branches, no force-push.
 - [x] Enable Dependabot alerts and security updates.
 - [ ] Connect Vercel to the repo; add env vars; add collaborators to the Vercel team.
