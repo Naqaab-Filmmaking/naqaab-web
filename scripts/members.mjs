@@ -34,7 +34,15 @@ async function call(method, query, body, prefer = "return=minimal") {
   if (!res.ok) throw new Error(`${method} ${query.split("?")[0]} failed (${res.status}): ${await res.text()}`);
   return method === "GET" ? res.json() : null;
 }
-const all = async (table) => (url && key ? call("GET", `${table}?select=*&limit=10000`) : (local()[table] ?? []));
+async function all(table) {
+  if (!url || !key) return local()[table] ?? [];
+  const rows = [];
+  for (;;) {
+    const page = await call("GET", `${table}?select=*&order=${KEYS[table]}&limit=1000&offset=${rows.length}`); // Supabase sends at most 1000
+    rows.push(...page);
+    if (page.length < 1000) return rows;
+  }
+}
 async function upsert(table, rows) {
   if (!rows.length) return;
   if (url && key) return call("POST", `${table}?on_conflict=${KEYS[table]}`, rows, "resolution=merge-duplicates,return=minimal");

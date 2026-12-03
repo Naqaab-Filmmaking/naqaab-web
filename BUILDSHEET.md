@@ -202,7 +202,8 @@ Waitlist table + CSV export; event registrations per event (count, CSV, door che
 - **Real member login** replaces the planned Supabase Auth: college email, temporary password, forced change on first sign-in (`/account`), lockout after five wrong tries. Test accounts still work in development only.
 - **Team section** shows the full 2026–27 board.
 - **Supabase keys:** uses the new `SUPABASE_SECRET_KEY` format. The old way of sending it would have been rejected.
-- **Not tested:** removing a skill or department when it disappears from a later spreadsheet, and a real Supabase project (tested on Postgres through a stand-in).
+- **Not tested:** removing a skill or department when it disappears from a later spreadsheet.
+- **Supabase:** the tables are created and all 175 members are uploaded. No passwords issued yet.
 
 ### 2026-12-03 (v1.12 — handover review)
 
