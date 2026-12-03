@@ -124,7 +124,7 @@ Coding standards and the review checklist are in [CONTRIBUTING.md](CONTRIBUTING.
 
 ## Part 4 · Working as a team on GitHub
 
-> **Right now** the repo is on Tharun's personal account, which allows only one owner. The plan is to move it to an organisation for the club. Old links redirect after the move.
+> **The club's organisation is [Naqaab-Filmmaking](https://github.com/Naqaab-Filmmaking).** This repo is still on Tharun's personal account and has not been moved in yet. Old links redirect after the move.
 
 ### Who can do what
 
@@ -145,9 +145,8 @@ Give people the lowest role that lets them do their job.
 
 ### If you are an owner
 
-- **Create the organisation:** <https://github.com/account/organizations/new>. Choose the Free plan and use the club's email. The name `naqaab` is taken by someone else.
-- **Move the repo in:** repo **Settings → General → Transfer ownership**. Read the [Vercel warning](#part-7--go-live) first.
-- **Add a person:** organisation **People → Invite member**. For access to this repo only, use repo **Settings → Collaborators and teams**.
+- **Move the repo in:** repo **Settings → General → Transfer ownership**, then type `Naqaab-Filmmaking`. Read the [Vercel warning](#part-7--go-live) first.
+- **Add a person:** [People](https://github.com/orgs/Naqaab-Filmmaking/people) → **Invite member**. For access to this repo only, use repo **Settings → Collaborators and teams**.
 - **Add their username** to [`.github/CODEOWNERS`](.github/CODEOWNERS) if they should review changes.
 - **Remove a person:** same screens. Then replace any shared keys they knew.
 
