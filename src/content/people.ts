@@ -1,5 +1,5 @@
 /**
- * Team shown publicly on Home: the 2026–27 board, from the club database, and the Faculty Advisor.
+ * Team shown publicly on Home: the 2026–27 board, from the club database.
  * Names and roles only. Optional photos go under /public/media/team.
  */
 export type Person = { name: string; role: string; photo?: string };
@@ -16,7 +16,6 @@ export const team: Person[] = [
   { name: "Medhavi Mehta", role: "Head, Marketing" },
   { name: "Kiah Archangela D'Souza", role: "Head, HR & Talent" },
   { name: "Aryan Prakash", role: "Head, HR & Talent" },
-  { name: "Mr. Devicharan R", role: "Faculty Advisor" },
 ];
 
 export const initials = (name: string) =>

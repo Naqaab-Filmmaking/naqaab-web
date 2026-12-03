@@ -195,6 +195,11 @@ Waitlist table + CSV export; event registrations per event (count, CSV, door che
 
 ## 10. Change log
 
+### 2026-12-04 (v1.15 — board carousel)
+
+- **Team section on Home:** the board is a looping deck of cards (`BoardCarousel`), styled after ThreeUI's Character Filmstrip (MIT). It turns slowly by itself and the cursor steers it; click, arrow keys or a sideways swipe picks a card. Vertical scrolling always moves the page. The members page stays a list.
+- **CSS modules don't work here:** `next.config.ts` sends every `.css` file through Tailwind's loader, which drops the class names. Use a plain stylesheet with prefixed names.
+
 ### 2026-12-03 (v1.14 — overlaps fixed, member directory)
 
 - **Member home:** the three cards sit below the banner instead of on top of its buttons.
