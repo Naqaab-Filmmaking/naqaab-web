@@ -6,8 +6,9 @@ Please **don't open a public issue**. Email the club at naqaabfilms.mit@manipal.
 
 ## What we protect
 
-- **Personal data** from the waitlist and event registrations (name, email, phone, college). It lives in Supabase, accessed only server-side with the service role key. Never log it, never expose it to the browser, never commit exports.
-- **Secrets:** `AUTH_SECRET`, `SUPABASE_SERVICE_ROLE_KEY`, `SANITY_REVALIDATE_SECRET`, Sanity tokens. Only in Vercel env vars and local `.env.local`. Rotate immediately if one is ever committed or shared.
+- **Personal data** from the waitlist and event registrations (name, email, phone, college). It lives in Supabase, accessed only server-side with the secret key. Never log it, never expose it to the browser, never commit exports.
+- **Member accounts.** Only the fields the site needs are stored. Passwords are hashed with scrypt, five wrong tries lock an account for 15 minutes, and changing a password signs out other devices. The club spreadsheet and `.data/` must never be committed.
+- **Secrets:** `AUTH_SECRET`, `SUPABASE_SECRET_KEY`, `SANITY_REVALIDATE_SECRET`, Sanity tokens. Only in Vercel env vars and local `.env.local`. Rotate immediately if one is ever committed or shared.
 - **Member sessions:** HMAC-signed cookies; `httpOnly`, `secure` in production, `sameSite=lax`.
 - **Demo accounts** are refused in production unless `ALLOW_DEMO_LOGIN=true`, which must never be set on the live site.
 

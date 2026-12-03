@@ -1,6 +1,6 @@
 "use client";
 
-import { Bookmark, LayoutGrid, LogIn, LogOut, UserPlus, UserRound, VenetianMask } from "lucide-react";
+import { Bookmark, KeyRound, LayoutGrid, LogIn, LogOut, UserPlus, UserRound, VenetianMask } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "motion/react";
@@ -111,7 +111,7 @@ export function TopBar({ member }: { member: TopBarMember }) {
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: -6 }}
                 transition={{ duration: 0.18 }}
-                className="absolute right-0 top-[calc(100%+12px)] w-72 origin-top-right rounded-2xl border border-white/10 bg-ink-850/95 p-2 shadow-2xl shadow-black/50 backdrop-blur-xl"
+                className="absolute right-0 top-[calc(100%+12px)] max-h-[calc(100dvh-11rem)] w-72 origin-top-right overflow-y-auto rounded-2xl border border-white/10 bg-ink-850/95 p-2 shadow-2xl shadow-black/50 backdrop-blur-xl"
               >
                 {panel === "bookmark" && (
                   <div className="p-4">
@@ -139,6 +139,9 @@ export function TopBar({ member }: { member: TopBarMember }) {
                       <div className="my-1 h-px bg-white/8" />
                       <MenuLink href="/picks" icon={<VenetianMask size={17} />} onPick={close} note="Soon">
                         NQ Picks
+                      </MenuLink>
+                      <MenuLink href="/account" icon={<KeyRound size={17} />} onPick={close}>
+                        Change password
                       </MenuLink>
                       <form action={logout}>
                         <button className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm text-ink-300 transition hover:bg-white/6 hover:text-paper">

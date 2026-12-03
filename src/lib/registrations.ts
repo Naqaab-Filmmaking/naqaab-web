@@ -75,9 +75,9 @@ export const ticketCode = () => "NQ-" + randomBytes(4).toString("hex").toUpperCa
 export async function saveRegistration(entry: RegistrationInput & { code: string }) {
   const row = { ...entry, created_at: new Date().toISOString() };
   const url = process.env.SUPABASE_URL;
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const key = process.env.SUPABASE_SECRET_KEY;
   if (url && key) {
-    const headers = { apikey: key, Authorization: `Bearer ${key}`, "Content-Type": "application/json" };
+    const headers = { apikey: key, "Content-Type": "application/json" };
     const table = `${url}/rest/v1/registrations`;
     // Registering again keeps the first ticket code.
     const found = await fetch(`${table}?select=code&event=eq.${encodeURIComponent(entry.event)}&email=eq.${encodeURIComponent(entry.email)}`, { headers, cache: "no-store" });

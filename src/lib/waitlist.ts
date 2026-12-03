@@ -53,13 +53,13 @@ export function validateWaitlist(raw: Record<string, unknown>): WaitlistResult {
 }
 
 /**
- * Storage. With SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY set, entries are upserted into
+ * Storage. With SUPABASE_URL + SUPABASE_SECRET_KEY set, entries are upserted into
  * the `waitlist` table (one row per email). In development without Supabase, entries go
  * to .data/waitlist.json so the flow can be tested end to end.
  */
 export async function saveWaitlist(entry: WaitlistInput): Promise<{ stored: "supabase" | "local" }> {
   const url = process.env.SUPABASE_URL;
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const key = process.env.SUPABASE_SECRET_KEY;
   const row = { ...entry, crafts: entry.crafts, updated_at: new Date().toISOString() };
 
   if (url && key) {
@@ -68,7 +68,6 @@ export async function saveWaitlist(entry: WaitlistInput): Promise<{ stored: "sup
       method: "POST",
       headers: {
         apikey: key,
-        Authorization: `Bearer ${key}`,
         "Content-Type": "application/json",
         Prefer: "resolution=merge-duplicates,return=minimal",
       },

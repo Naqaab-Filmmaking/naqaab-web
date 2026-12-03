@@ -20,7 +20,7 @@ export default function LoginPage() {
           </div>
           {demoLoginEnabled() && (
             <p className="mt-6 rounded-xl border border-dashed border-gold/40 p-4 text-xs leading-relaxed text-ink-300">
-              <span className="font-bold text-gold">Demo mode.</span> Accounts are not connected yet. Try <span className="select-all font-mono">member@naqaab.demo</span> with password{" "}
+              <span className="font-bold text-gold">Test account</span> (not on the live site): <span className="select-all font-mono">member@naqaab.demo</span> with password{" "}
               <span className="select-all font-mono">naqaab-demo</span>.
             </p>
           )}

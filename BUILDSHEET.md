@@ -20,7 +20,7 @@ Launch target **Tue 15 Dec 2026** (14 days). Legend: ✅ built and verified · �
 | Area | State | Notes |
 | --- | --- | --- |
 | Guest home (hero → films → collective → events → Picks teaser → gallery → team → join) | ✅ | Section rhythm v1.7, page flow v1.8 |
-| Member home (hero + member strip → films → collective → events → gallery → team) | 🟡 | Works with demo accounts until Supabase Auth |
+| Member home (hero + member strip → films → collective → events → gallery → team) | 🟡 | Real member login built; needs Supabase on the live site |
 | Hero carousel (5 slides incl. Mannpasand key art, sting video, swipe, keys, autoplay) | ✅ | Arrows bottom-right; 24px dot hit areas |
 | Liquid side rail (goo bubble, follows sections, aligned to the logo axis x=48) | ✅ | Desktop/tablet ≥ 768px |
 | Top bar: haptic Naqaab ⇄ NQ Picks toggle with guest gate + join dialog, Explore grid, watchlist, profile menu | ✅ | Watchlist is a placeholder |
@@ -46,7 +46,7 @@ Launch target **Tue 15 Dec 2026** (14 days). Legend: ✅ built and verified · �
 4. **Deploy**: Vercel project, domain, `SITE_URL`, `AUTH_SECRET`; privacy notice page.
 5. **Switch on Naqaab Studio**: create the Sanity project, keys, CORS, `npm run sanity:seed`, webhook (README Part 5, ~15 min). Steps B7–B8 (roles, editor guide) remain.
 6. **Confirmation emails** for registrations/waitlist (Resend or Supabase SMTP). Until then the ticket screen tells people to screenshot their code.
-7. **Admin console + Supabase Auth for members** (Phase C).
+7. **Admin console** (Phase C).
 8. **NQ Picks** (R2).
 
 ## 2. Run it
@@ -69,7 +69,7 @@ Environment variables (`.env.local`, never committed):
 | --- | --- |
 | `AUTH_SECRET` | Signing session cookies (32+ chars). Required in production. |
 | `SITE_URL` | Absolute URLs for share images, e.g. `https://naqaab.in` |
-| `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | Waitlist + registrations storage. Without them, dev writes to `.data/*.json` and production refuses. |
+| `SUPABASE_URL`, `SUPABASE_SECRET_KEY` | Waitlist + registrations storage. Without them, dev writes to `.data/*.json` and production refuses. |
 | `ALLOW_DEMO_LOGIN` | Only for a staging demo. Never on the live site. |
 | `NEXT_PUBLIC_SANITY_PROJECT_ID`, `NEXT_PUBLIC_SANITY_DATASET`, `SANITY_API_READ_TOKEN`, `SANITY_REVALIDATE_SECRET` | Phase B Studio (section 7). Not used yet. |
 
@@ -183,7 +183,7 @@ Waitlist table + CSV export; event registrations per event (count, CSV, door che
 - [ ] Vercel project + domain + `SITE_URL` + `AUTH_SECRET`
 - [ ] Privacy notice page (waitlist/registration data, retention)
 - [ ] Lighthouse on phone (target 90+) and a re-run of the v1.10 contrast/responsive audit
-- [ ] Supabase Auth for members (or hide member login at launch)
+- [ ] Import members into Supabase and send temporary passwords
 
 ## 9. Known gaps
 
@@ -194,6 +194,15 @@ Waitlist table + CSV export; event registrations per event (count, CSV, door che
 - Splash and page-flow timing were checked by measurement in a throttled preview; check the feel on a real phone before launch.
 
 ## 10. Change log
+
+### 2026-12-03 (v1.13 — member database)
+
+- **Normalised tables** in `supabase/schema.sql`: `members`, `member_terms` (one row per person per academic year), `member_departments`, `member_skills`, `member_accounts`. Phone and registration numbers, gender, college and year of study are left out.
+- **`npm run members`** imports the club spreadsheet and issues temporary passwords, into Supabase when configured and `.data/members.json` otherwise.
+- **Real member login** replaces the planned Supabase Auth: college email, temporary password, forced change on first sign-in (`/account`), lockout after five wrong tries. Test accounts still work in development only.
+- **Team section** shows the full 2026–27 board.
+- **Supabase keys:** uses the new `SUPABASE_SECRET_KEY` format. The old way of sending it would have been rejected.
+- **Not tested:** removing a skill or department when it disappears from a later spreadsheet, and a real Supabase project (tested on Postgres through a stand-in).
 
 ### 2026-12-03 (v1.12 — handover review)
 

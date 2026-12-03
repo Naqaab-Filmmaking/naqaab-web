@@ -26,8 +26,8 @@ export function Team({ tone, team }: { tone: Tone; team: Person[] }) {
           ))}
           <StaggerItem className="flex flex-col justify-end rounded-3xl border border-dashed border-white/15 p-6">
             <p className="type-wide text-4xl font-black text-gold">+</p>
-            <p className="mt-3 text-lg font-extrabold">The 2026–27 board</p>
-            <p className="mt-1 text-sm text-ink-400">and filmmakers across every craft. Full board coming soon.</p>
+            <p className="mt-3 text-lg font-extrabold">And the rest of the club</p>
+            <p className="mt-1 text-sm text-ink-400">Filmmakers across every craft.</p>
           </StaggerItem>
         </Stagger>
       </div>

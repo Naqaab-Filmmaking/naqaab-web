@@ -1,22 +1,24 @@
 import "server-only";
-import { createHmac, timingSafeEqual } from "node:crypto";
+import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
 import { connection } from "next/server";
+import { cache } from "react";
+import { findMember, updateAccount } from "@/lib/members";
+import { verifyPassword } from "@/lib/password.mjs";
 
 /**
  * Member sessions.
  *
- * DEMO MODE: until Supabase Auth is connected (see BUILDSHEET.md), members are read
- * from DEMO_MEMBERS below and sessions are HMAC-signed cookies. Demo login is
- * refused in production unless ALLOW_DEMO_LOGIN=true is set explicitly.
+ * Real members come from the member database (lib/members.ts). An admin issues a temporary
+ * password, and the member must replace it before they count as signed in. Two demo accounts
+ * also work in development; production refuses them unless ALLOW_DEMO_LOGIN=true.
  */
 
 export type Member = {
   id: string;
   name: string;
   email: string;
-  department: string;
-  role: "member" | "editor" | "admin";
+  department: string; // title shown in the profile menu, e.g. "President"
 };
 
 type DemoMember = Member & { password: string };
@@ -27,7 +29,6 @@ const DEMO_MEMBERS: DemoMember[] = [
     name: "Tharun Adithyan",
     email: "president@naqaab.demo",
     department: "Board",
-    role: "admin",
     password: "naqaab-demo",
   },
   {
@@ -35,7 +36,6 @@ const DEMO_MEMBERS: DemoMember[] = [
     name: "Demo Member",
     email: "member@naqaab.demo",
     department: "Cinematography",
-    role: "member",
     password: "naqaab-demo",
   },
 ];
@@ -55,12 +55,15 @@ const secret = () => {
 
 const sign = (payload: string) => createHmac("sha256", secret()).update(payload).digest("base64url");
 
-export function encodeSession(memberId: string) {
-  const body = Buffer.from(JSON.stringify({ id: memberId, exp: Date.now() + SESSION_DAYS * 864e5 })).toString("base64url");
+/** Part of the session, so changing a password signs out every other device. */
+const stampOf = (passwordHash: string) => createHash("sha256").update(passwordHash).digest("base64url").slice(0, 12);
+
+export function encodeSession(memberId: string, passwordHash = "demo") {
+  const body = Buffer.from(JSON.stringify({ id: memberId, stamp: stampOf(passwordHash), exp: Date.now() + SESSION_DAYS * 864e5 })).toString("base64url");
   return `${body}.${sign(body)}`;
 }
 
-function decodeSession(token: string | undefined): string | null {
+function decodeSession(token: string | undefined): { id: string; stamp: string } | null {
   if (!token) return null;
   const [body, sig] = token.split(".");
   if (!body || !sig) return null;
@@ -68,24 +71,62 @@ function decodeSession(token: string | undefined): string | null {
   const given = Buffer.from(sig);
   if (expected.length !== given.length || !timingSafeEqual(expected, given)) return null;
   try {
-    const { id, exp } = JSON.parse(Buffer.from(body, "base64url").toString()) as { id: string; exp: number };
-    return exp > Date.now() ? id : null;
+    const { id, stamp, exp } = JSON.parse(Buffer.from(body, "base64url").toString()) as { id: string; stamp: string; exp: number };
+    return exp > Date.now() ? { id, stamp } : null;
   } catch {
     return null;
   }
 }
 
-const publicMember = (d: DemoMember): Member => ({ id: d.id, name: d.name, email: d.email, department: d.department, role: d.role });
+const publicMember = (d: DemoMember): Member => ({ id: d.id, name: d.name, email: d.email, department: d.department });
 
-export async function getMember(): Promise<Member | null> {
+export type Session = { member: Member; mustChange: boolean; demo: boolean };
+
+/** Whoever is signed in, including people who still have to replace a temporary password. */
+export const getSession = cache(async (): Promise<Session | null> => {
   const token = (await cookies()).get(SESSION_COOKIE)?.value;
   await connection(); // session expiry is checked against the current time, at request time
-  const id = decodeSession(token);
-  const m = id ? DEMO_MEMBERS.find((d) => d.id === id) : undefined;
-  return m ? publicMember(m) : null;
+  const session = decodeSession(token);
+  if (!session) return null;
+  const demo = demoLoginEnabled() && DEMO_MEMBERS.find((d) => d.id === session.id);
+  if (demo) return { member: publicMember(demo), mustChange: false, demo: true };
+  try {
+    const m = await findMember("id", session.id);
+    if (!m?.account || stampOf(m.account.password_hash) !== session.stamp) return null;
+    return { member: { id: m.id, name: m.name, email: m.email, department: m.title }, mustChange: m.account.must_change, demo: false };
+  } catch (e) {
+    console.error("[auth]", e); // database down: show the guest site instead of an error
+    return null;
+  }
+});
+
+/** The signed-in member, or null for guests. */
+export async function getMember(): Promise<Member | null> {
+  const session = await getSession();
+  return session && !session.mustChange ? session.member : null;
 }
 
-export function verifyDemoCredentials(email: string, password: string): Member | null {
+const MAX_ATTEMPTS = 5;
+const LOCK_MINUTES = 15;
+
+/** Checks an email and password. Five wrong tries lock the account for 15 minutes. */
+export async function signIn(email: string, password: string) {
+  const demo = verifyDemoCredentials(email, password);
+  if (demo) return { id: demo.id, passwordHash: undefined, mustChange: false };
+  const m = await findMember("email", email.trim().toLowerCase());
+  const correct = await verifyPassword(password, m?.account?.password_hash);
+  if (!m?.account || (m.account.locked_until && Date.parse(m.account.locked_until) > Date.now())) return null;
+  if (!correct) {
+    const tries = m.account.failed_attempts + 1;
+    const locked = tries >= MAX_ATTEMPTS;
+    await updateAccount(m.id, { failed_attempts: locked ? 0 : tries, locked_until: locked ? new Date(Date.now() + LOCK_MINUTES * 60_000).toISOString() : null });
+    return null;
+  }
+  if (m.account.failed_attempts || m.account.locked_until) await updateAccount(m.id, { failed_attempts: 0, locked_until: null });
+  return { id: m.id, passwordHash: m.account.password_hash, mustChange: m.account.must_change };
+}
+
+function verifyDemoCredentials(email: string, password: string): Member | null {
   if (!demoLoginEnabled()) return null;
   const m = DEMO_MEMBERS.find((d) => d.email.toLowerCase() === email.trim().toLowerCase());
   if (!m) return null;

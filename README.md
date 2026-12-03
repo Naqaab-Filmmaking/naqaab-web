@@ -203,6 +203,20 @@ registration: { status: "closed", note: "This event has ended." },
 
 Keep every quote mark and comma. `npm run check` tells you the line if one is missing.
 
+### Members and passwords
+
+Members sign in with their college email. Their details come from the club's spreadsheet, and the site keeps only what it uses: ID, name, sign-in email, committee, position, departments and film skills. Phone and registration numbers are never copied.
+
+| Job | Command |
+| --- | --- |
+| Add or update everyone from the spreadsheet | `npm run members -- import "C:/folder/Naqaab Database.xlsx"` |
+| Give one person a temporary password | `npm run members -- password NQ0001` |
+| Give one to everyone who has no account yet | `npm run members -- password --all` |
+
+People must choose their own password the first time they sign in. Anyone missing from a new spreadsheet, or whose status is not Active, loses access. The import lists people with no email, who cannot sign in until the spreadsheet is fixed.
+
+On your computer this is stored in `.data`, which is private to you. Once the Supabase keys are in `.env.local`, the same commands fill the live database. **Never put the spreadsheet or the `.data` folder on GitHub**, and delete `.data/temporary-passwords.csv` after sending the passwords.
+
 ### Naqaab Studio: editing with forms
 
 The Studio at `/studio` lets people edit the same content in a browser, without code. It is built but **not connected**, and editing inside it is untested. To connect it:
@@ -233,7 +247,7 @@ Know before you start:
 | 1 | Connect Supabase so live forms save ([Part 7](#part-7--go-live)) | Developer |
 | 2 | Write the waitlist rules. The form accepts anything today: see `TODO(human)` in `src/lib/waitlist.ts`. **Good first task** | Developer |
 | 3 | Add YouTube links. No film plays yet | Anyone |
-| 4 | Add social links, the full board and recruitment dates | Anyone |
+| 4 | Add social links and recruitment dates | Anyone |
 | 5 | Write a privacy page, because the forms collect personal details | Anyone, plus faculty review |
 | 6 | Choose hosting and a domain | Owner |
 
@@ -245,7 +259,8 @@ Know before you start:
 - Do not use an event's **Notify** option yet. It does not record which event the person asked about, and it can blank their waitlist entry.
 - The forms have a simple bot trap but no limit on repeated submissions.
 - Pop-up windows do not keep keyboard focus inside them.
-- Member login uses test accounts. Real accounts, an admin page and NQ Picks come after launch.
+- Someone who forgets their password has to ask an admin for a new temporary one.
+- An admin page and NQ Picks come after launch.
 
 [BUILDSHEET.md](BUILDSHEET.md) has the detailed status and the history of every change.
 
@@ -264,7 +279,7 @@ Know before you start:
 | `SITE_URL` | Yes | The full live address, such as `https://example.com` |
 | `AUTH_SECRET` | Yes | 32 or more random characters that protect logins |
 | `SUPABASE_URL` | Yes | From Supabase project settings |
-| `SUPABASE_SERVICE_ROLE_KEY` | Yes | From Supabase. **Secret:** it can read everyone's details |
+| `SUPABASE_SECRET_KEY` | Yes | Supabase → Project Settings → API Keys → Secret keys. **Secret:** it can read everyone's details |
 | `NEXT_PUBLIC_SANITY_PROJECT_ID` | For the Studio | From Sanity |
 | `NEXT_PUBLIC_SANITY_DATASET` | For the Studio | `production` |
 | `SANITY_REVALIDATE_SECRET` | For the Studio | Any long random text, the same as in the webhook |
@@ -272,7 +287,8 @@ Know before you start:
 
 To make random text, run `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`.
 
-4. **Test the live site.** Register for an event, join the waitlist, and check that both rows appear in Supabase.
+4. **Members.** Put the two Supabase values in your own `.env.local` and run the import in [Part 5](#members-and-passwords).
+5. **Test the live site.** Register for an event, join the waitlist, and check that both rows appear in Supabase. Then sign in as a member.
 
 ---
 
@@ -289,6 +305,7 @@ To make random text, run `node -e "console.log(require('crypto').randomBytes(32)
 | `npm run build` | Production build. CI runs this too |
 | `npm start` | Serve the production build |
 | `npm run sanity:seed` | Copy local content into Sanity |
+| `npm run members` | Import members and issue passwords ([Part 5](#members-and-passwords)) |
 
 **Where things are**
 
@@ -300,10 +317,10 @@ src/app/globals.css    colours, spacing and shared styles
 src/components/        shell (menus), home, events, films, forms, motion
 src/content/           content, its types and small helpers
 src/lib/cms.ts         the one place pages read content from
-src/lib/               also: auth, registrations, waitlist, sections
+src/lib/               also: auth, members, registrations, waitlist, sections
 src/sanity/            Studio forms
 supabase/schema.sql    database tables
-scripts/               Sanity import and the UI check
+scripts/               Sanity import, member import and the UI check
 ```
 
 **Rules that prevent most bugs**

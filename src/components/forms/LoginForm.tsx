@@ -2,10 +2,10 @@
 
 import { Loader2 } from "lucide-react";
 import { useActionState } from "react";
-import { login, type LoginState } from "@/app/actions";
+import { login, type FormState } from "@/app/actions";
 
 export function LoginForm() {
-  const [state, action, pending] = useActionState<LoginState, FormData>(login, {});
+  const [state, action, pending] = useActionState<FormState, FormData>(login, {});
   return (
     <form action={action} className="space-y-5">
       <div>
