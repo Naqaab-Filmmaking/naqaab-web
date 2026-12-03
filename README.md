@@ -1,6 +1,6 @@
 # Naqaab Filmmaking website
 
-[![CI](https://github.com/TharunAdithyan120506/naqaab-web/actions/workflows/ci.yml/badge.svg)](https://github.com/TharunAdithyan120506/naqaab-web/actions/workflows/ci.yml)
+[![CI](https://github.com/Naqaab-Filmmaking/naqaab-web/actions/workflows/ci.yml/badge.svg)](https://github.com/Naqaab-Filmmaking/naqaab-web/actions/workflows/ci.yml)
 
 This is the code for the website of **Naqaab Filmmaking**, the film club of MIT Manipal. Visitors can watch our films, register for events, join the recruitment waitlist and read about the club. A members-only film community called **NQ Picks** comes later.
 
@@ -124,7 +124,7 @@ Coding standards and the review checklist are in [CONTRIBUTING.md](CONTRIBUTING.
 
 ## Part 4 · Working as a team on GitHub
 
-> **The club's organisation is [Naqaab-Filmmaking](https://github.com/Naqaab-Filmmaking).** This repo is still on Tharun's personal account and has not been moved in yet. Old links redirect after the move.
+The club's organisation is [Naqaab-Filmmaking](https://github.com/Naqaab-Filmmaking). It owns this repo. Everyone who joins the organisation can read the code; changing it needs write access.
 
 ### Who can do what
 
@@ -145,14 +145,13 @@ Give people the lowest role that lets them do their job.
 
 ### If you are an owner
 
-- **Move the repo in:** repo **Settings → General → Transfer ownership**, then type `Naqaab-Filmmaking`. Read the [Vercel warning](#part-7--go-live) first.
 - **Add a person:** [People](https://github.com/orgs/Naqaab-Filmmaking/people) → **Invite member**. For access to this repo only, use repo **Settings → Collaborators and teams**.
 - **Add their username** to [`.github/CODEOWNERS`](.github/CODEOWNERS) if they should review changes.
 - **Remove a person:** same screens. Then replace any shared keys they knew.
 
 ### A normal week
 
-1. Choose a task from the [Backlog](https://app.notion.com/p/4230b0b9891f81f4b5d4e946f1a6eaae) or [Issues](https://github.com/TharunAdithyan120506/naqaab-web/issues) and put your name on it.
+1. Choose a task from the [Backlog](https://app.notion.com/p/4230b0b9891f81f4b5d4e946f1a6eaae) or [Issues](https://github.com/Naqaab-Filmmaking/naqaab-web/issues) and put your name on it.
 2. Open a pull request, even unfinished. Mark it **Draft** if you want early comments.
 3. Review a teammate's pull request too: run their branch and try the change.
 4. If you are stuck for a day, ask. If it is a product decision, add it to [Open Questions](https://app.notion.com/p/4230b0b9891f8188a82dfd508a412ca5).
@@ -254,7 +253,7 @@ Know before you start:
 
 ## Part 7 · Go live
 
-> **Choose hosting before moving the repo.** The usual host is Vercel, but its free plan [does not support teams on private repos](https://vercel.com/docs/deployments/troubleshoot-project-collaboration) and cannot deploy a private repo owned by an organisation. Choose one: pay for Vercel Pro, make the repo public, or use another host that supports Next.js 16.
+> **Choose hosting first.** The usual host is Vercel, but its free plan [does not support teams on private repos](https://vercel.com/docs/deployments/troubleshoot-project-collaboration) and cannot deploy a private repo owned by an organisation. Choose one: pay for Vercel Pro, make the repo public, or use another host that supports Next.js 16.
 
 1. **Database.** Create a project at [supabase.com](https://supabase.com). Open **SQL Editor**, paste all of [`supabase/schema.sql`](supabase/schema.sql) and click **Run**.
 2. **Host.** Import the GitHub repo.
@@ -345,7 +344,7 @@ scripts/               Sanity import and the UI check
 
 | Service | Used for | Status |
 | --- | --- | --- |
-| [GitHub](https://github.com/TharunAdithyan120506/naqaab-web) | Code, reviews, checks | In use |
+| [GitHub](https://github.com/Naqaab-Filmmaking/naqaab-web) | Code, reviews, checks | In use |
 | [Notion project hub](https://app.notion.com/p/4230b0b9891f81619187c036fed021e0) | Plans, decisions, tasks | In use |
 | [Figma](https://www.figma.com/design/0s0G8WJt21PxNo51fl75bB) | Designs | In use |
 | [Brand folder](https://drive.google.com/drive/folders/1tWFSaU3zeNOxlOkMAWrImyrKNWMYXNd-) | Logos and artwork | In use |
