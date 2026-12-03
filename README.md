@@ -352,7 +352,7 @@ scripts/               Sanity import and the UI check
 | [Brand folder](https://drive.google.com/drive/folders/1tWFSaU3zeNOxlOkMAWrImyrKNWMYXNd-) | Logos and artwork | In use |
 | Supabase, Sanity, hosting | Forms, Studio, live site | Not set up |
 
-If a link will not open, ask Tharun for access.
+If a link will not open, ask Tharun or Medhavi for access.
 
 | Notion page | For |
 | --- | --- |
@@ -366,6 +366,6 @@ If a link will not open, ask Tharun for access.
 | [Film Inventory](https://app.notion.com/p/4230b0b9891f813bbb3cd52ed80f30f3) | Every film and its files |
 | [Handover Runbook](https://app.notion.com/p/4230b0b9891f819c8ab8f3feaa367eb1) | Passing the project on |
 
-**People:** Tharun Adithyan (President, project lead) · Mr. Devicharan R (Faculty Advisor) · club email naqaabfilms.mit@manipal.edu
+**People:** Tharun Adithyan (President, project lead) · Medhavi, [@Medhavi14589](https://github.com/Medhavi14589) (web lead) · Mr. Devicharan R (Faculty Advisor) · club email naqaabfilms.mit@manipal.edu
 
 **Other files:** [CONTRIBUTING.md](CONTRIBUTING.md) for coding standards · [BUILDSHEET.md](BUILDSHEET.md) for status and history · [SECURITY.md](SECURITY.md) for reporting a security problem privately
