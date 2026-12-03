@@ -59,7 +59,7 @@ async function EventDetail({ params }: { params: PageProps<"/events/[slug]">["pa
             <div className="relative aspect-[16/9] overflow-hidden rounded-2xl ring-1 ring-white/10">
               <Image src={e.image} alt="" fill priority sizes="(max-width:1024px) 100vw, 65vw" className={cn("object-cover", expired && "grayscale")} />
               {expired && (
-                <span className="absolute left-4 top-4 rounded-md bg-alert px-3 py-1.5 text-xs font-black uppercase tracking-wider text-white">Expired</span>
+                <span className="absolute left-4 top-4 rounded-md bg-alert-ink px-3 py-1.5 text-xs font-black uppercase tracking-wider text-white">Expired</span>
               )}
             </div>
           </Reveal>

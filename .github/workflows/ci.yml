@@ -1,5 +1,5 @@
 # Runs on every pull request and on pushes to main.
-# To block merging on failure, require the "Lint, typecheck, build" check on main (README §14).
+# To block merging on failure, require the "Lint, typecheck, build" check on main (README Part 4).
 name: CI
 
 on:

@@ -23,6 +23,9 @@ const s = (v: unknown) => (typeof v === "string" ? v.trim() : "");
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const PHONE = /^(\+?91)?[6-9]\d{9}$/;
 
+/** YYYY-MM-DD in India, so a closing date lasts until midnight in Manipal. */
+const todayInIndia = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+
 export async function parseRegistration(raw: Record<string, unknown>) {
   const ev = await getEvent(s(raw.event));
   const reg = ev?.registration;
@@ -42,9 +45,10 @@ export async function parseRegistration(raw: Record<string, unknown>) {
   if (!ev || !reg) errors.event = "This event doesn't exist.";
   else if (isExpired(ev)) errors.event = "This event is over.";
   else if (reg.status !== "open") errors.event = "Registrations for this event aren't open.";
+  else if (reg.closesAt && todayInIndia() > reg.closesAt) errors.event = "Registrations for this event have closed.";
 
   if (value.name.length < 2) errors.name = "Enter your full name.";
-  if (!EMAIL.test(value.email)) errors.email = "Enter a valid email; your ticket goes there.";
+  if (!EMAIL.test(value.email)) errors.email = "Enter a valid email address.";
   if (!PHONE.test(value.phone)) errors.phone = "Enter a 10-digit mobile number.";
   if (!value.college) errors.college = "Tell us your college and branch.";
 
@@ -73,13 +77,21 @@ export async function saveRegistration(entry: RegistrationInput & { code: string
   const url = process.env.SUPABASE_URL;
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (url && key) {
-    const res = await fetch(`${url}/rest/v1/registrations?on_conflict=event,email`, {
+    const headers = { apikey: key, Authorization: `Bearer ${key}`, "Content-Type": "application/json" };
+    const table = `${url}/rest/v1/registrations`;
+    // Registering again keeps the first ticket code.
+    const found = await fetch(`${table}?select=code&event=eq.${encodeURIComponent(entry.event)}&email=eq.${encodeURIComponent(entry.email)}`, { headers, cache: "no-store" });
+    if (!found.ok) throw new Error(`Registration lookup failed (${found.status})`);
+    const code = ((await found.json()) as { code: string }[])[0]?.code ?? entry.code;
+    const { teamName, teamSize, ...rest } = entry;
+    const res = await fetch(`${table}?on_conflict=event,email`, {
       method: "POST",
-      headers: { apikey: key, Authorization: `Bearer ${key}`, "Content-Type": "application/json", Prefer: "resolution=merge-duplicates,return=minimal" },
-      body: JSON.stringify(row),
+      headers: { ...headers, Prefer: "resolution=merge-duplicates,return=minimal" },
+      // Columns: supabase/schema.sql
+      body: JSON.stringify({ ...rest, code, team_name: teamName, team_size: teamSize, updated_at: row.created_at }),
     });
     if (!res.ok) throw new Error(`Registration insert failed (${res.status})`);
-    return entry.code;
+    return code;
   }
   if (process.env.NODE_ENV === "production") throw new Error("Registration storage is not configured");
   const file = path.join(process.cwd(), ".data", "registrations.json");

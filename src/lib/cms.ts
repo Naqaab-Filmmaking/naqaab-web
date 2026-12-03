@@ -20,7 +20,7 @@ import { apiVersion, dataset, isSanityConfigured, projectId } from "@/sanity/env
  * - Without Sanity (local dev, or before the project exists): the files in `src/content/*`.
  * - If Sanity fails at runtime, we log and fall back to the files, so the site never goes blank.
  *
- * Caching: each getter is `'use cache'` + `cacheLife("max")` + `cacheTag(<document type>)`.
+ * Caching: each getter is `'use cache'` + `cacheTag(<document type>)`; `fetchOr` sets the lifetime.
  * Publishing in the Studio calls /api/revalidate, which runs `revalidateTag(<type>, "max")`.
  */
 
@@ -37,15 +37,23 @@ function clean<T>(value: T): T {
   return value;
 }
 
+/**
+ * Runs inside a `'use cache'` getter, exactly once, and sets how long that getter is cached:
+ * until the next publish normally, but only minutes when Sanity failed, so an outage heals itself.
+ */
 async function fetchOr<T>(query: string, fallback: T): Promise<T> {
-  if (!client) return fallback;
-  try {
-    const data = await client.fetch<T>(query);
-    return data == null ? fallback : clean(data);
-  } catch (err) {
-    console.error("[cms] Sanity query failed, using src/content fallback:", err);
-    return fallback;
+  let data: T | null = null;
+  if (client) {
+    try {
+      data = await client.fetch<T>(query);
+    } catch (err) {
+      console.error("[cms] Sanity query failed, using src/content for a few minutes:", err instanceof Error ? err.message : err);
+      cacheLife("minutes");
+      return fallback;
+    }
   }
+  cacheLife("max");
+  return data == null ? fallback : clean(data);
 }
 
 // ---------- Queries (keep projections in sync with src/content types) ----------
@@ -83,7 +91,6 @@ const SETTINGS = /* groq */ `*[_id == "siteSettings"][0] { email, instagramUrl, 
 
 export async function getFilms(): Promise<Film[]> {
   "use cache";
-  cacheLife("max");
   cacheTag("film");
   return fetchOr(FILMS, localFilms);
 }
@@ -94,7 +101,6 @@ export async function getFilm(slug: string): Promise<Film | undefined> {
 
 export async function getEvents(): Promise<ClubEvent[]> {
   "use cache";
-  cacheLife("max");
   cacheTag("event", "film");
   return fetchOr(EVENTS, localEvents);
 }
@@ -105,38 +111,32 @@ export async function getEvent(slug: string): Promise<ClubEvent | undefined> {
 
 export async function getSlides(): Promise<HeroSlide[]> {
   "use cache";
-  cacheLife("max");
   cacheTag("heroSlide");
   return fetchOr(SLIDES, localSlides);
 }
 
 export async function getAnnouncements(): Promise<Announcement[]> {
   "use cache";
-  cacheLife("max");
   cacheTag("announcement");
   return fetchOr(ANNOUNCEMENTS, localAnnouncements);
 }
 
 export async function getTeam(): Promise<Person[]> {
   "use cache";
-  cacheLife("max");
   cacheTag("person");
   return fetchOr(TEAM, localTeam);
 }
 
 export async function getGallery(): Promise<Photo[]> {
   "use cache";
-  cacheLife("max");
   cacheTag("galleryImage");
   return fetchOr(GALLERY, localGallery);
 }
 
 export async function getMemberNotices(): Promise<{ notices: MemberNotice[]; next?: MemberNotice }> {
   "use cache";
-  cacheLife("max");
   cacheTag("memberNotice");
   const local = { notices: localNotices, next: localNext };
-  if (!client) return local;
   const all = await fetchOr<(MemberNotice & { isNextActivity?: boolean })[] | null>(NOTICES, null);
   if (!all) return local;
   const strip = ({ id, title, detail, when, href }: MemberNotice): MemberNotice => clean({ id, title, detail, when, href });
@@ -152,7 +152,6 @@ export type SiteSettings = {
 
 export async function getSiteSettings(): Promise<SiteSettings> {
   "use cache";
-  cacheLife("max");
   cacheTag("siteSettings");
   const local: SiteSettings = { email: site.email, instagramUrl: site.instagramUrl, youtubeUrl: site.youtubeUrl, collective: localCollective };
   const remote = await fetchOr<Partial<SiteSettings> | null>(SETTINGS, null);

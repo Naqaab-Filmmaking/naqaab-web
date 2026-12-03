@@ -1,12 +1,12 @@
 # Every PR needs a review from a code owner (enable "Require review from Code Owners" on main).
 # Add each dev team member's GitHub handle on the lines below when they join.
 
-*                       @TharunAdithyan120506
+*                       @TharunAdithyan120506 @Medhavi14589
 
 # Content model and Studio: changes here affect what editors can do.
-/src/sanity/            @TharunAdithyan120506
-/src/lib/cms.ts         @TharunAdithyan120506
-/src/content/           @TharunAdithyan120506
+/src/sanity/            @TharunAdithyan120506 @Medhavi14589
+/src/lib/cms.ts         @TharunAdithyan120506 @Medhavi14589
+/src/content/           @TharunAdithyan120506 @Medhavi14589
 
 # CI and repository settings
-/.github/               @TharunAdithyan120506
+/.github/               @TharunAdithyan120506 @Medhavi14589

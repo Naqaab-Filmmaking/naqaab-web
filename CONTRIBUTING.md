@@ -13,7 +13,7 @@ Backlog item / issue → branch → small commits → npm run check + build → 
 
 ## 2. Branches
 
-- `main` is always deployable. Never push to it directly. GitHub does not enforce this yet (README §14), so it depends on all of us.
+- `main` is always deployable. Never push to it directly. GitHub does not enforce this yet (README Part 4), so it depends on all of us.
 - One branch per task, from the latest `main`:
 
 | Prefix | For |
@@ -62,7 +62,7 @@ Scopes we use: `home`, `hero`, `rail`, `toggle`, `events`, `films`, `explore`, `
 ### Next.js and React
 
 - **Server Components by default.** Add `"use client"` only for state, effects, event handlers or browser APIs, and keep client components as leaves.
-- **Cache Components rules** (README §7.1): runtime data only inside `<Suspense>`; no `export const dynamic`.
+- **Cache Components rules** (README Part 8): runtime data only inside `<Suspense>`; no `export const dynamic`.
 - **Content goes through `src/lib/cms.ts`.** Never import data arrays from `@/content/*` in components or pages; import types and pure helpers only. Client components get content as props.
 - Data mutations: Route Handlers (`app/api/*`) or Server Actions (`app/actions.ts`). Validate on the server; return `{ ok, errors? , message? }` with field-level errors the UI can show.
 - `server-only` at the top of modules that use secrets or Node APIs.
@@ -71,12 +71,12 @@ Scopes we use: `home`, `hero`, `rail`, `toggle`, `events`, `films`, `explore`, `
 ### TypeScript
 
 - `strict` is on. No `any`; prefer discriminated unions (see `Registration` in `content/events.ts`).
-- Types for content live next to their local data in `src/content/*`. The Sanity schema and the GROQ projection must match them (README §8.5).
+- Types for content live next to their local data in `src/content/*`. The Sanity schema and the GROQ projection must match them (README Part 8).
 
 ### Styling
 
 - Tailwind CSS 4 with the tokens in `globals.css` (`@theme`). **No hard-coded colours** in components; add a token if you need one.
-- Follow the contrast rules and layout lines in README §9. Use `.gutter` for page padding, `<Section>` + `<SectionHeading>` for Home sections.
+- Follow the contrast rules and layout lines in BUILDSHEET.md section 6. Use `.gutter` for page padding, `<Section>` + `<SectionHeading>` for Home sections.
 - Micro-interactions: `.press` on primary buttons/chips, `.nudge` on forward arrows, `.sheen` on gold CTAs. Don't invent one-off hover effects.
 - Use `cn()` from `lib/cn.ts` to merge class names.
 
@@ -101,7 +101,7 @@ Scopes we use: `home`, `hero`, `rail`, `toggle`, `events`, `films`, `explore`, `
 
 ## 6. Changing the content model
 
-Change these four together in one PR (README §8.5): the type in `src/content/<type>.ts`, the schema in `src/sanity/schemaTypes`, the projection in `src/lib/cms.ts`, and the mapping in `scripts/seed-sanity.ts`. Tell the content team in the PR description what changes in the Studio.
+Change these four together in one PR (README Part 8): the type in `src/content/<type>.ts`, the schema in `src/sanity/schemaTypes`, the projection in `src/lib/cms.ts`, and the mapping in `scripts/seed-sanity.ts`. Tell the content team in the PR description what changes in the Studio.
 
 ## 7. Dependencies
 

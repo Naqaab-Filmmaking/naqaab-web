@@ -1,429 +1,371 @@
-# Naqaab Filmmaking — Website
+# Naqaab Filmmaking website
 
 [![CI](https://github.com/TharunAdithyan120506/naqaab-web/actions/workflows/ci.yml/badge.svg)](https://github.com/TharunAdithyan120506/naqaab-web/actions/workflows/ci.yml)
 
-The website of **Naqaab Filmmaking**, the film club of MIT Manipal: our films (streamed from YouTube), events with online registration, recruitment, the club story, and — from R1.1 — **NQ Picks**, the members' film community.
+This is the code for the website of **Naqaab Filmmaking**, the film club of MIT Manipal. Visitors can watch our films, register for events, join the recruitment waitlist and read about the club. A members-only film community called **NQ Picks** comes later.
 
-| | |
+**The site is not live yet.** It runs on your own computer. The launch target is **15 December 2026**, and [Part 6](#part-6--what-works-and-what-is-left) lists what is left.
+
+You do not need to read everything. Find your row:
+
+| I want to… | Go to |
 | --- | --- |
-| **Public launch (R1)** | Tue **15 Dec 2026** |
-| **NQ Picks (R1.1)** | Feb 2027 |
-| **Stack** | Next.js 16.4 (App Router, Cache Components) · React 19.3 · TypeScript · Tailwind CSS 4 · Sanity (Naqaab Studio) · Supabase (forms, later auth) · Vercel |
-| **Current version** | v1.10 + Studio — see [`BUILDSHEET.md`](BUILDSHEET.md) for status and the full change log |
-
-> **New to the project? Read in this order:** this README → [`CONTRIBUTING.md`](CONTRIBUTING.md) → [`BUILDSHEET.md`](BUILDSHEET.md) §1 (status) and §8 (launch checklist) → the [Notion Project Hub](https://app.notion.com/p/4230b0b9891f81619187c036fed021e0).
+| Understand the words people use here | [Part 1: The basics](#part-1--the-basics) |
+| See the site on my computer | [Part 2: Run the site](#part-2--run-the-site-on-your-computer) |
+| Change something | [Part 3: Make a change](#part-3--make-a-change) |
+| Join the team, or add someone to it | [Part 4: Working as a team on GitHub](#part-4--working-as-a-team-on-github) |
+| Update films, events, banners or announcements | [Part 5: Update the content](#part-5--update-the-content) |
+| Know what is finished | [Part 6: What works and what is left](#part-6--what-works-and-what-is-left) |
+| Put the site on the internet | [Part 7: Go live](#part-7--go-live) |
+| Write code | [Part 8: Developer guide](#part-8--developer-guide) |
+| Fix an error | [Part 9: Problems and fixes](#part-9--problems-and-fixes) |
+| Find a link or a person | [Part 10: Links and people](#part-10--links-and-people) |
 
 ---
 
-## Contents
+## Part 1 · The basics
 
-1. [Links](#1-links)
-2. [Status and what's next](#2-status-and-whats-next)
-3. [Getting started](#3-getting-started)
-4. [Scripts](#4-scripts)
-5. [Environment variables](#5-environment-variables)
-6. [Project structure](#6-project-structure)
-7. [Architecture and rules you must know](#7-architecture-and-rules-you-must-know)
-8. [Content and Naqaab Studio](#8-content-and-naqaab-studio)
-9. [Design system](#9-design-system)
-10. [Workflow: branches, commits, PRs, CI](#10-workflow-branches-commits-prs-ci)
-11. [Deployment](#11-deployment)
-12. [Quality checks before a release](#12-quality-checks-before-a-release)
-13. [Troubleshooting](#13-troubleshooting)
-14. [Repository owner setup (one time)](#14-repository-owner-setup-one-time)
-15. [Ownership and contacts](#15-ownership-and-contacts)
+**How a change reaches the site:**
+
+```
+your computer  →  a branch  →  a pull request  →  automatic checks + a teammate's review  →  main
+```
+
+| Word | What it means here |
+| --- | --- |
+| **Repository (repo)** | The folder with all the code and its full history, stored on GitHub |
+| **Organisation** | A shared GitHub account for the club. It owns the repo, so nothing is lost when one person leaves |
+| **`main`** | The official version of the site. Nobody edits it directly |
+| **Branch** | Your own copy to work in. Breaking it breaks nothing else |
+| **Commit** | A saved step, with a short note saying what you did |
+| **Push / pull** | Send your commits to GitHub / get everyone else's |
+| **Pull request (PR)** | "Here is my change, please check it and add it to `main`" |
+| **CI** | Automatic checks that run on every PR. Green tick means passed, red cross means something broke |
+| **Merge** | Adding an approved PR to `main` |
+| **Environment variable** | A setting or secret key kept outside the code, in a file called `.env.local` |
 
 ---
 
-## 1. Links
+## Part 2 · Run the site on your computer
 
-Ask the project lead for access to the Notion workspace, Figma file and Drive folder if a link doesn't open.
+**1. Install these once** (free, default options are fine):
 
-**Code**
+- [Node.js **24 LTS**](https://nodejs.org), which runs the site
+- [GitHub Desktop](https://desktop.github.com), which downloads the code and sends your changes
+- [Visual Studio Code](https://code.visualstudio.com), which edits the files
 
-| What | Link |
+**2. Get the code.** The repo is private, so [get invited first](#part-4--working-as-a-team-on-github). In GitHub Desktop, sign in and choose **File → Clone repository → naqaab-web → Clone**.
+
+**3. Open it.** In GitHub Desktop choose **Repository → Open in Visual Studio Code**. In VS Code choose **Terminal → New Terminal**.
+
+**4. Type these two commands**, pressing Enter after each:
+
+```
+npm ci
+npm run dev
+```
+
+The first downloads what the site needs. It takes a few minutes, and you only repeat it when someone changes the packages. The second starts the site.
+
+**5. Open <http://localhost:3000>.** Leave the terminal running while you work, and press **Ctrl + C** in it to stop. Saved changes appear by themselves.
+
+No keys or passwords are needed. Form entries are saved in a private `.data` folder on your computer.
+
+**Things to try:**
+
+| Page | What to look at |
 | --- | --- |
-| Repository (private) | https://github.com/TharunAdithyan120506/naqaab-web |
-| Issues | https://github.com/TharunAdithyan120506/naqaab-web/issues |
-| Pull requests | https://github.com/TharunAdithyan120506/naqaab-web/pulls |
-| CI runs | https://github.com/TharunAdithyan120506/naqaab-web/actions |
-
-**Product and planning (Notion)**
-
-| What | Link |
-| --- | --- |
-| Project Hub — start here | https://app.notion.com/p/4230b0b9891f81619187c036fed021e0 |
-| Build Status — what's built and what's next | https://app.notion.com/p/4290b0b9891f81d79470ed54546d58e1 |
-| PRD — Naqaab Website v1 | https://app.notion.com/p/4230b0b9891f8124a8fdec3cb9b143ff |
-| PRD Changes v1.1 — Functionality | https://app.notion.com/p/4230b0b9891f8172b750e67cc6a73725 |
-| PRD Changes v1.1 — Design | https://app.notion.com/p/4230b0b9891f81d0b7dee1999da6671b |
-| NQ Picks — Community Spec | https://app.notion.com/p/4230b0b9891f816d9921e28e7e66a1b8 |
-| Naqaab Studio — Implementation Plan | https://app.notion.com/p/4290b0b9891f81afaaacea8485866403 |
-| Admin Plan — Updating the Site | https://app.notion.com/p/4230b0b9891f8150bf21c8a3dbe67afd |
-| Sitemap & User Flows | https://app.notion.com/p/4230b0b9891f81e39197d56cdee19316 |
-| Tech Architecture & Content Model | https://app.notion.com/p/4230b0b9891f81ba8bc0dd8d2a196837 |
-| Brand, Assets & Design System | https://app.notion.com/p/4230b0b9891f819da91ced0e8b3abf89 |
-| Handover Runbook | https://app.notion.com/p/4230b0b9891f819c8ab8f3feaa367eb1 |
-
-**Tracking (Notion databases)**
-
-| Database | Use it for | Link |
-| --- | --- | --- |
-| Decision Log | Every product/design/tech decision. Never delete; mark Superseded | https://app.notion.com/p/4230b0b9891f81818a7afb7a5b7807c6 |
-| Changelog | One row per shipped change (mirrors `BUILDSHEET.md` §10) | https://app.notion.com/p/4230b0b9891f81c4ab2dd1fcbc35b2d7 |
-| Backlog | Work items with release + PRD reference | https://app.notion.com/p/4230b0b9891f81f4b5d4e946f1a6eaae |
-| Open Questions | Unknowns with a recommendation and a needed-by date | https://app.notion.com/p/4230b0b9891f8188a82dfd508a412ca5 |
-| Meeting Notes | Meetings and interviews | https://app.notion.com/p/4230b0b9891f818784b7cebbb0863599 |
-| Film Inventory | Every film, its links and assets | https://app.notion.com/p/4230b0b9891f813bbb3cd52ed80f30f3 |
-
-**Design and brand**
-
-| What | Link |
-| --- | --- |
-| Figma — Naqaab Website (tokens, components, screens) | https://www.figma.com/design/0s0G8WJt21PxNo51fl75bB |
-| Brand folder (Google Drive) | https://drive.google.com/drive/folders/1tWFSaU3zeNOxlOkMAWrImyrKNWMYXNd- |
-| Blueprint v1 (vision and roadmap; parts superseded, see Decision Log) | https://claude.ai/artifact/Fn5WuyqdexJ1SAuVH1nCPG |
-
-**Technical references**
-
-| Topic | Link |
-| --- | --- |
-| Next.js 16 docs (**the version-matched copy ships in `node_modules/next/dist/docs/`; prefer it**) | https://nextjs.org/docs |
-| Cache Components / `'use cache'` / `cacheTag` / `revalidateTag` | `node_modules/next/dist/docs/01-app/03-api-reference/04-functions/` |
-| Sanity docs · Studio · GROQ | https://www.sanity.io/docs · https://www.sanity.io/docs/groq |
-| next-sanity (embedding the Studio, webhooks) | https://github.com/sanity-io/next-sanity |
-| Supabase docs | https://supabase.com/docs |
-| Vercel docs | https://vercel.com/docs |
-| Motion (animation) | https://motion.dev/docs |
-| Lenis (smooth scroll) | https://github.com/darkroomengineering/lenis |
-| Tailwind CSS v4 | https://tailwindcss.com/docs |
-| WCAG 2.2 contrast | https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum |
+| `/` | Home page |
+| `/movies` | All films, with search |
+| `/events/recruitments` | Register for an event and get a ticket code |
+| `/join` | Recruitment waitlist |
+| `/login` | Member view. Test account: `member@naqaab.demo`, password `naqaab-demo` (refused on the live site) |
+| `/studio` | The content editor. Shows setup steps until it is connected |
 
 ---
 
-## 2. Status and what's next
+## Part 3 · Make a change
 
-The authoritative, always-current status is [`BUILDSHEET.md` §1](BUILDSHEET.md#1-status--1-dec-2026-v110) and the Notion **Build Status** page. In short:
+### The easy way: GitHub Desktop
 
-**Built:** guest and member home, hero carousel, liquid side rail, haptic Naqaab ⇄ NQ Picks toggle with guest gate, Explore Movies (search-first), film pages with a YouTube player, Events box office with step-by-step registration and ticket codes, Join waitlist, demo member login, page transitions, AA contrast across all routes, **Naqaab Studio** wired in (needs a Sanity project to switch on).
+1. **Get the latest version.** Set *Current branch* to `main`, then click **Fetch origin** and **Pull origin** if it appears.
+2. **Create a branch.** **Branch → New branch**. Name it after the job, such as `fix/footer-email` or `content/new-film`.
+3. **Edit** in VS Code and check the result at <http://localhost:3000>.
+4. **Run the checks** in the terminal: `npm run check`.
+5. **Commit.** In GitHub Desktop, write a short summary such as `fix: correct the footer email`, then click **Commit**.
+6. **Publish branch**, then **Create Pull Request**. Your browser opens with a form. Fill it in and add screenshots if the change is visible.
+7. **Wait for the green tick**, ask a teammate to review, then click **Squash and merge**.
 
-**To build, in order** (owners and dates in the Build Status page):
+### Small text fix, nothing installed
 
-1. **Supabase** — `waitlist` + `registrations` tables and keys. *Blocks launch.*
-2. **`validateWaitlist` rules** — `src/lib/waitlist.ts` (marked `TODO(human)`).
-3. **Real content** — YouTube IDs, Mannpasand poster, socials, full board, recruitment dates.
-4. **Go live** — Vercel project, domain, env vars, privacy page.
-5. **Switch on the Studio** — [§8.3](#83-switching-on-naqaab-studio-one-time-15-minutes).
-6. **Confirmation emails** (Resend or Supabase SMTP).
-7. **Admin console + Supabase Auth** for members (replaces the demo login).
-8. **NQ Picks** (R1.1).
+On GitHub, open the file and click the **pencil**. Make the change and click **Commit changes…**. Choose **Create a new branch for this commit and start a pull request**, then **Propose changes**.
 
----
-
-## 3. Getting started
-
-**Prerequisites:** Node **24** (see `.nvmrc`; ≥ 20.9 works), npm 10+, Git. Windows, macOS and Linux all work.
+### The terminal way
 
 ```bash
-git clone https://github.com/TharunAdithyan120506/naqaab-web.git
-cd naqaab-web
-nvm use                 # optional, picks Node 24 from .nvmrc
-npm ci                  # exact versions from package-lock.json
-cp .env.example .env.local
-npm run dev             # http://localhost:3000
+git switch main && git pull
+git switch -c fix/footer-email
+# edit, then:
+npm run check
+git add -A && git commit -m "fix: correct the footer email"
+git push -u origin fix/footer-email      # GitHub prints a link to open the PR
 ```
 
-No keys are needed to start: without Sanity the site reads `src/content/*`, and without Supabase the forms save to `.data/*.json` (git-ignored).
+### Four rules
 
-**Demo member login (development only):** `member@naqaab.demo` / `naqaab-demo` or `president@naqaab.demo` / `naqaab-demo`. Production refuses these unless `ALLOW_DEMO_LOGIN=true` (never set that on the live site).
+1. Never commit straight to `main`.
+2. One job per pull request. Small ones get reviewed faster.
+3. Never merge with a red cross.
+4. Never commit passwords, keys or people's personal details.
 
-**Pages to try:** `/` (guest home), `/login` then `/` (member home), `/movies`, `/movies/mannpasand`, `/events`, `/events/recruitments` (register end to end), `/join`, `/picks`, `/studio`.
-
----
-
-## 4. Scripts
-
-| Command | What it does |
-| --- | --- |
-| `npm run dev` | Dev server with Turbopack at http://localhost:3000 |
-| `npm run build` | Production build (what Vercel runs) |
-| `npm start` | Serve the production build locally |
-| `npm run lint` | ESLint (Next.js core-web-vitals + TypeScript rules) |
-| `npm run typecheck` | Generate route types (`next typegen`) and run `tsc --noEmit` |
-| `npm run check` | Lint + typecheck. **Run before every push**; CI runs the same plus `build` |
-| `npm run sanity:seed` | Copy `src/content/*` into Sanity (needs `npx sanity login` first). See §8.3 |
+Coding standards and the review checklist are in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ---
 
-## 5. Environment variables
+## Part 4 · Working as a team on GitHub
 
-Copy `.env.example` → `.env.local`. Never commit `.env.local` (it's git-ignored). On Vercel set them under *Project → Settings → Environment Variables* for **Production** and **Preview**.
+> **Right now** the repo is on Tharun's personal account, which allows only one owner. The plan is to move it to an organisation for the club. Old links redirect after the move.
 
-| Variable | Required | Purpose |
+### Who can do what
+
+| Role | Good for | Can |
 | --- | --- | --- |
-| `SITE_URL` | Production | Absolute URL for metadata and share images (e.g. `https://naqaab.in`) |
-| `AUTH_SECRET` | Production | Signs member session cookies; 32+ random chars |
-| `ALLOW_DEMO_LOGIN` | Never in production | Enables demo accounts on a staging deploy |
-| `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | To go live | Waitlist + registrations storage. **Server only** — never prefix with `NEXT_PUBLIC_` |
-| `NEXT_PUBLIC_SANITY_PROJECT_ID` | For the Studio | Turns on Sanity content + `/studio` |
+| **Organisation owner** | President, tech lead (always keep at least two) | Everything, including adding people and billing |
+| **Admin** on the repo | Lead developers | Change the repo's settings and access |
+| **Write** on the repo | Developers and designers | Create branches, open and merge pull requests |
+| **Read** on the repo | Faculty, observers | Look, download and comment |
+
+Give people the lowest role that lets them do their job.
+
+### If you were invited
+
+1. Open the email from GitHub, or go to the repo link while signed in, and click **Accept**. Invitations expire after 7 days.
+2. Turn on [two-factor authentication](https://github.com/settings/security).
+3. Do [Part 2](#part-2--run-the-site-on-your-computer), then pick something small from [Part 6](#part-6--what-works-and-what-is-left).
+
+### If you are an owner
+
+- **Create the organisation:** <https://github.com/account/organizations/new>. Choose the Free plan and use the club's email. The name `naqaab` is taken by someone else.
+- **Move the repo in:** repo **Settings → General → Transfer ownership**. Read the [Vercel warning](#part-7--go-live) first.
+- **Add a person:** organisation **People → Invite member**. For access to this repo only, use repo **Settings → Collaborators and teams**.
+- **Add their username** to [`.github/CODEOWNERS`](.github/CODEOWNERS) if they should review changes.
+- **Remove a person:** same screens. Then replace any shared keys they knew.
+
+### A normal week
+
+1. Choose a task from the [Backlog](https://app.notion.com/p/4230b0b9891f81f4b5d4e946f1a6eaae) or [Issues](https://github.com/TharunAdithyan120506/naqaab-web/issues) and put your name on it.
+2. Open a pull request, even unfinished. Mark it **Draft** if you want early comments.
+3. Review a teammate's pull request too: run their branch and try the change.
+4. If you are stuck for a day, ask. If it is a product decision, add it to [Open Questions](https://app.notion.com/p/4230b0b9891f8188a82dfd508a412ca5).
+
+**These rules depend on us.** GitHub does not enforce them on a private repo on a free plan, so it will not stop a push to `main`.
+
+**When the board changes:** make the new leads owners first, confirm they can sign in to every service in [Part 10](#part-10--links-and-people), and only then remove the old ones.
+
+---
+
+## Part 5 · Update the content
+
+Films, events and banners live in plain files in `src/content`. Edit one, then follow [Part 3](#part-3--make-a-change).
+
+| To change… | Edit |
+| --- | --- |
+| Films and YouTube links | `films.ts` |
+| Events and registration | `events.ts` |
+| Big sliding banners on Home | `slides.ts` |
+| The gold bar at the top | `announcements.ts` |
+| Team members | `people.ts` |
+| Gallery photos | `gallery.ts` |
+| Notices for members | `member.ts` |
+| Club text, numbers, email, social links | `site.ts` |
+
+Pictures go in `public/media`. In the files you write their address without `public`, such as `/media/posters/blur.jpg`.
+
+**Example: make a film playable.** In `films.ts`, find the film and add the part of its YouTube link after `v=`:
+
+```ts
+youtubeId: "dQw4w9WgXcQ",
+```
+
+**Example: open registration for an event.** In `events.ts`:
+
+```ts
+status: "upcoming",
+date: "2027-01-20",
+registration: { status: "open", kind: "individual", price: "Free", closesAt: "2027-01-18" },
+```
+
+**Example: finish an event.** It then shows as Expired everywhere and stops taking registrations:
+
+```ts
+status: "past",
+endDate: "2027-01-20",
+registration: { status: "closed", note: "This event has ended." },
+```
+
+Keep every quote mark and comma. `npm run check` tells you the line if one is missing.
+
+### Naqaab Studio: editing with forms
+
+The Studio at `/studio` lets people edit the same content in a browser, without code. It is built but **not connected**, and editing inside it is untested. To connect it:
+
+1. At [sanity.io/manage](https://www.sanity.io/manage), create a project with a dataset named `production`. Use a club account.
+2. Copy `.env.example` to a new file named `.env.local` and fill in `NEXT_PUBLIC_SANITY_PROJECT_ID`. Restart the site.
+3. In the Sanity project, under **API → CORS origins**, add `http://localhost:3000` and tick **Allow credentials**. Add the live address later.
+4. Run `npx sanity login`, then `npm run sanity:seed` to copy today's content in. Do this **once**: running it again overwrites edits made in the Studio.
+5. After the site is live, under **API → Webhooks**, add `https://YOUR-DOMAIN/api/revalidate`. Trigger on create, update and delete, set the projection to `{_type}`, and use the same secret as `SANITY_REVALIDATE_SECRET`. Without this, published edits can take up to 30 days to appear.
+
+Know before you start:
+
+- Once connected, the site reads from Sanity and **ignores** the files above, so do step 4 straight away.
+- After publishing, reload twice. The first visit can still show the old page.
+- Sanity's [free plan](https://www.sanity.io/pricing) has only **Administrator** (can edit everything) and **Viewer** roles.
+- On the free plan the data is publicly readable. Never put private information in it, including in member notices.
+
+---
+
+## Part 6 · What works and what is left
+
+**Works now:** home page for guests and members, films page with search, event pages with step-by-step registration and ticket codes, waitlist form, and phone, tablet and desktop layouts.
+
+**Needed before launch:**
+
+| # | Job | Who can do it |
+| --- | --- | --- |
+| 1 | Connect Supabase so live forms save ([Part 7](#part-7--go-live)) | Developer |
+| 2 | Write the waitlist rules. The form accepts anything today: see `TODO(human)` in `src/lib/waitlist.ts`. **Good first task** | Developer |
+| 3 | Add YouTube links. No film plays yet | Anyone |
+| 4 | Add social links, the full board and recruitment dates | Anyone |
+| 5 | Write a privacy page, because the forms collect personal details | Anyone, plus faculty review |
+| 6 | Choose hosting and a domain | Owner |
+
+**Known problems:**
+
+- Nobody receives a confirmation email. People must screenshot their ticket.
+- Email addresses are not verified. Someone who types your email can see your ticket code and replace your details. Fix this before paid events or checking codes at the door.
+- Event **capacity** is not enforced. Closing dates are.
+- Do not use an event's **Notify** option yet. It does not record which event the person asked about, and it can blank their waitlist entry.
+- The forms have a simple bot trap but no limit on repeated submissions.
+- Pop-up windows do not keep keyboard focus inside them.
+- Member login uses test accounts. Real accounts, an admin page and NQ Picks come after launch.
+
+[BUILDSHEET.md](BUILDSHEET.md) has the detailed status and the history of every change.
+
+---
+
+## Part 7 · Go live
+
+> **Choose hosting before moving the repo.** The usual host is Vercel, but its free plan [does not support teams on private repos](https://vercel.com/docs/deployments/troubleshoot-project-collaboration) and cannot deploy a private repo owned by an organisation. Choose one: pay for Vercel Pro, make the repo public, or use another host that supports Next.js 16.
+
+1. **Database.** Create a project at [supabase.com](https://supabase.com). Open **SQL Editor**, paste all of [`supabase/schema.sql`](supabase/schema.sql) and click **Run**.
+2. **Host.** Import the GitHub repo.
+3. **Settings.** Add these as environment variables on the host:
+
+| Name | Needed | What it is |
+| --- | --- | --- |
+| `SITE_URL` | Yes | The full live address, such as `https://example.com` |
+| `AUTH_SECRET` | Yes | 32 or more random characters that protect logins |
+| `SUPABASE_URL` | Yes | From Supabase project settings |
+| `SUPABASE_SERVICE_ROLE_KEY` | Yes | From Supabase. **Secret:** it can read everyone's details |
+| `NEXT_PUBLIC_SANITY_PROJECT_ID` | For the Studio | From Sanity |
 | `NEXT_PUBLIC_SANITY_DATASET` | For the Studio | `production` |
-| `NEXT_PUBLIC_SANITY_API_VERSION` | Optional | Pinned to `2026-11-01`; bump deliberately |
-| `SANITY_REVALIDATE_SECRET` | For the Studio | Shared secret for the publish webhook (`/api/revalidate`) |
+| `SANITY_REVALIDATE_SECRET` | For the Studio | Any long random text, the same as in the webhook |
+| `ALLOW_DEMO_LOGIN` | **Never** on the live site | Turns on the test accounts |
+
+To make random text, run `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`.
+
+4. **Test the live site.** Register for an event, join the waitlist, and check that both rows appear in Supabase.
 
 ---
 
-## 6. Project structure
+## Part 8 · Developer guide
+
+**Stack:** Next.js 16.4, React 19.3, TypeScript, Tailwind CSS 4, Motion and Lenis for animation, Sanity for the Studio, Supabase for forms.
+
+**Commands**
+
+| Command | Does |
+| --- | --- |
+| `npm run dev` | Start the site for development |
+| `npm run check` | Lint and type check. Run before every push |
+| `npm run build` | Production build. CI runs this too |
+| `npm start` | Serve the production build |
+| `npm run sanity:seed` | Copy local content into Sanity |
+
+**Where things are**
 
 ```
-naqaab-web/
-├─ src/
-│  ├─ app/
-│  │  ├─ layout.tsx              Root: <html>, font, metadata only
-│  │  ├─ (site)/                 The public site (route group: shares chrome, not in the URL)
-│  │  │  ├─ layout.tsx           Smooth scroll, splash, top bar/rail/tab bar, footer
-│  │  │  ├─ template.tsx         Page-to-page entrance (PageFlow)
-│  │  │  ├─ page.tsx             Home (guest prerendered; member streams)
-│  │  │  ├─ movies/              Explore + film pages
-│  │  │  ├─ events/              Box office + event pages (registration)
-│  │  │  └─ join/ login/ picks/
-│  │  ├─ studio/[[...tool]]/     Naqaab Studio (Sanity), full-screen, no site chrome
-│  │  ├─ api/
-│  │  │  ├─ register/            POST event registration → ticket code
-│  │  │  ├─ waitlist/            POST waitlist entry
-│  │  │  └─ revalidate/          Sanity publish webhook → revalidateTag
-│  │  ├─ actions.ts              Server actions: login / logout
-│  │  ├─ not-found.tsx
-│  │  └─ globals.css             Design tokens (@theme), section rhythm, tickets, micro-interactions
-│  ├─ components/
-│  │  ├─ shell/                  TopBar, ExperienceToggle, JoinGateDialog, SideRail, MobileTabBar, AnnouncementBar, Footer, Chrome
-│  │  ├─ home/                   HomeView (loads data, orders sections), HeroCarousel, Productions, Collective, Events, …, Section
-│  │  ├─ events/                 EventCard, FeaturedTicket (+TicketRow), EventsBrowser, RegisterPanel
-│  │  ├─ films/                  PosterCard, FilmRow, ExploreClient, YouTubePlayer
-│  │  ├─ forms/                  WaitlistForm, LoginForm
-│  │  ├─ motion/                 Reveal/Stagger, SmoothScroll, Splash, PageFlow, CountUp
-│  │  └─ ui/                     Logo
-│  ├─ content/                   Types + helpers + local fallback data (one file per content type)
-│  ├─ lib/
-│  │  ├─ cms.ts                  ★ The content layer: every page reads content through here
-│  │  ├─ auth.ts                 Signed session cookie, demo members, getMember()
-│  │  ├─ registrations.ts        Validation + storage for event registrations
-│  │  ├─ waitlist.ts             Validation + storage for the waitlist
-│  │  ├─ sections.ts             Home section order per audience + rail items
-│  │  └─ cn.ts                   className helper
-│  └─ sanity/
-│     ├─ env.ts                  Project/dataset/API version + isSanityConfigured
-│     ├─ schemaTypes/            Studio schemas (mirror src/content types 1:1)
-│     └─ StudioSetup.tsx         Shown at /studio until Sanity is configured
-├─ scripts/
-│  ├─ seed-sanity.ts             src/content → Sanity (npm run sanity:seed)
-│  └─ audit-ui.js                Contrast/overflow audit, paste into DevTools
-├─ public/media/                 posters/, photos/, brand/, video/
-├─ sanity.config.ts              Studio config (desk structure, singletons)
-├─ sanity.cli.ts                 Sanity CLI config
-├─ .github/                      CI workflow, PR + issue templates, CODEOWNERS, Dependabot
-├─ BUILDSHEET.md                 Status, launch checklist, known gaps, change log
-└─ CONTRIBUTING.md               How we work
+src/app/(site)/        pages: home, movies, events, join, login, picks
+src/app/studio/        Naqaab Studio
+src/app/api/           register, waitlist, revalidate (Sanity webhook)
+src/app/globals.css    colours, spacing and shared styles
+src/components/        shell (menus), home, events, films, forms, motion
+src/content/           content, its types and small helpers
+src/lib/cms.ts         the one place pages read content from
+src/lib/               also: auth, registrations, waitlist, sections
+src/sanity/            Studio forms
+supabase/schema.sql    database tables
+scripts/               Sanity import and the UI check
 ```
+
+**Rules that prevent most bugs**
+
+1. **This Next.js version differs from older tutorials.** Use the matching docs in `node_modules/next/dist/docs/`.
+2. **Request data goes inside `<Suspense>`.** That covers `cookies()`, `params`, `new Date()` and `Date.now()`. Otherwise the build fails. Copy the pattern in `src/app/(site)/page.tsx`.
+3. **Read content through `src/lib/cms.ts`**, not from the arrays in `src/content`. It uses Sanity when connected and the local files when not.
+4. **Changing a content type means four files:** `src/content/`, `src/sanity/schemaTypes/`, the query in `src/lib/cms.ts`, and `scripts/seed-sanity.ts`.
+5. **Changing a form means checking `supabase/schema.sql`.** Column names must match.
+6. **Use the colours in `globals.css`.** On cream use `gold-ink` and `alert-ink` for text. On dark do not use `ink-500` for text.
+7. **Respect reduced motion** in every animation.
+
+**Before a release:** run `npm run check` and `npm run build`. Then, on each page at 375, 768, 1024 and 1440 pixels wide, paste `scripts/audit-ui.js` into the browser console. It checks text contrast and sideways scrolling. It cannot judge text over photos, so look at those yourself. Finish on a real phone.
 
 ---
 
-## 7. Architecture and rules you must know
+## Part 9 · Problems and fixes
 
-### 7.1 Cache Components (Next.js 16)
+| What you see | What to do |
+| --- | --- |
+| `npm` is not recognised | Install Node.js, then close and reopen VS Code |
+| "Running scripts is disabled on this system" | In the VS Code terminal, click the arrow beside **+** and choose **Command Prompt** |
+| Port 3000 is in use, or another dev server is running | Close the other terminal. The error message also gives the command that stops it |
+| `EXDEV: cross-device link` on Windows | In Command Prompt run `set NEXT_TELEMETRY_DISABLED=1`, then `npm run dev` |
+| "Repository not found" when cloning | Accept your invitation and check which GitHub account you are signed in with |
+| Red cross on a pull request | Click **Details** and read the first error. `npm run check` shows most of them locally |
+| "This branch has conflicts" | Update your branch from `main` in GitHub Desktop and choose which lines to keep. Ask if unsure |
+| Type errors in `.next/...` | Delete the `.next` folder and run `npm run check` again |
+| `/studio` says "Almost ready" | It is not connected. See [Part 5](#naqaab-studio-editing-with-forms) |
+| Live forms say "couldn't save" | The Supabase settings or tables are missing. See [Part 7](#part-7--go-live) |
+| `npm audit` lists warnings | Do not run `npm audit fix --force`. It can break the Studio. Dependabot opens update requests |
 
-`cacheComponents: true` is on. Each page prerenders a **static shell**; anything that needs the request streams in behind `<Suspense>`.
-
-- **Never** call `cookies()`, `headers()`, `new Date()`, `Date.now()` or read `params`/`searchParams` outside a component that sits inside `<Suspense>`. The build fails loudly if you do ("blocking prerender").
-- `getMember()` (in `lib/auth.ts`) reads the session cookie and calls `connection()`; only use it inside Suspense.
-- Client components may read the clock **only in event handlers or effects**, never during render.
-- Pattern used everywhere: `<Suspense fallback={<StaticVersion/>}><RequestTimeVersion/></Suspense>` — e.g. the guest home is the fallback and the member home streams in.
-- Route segment configs such as `export const dynamic` are **not allowed** with Cache Components.
-
-### 7.2 The content layer (`src/lib/cms.ts`)
-
-- Pages and server components get content from `getFilms()`, `getEvents()`, `getSlides()`, `getAnnouncements()`, `getTeam()`, `getGallery()`, `getMemberNotices()`, `getSiteSettings()`.
-- Each getter is `'use cache'` + `cacheLife("max")` + `cacheTag("<sanity type>")`.
-- **Sanity configured →** GROQ queries whose projections return exactly the TypeScript types in `src/content/*`. **Not configured or Sanity down →** the local files. The site never renders blank.
-- Helpers in `src/content/*` (`bestOfNaqaab`, `slidesFor`, `getEvent`, `isExpired`, `dateStrip`…) are **pure**: pass them the list from the getter.
-- **Rule:** never import a data array (`films`, `events`, `slides`…) from `@/content/*` in a page or component. Import types and helpers only.
-- Client components receive content as **props** from a server parent (see `HomeView`).
-
-### 7.3 Sessions and members
-
-Signed HMAC cookie `nq_session` (`AUTH_SECRET`). Demo members live in `lib/auth.ts` until Supabase Auth (Phase C). Members see a different home order (`lib/sections.ts`), the member strip, and can open NQ Picks; guests pushing the Picks toggle meet heavy resistance and the Join dialog.
-
-### 7.4 Forms and storage
-
-`/api/register` and `/api/waitlist` validate on the server (`lib/registrations.ts`, `lib/waitlist.ts`) and upsert into Supabase (`registrations` unique on `event,email`; `waitlist` unique on `email`). Without Supabase: `.data/*.json` in development, and a 503 in production (by design — no silent data loss). Both routes have a honeypot field (`website`).
-
-Suggested Supabase tables:
-
-```sql
-create table waitlist (
-  email text primary key, name text not null, phone text, college text, year text,
-  crafts text[] default '{}', heard_from text, consent boolean not null, created_at timestamptz default now()
-);
-create table registrations (
-  event text not null, email text not null, name text not null, phone text not null, college text not null,
-  year text, team_name text, team_size int, answers jsonb default '{}', code text not null,
-  created_at timestamptz default now(), primary key (event, email)
-);
-alter table waitlist enable row level security;
-alter table registrations enable row level security;  -- server uses the service role; no public policies
-```
-
-> The current code sends camelCase keys (`teamName`, `teamSize`). Either map them to snake_case in `saveRegistration` or name the columns in camelCase — decide once and note it in the Decision Log.
-
-### 7.5 Motion
-
-`motion` for reveals, springs and gestures; `lenis` for smooth scroll (exposed as `window.__lenis`). Every animation must respect `prefers-reduced-motion` (`useReducedMotion()` in components; CSS utilities already do). Key pieces: `Splash` (gold/ink circle into Explore), `PageFlow` (route entrance; clears `transform`/`filter` at the end so `position: fixed` children keep working), `SideRail` (SVG goo filter), `ExperienceToggle` (pointer-driven drag with exponential resistance).
+**Dependabot pull requests** are automatic package updates. Merge the ones with a green tick after a quick look. Leave TypeScript 7 alone until the linter supports it.
 
 ---
 
-## 8. Content and Naqaab Studio
+## Part 10 · Links and people
 
-### 8.1 Who edits what
-
-| Content | Today (no Sanity) | With the Studio |
+| Service | Used for | Status |
 | --- | --- | --- |
-| Films, YouTube IDs, "Best of"/"Latest" rows | `src/content/films.ts` | Studio → Films |
-| Events, registrations open/closed, expired | `src/content/events.ts` | Studio → Events |
-| Hero slides (banners) | `src/content/slides.ts` | Studio → Hero slides |
-| Announcement bar | `src/content/announcements.ts` | Studio → Announcements |
-| Team, gallery, member notices | `people.ts`, `gallery.ts`, `member.ts` | Studio |
-| Email, socials, Collective copy, stats | `site.ts` | Studio → Site settings |
-| Club name/college/description (metadata) | `site.ts` → `site` | Stays in code |
+| [GitHub](https://github.com/TharunAdithyan120506/naqaab-web) | Code, reviews, checks | In use |
+| [Notion project hub](https://app.notion.com/p/4230b0b9891f81619187c036fed021e0) | Plans, decisions, tasks | In use |
+| [Figma](https://www.figma.com/design/0s0G8WJt21PxNo51fl75bB) | Designs | In use |
+| [Brand folder](https://drive.google.com/drive/folders/1tWFSaU3zeNOxlOkMAWrImyrKNWMYXNd-) | Logos and artwork | In use |
+| Supabase, Sanity, hosting | Forms, Studio, live site | Not set up |
 
-### 8.2 Opening the Studio
+If a link will not open, ask Tharun for access.
 
-Go to **`/studio`** (`http://localhost:3000/studio` locally, `https://<domain>/studio` live). Until a Sanity project ID is set, the page shows these setup steps instead of the Studio.
-
-The desk opens on **Live now** (open events, live slides, announcements), then each content type, then **Site settings** (a single document).
-
-### 8.3 Switching on Naqaab Studio (one time, ~15 minutes)
-
-1. **Create the project:** https://www.sanity.io/manage → *Create project* "Naqaab", dataset `production` (public). Use the club's account so ownership survives handovers.
-2. **Keys:** set `NEXT_PUBLIC_SANITY_PROJECT_ID`, `NEXT_PUBLIC_SANITY_DATASET=production` and a long random `SANITY_REVALIDATE_SECRET` in `.env.local` **and** on Vercel.
-3. **CORS:** Sanity project → *API → CORS origins* → add `http://localhost:3000` and `https://<domain>` with **Allow credentials** on (plus your Vercel preview domain if editors use previews).
-4. **Seed content:** `npx sanity login` (club account), then `npm run sanity:seed`. It uploads every film, event, slide, photo and setting from `src/content` with stable IDs. Re-running overwrites seeded documents, so don't re-run after editors start.
-5. **Instant publish:** Sanity project → *API → Webhooks* → *Create*: URL `https://<domain>/api/revalidate`, dataset `production`, trigger *Create / Update / Delete*, **projection `{_type}`**, HTTP method POST, secret = `SANITY_REVALIDATE_SECRET`. Publishing then refreshes only the pages that use that type (stale-while-revalidate).
-6. **Members and roles:** Sanity project → *Members* → invite editors. **Administrator**: President + tech lead. **Editor**: content/PR team (can publish). **Contributor** (or Viewer on the free plan): event coordinators — they draft, the board publishes.
-7. **Check:** open `/studio`, edit an event's summary, Publish, reload `/events` on the live site — the change appears within seconds.
-
-### 8.4 Common editing recipes
-
-- **Open registrations:** Event → *Registration* → Open → set price ("Free" or "₹ 100"), optional closing date, capacity and extra questions → Publish. The first open event becomes the featured ticket on Home and `/events`.
-- **End an event:** set *Status* to Past → Publish. Shows as Expired everywhere; the API refuses new registrations.
-- **Make a film playable:** Film → *Watch* → YouTube ID (the part after `v=`) → Publish.
-- **Hero:** reorder with *Order*, hide with *Live* off, use *Typographic key art* for films without a poster. The slide with ID `welcome` greets members by name.
-- **Announcement:** message + audience (guests/members/all) + priority + optional dates. The highest-priority live one shows.
-
-### 8.5 Changing the content model (developers)
-
-A content type exists in **four places**; change them together in one PR:
-
-1. TypeScript type + local data — `src/content/<type>.ts`
-2. Studio schema — `src/sanity/schemaTypes/<type>.ts`
-3. GROQ projection — `src/lib/cms.ts` (the query must return the TS shape exactly)
-4. Seed mapping — `scripts/seed-sanity.ts`
-
-Then add a Decision Log row if editors' fields change.
-
----
-
-## 9. Design system
-
-The design source of truth is Figma; the code mirror is `src/app/globals.css` and `BUILDSHEET.md` §6.
-
-- **Fonts:** Mona Sans (variable, `wdth` axis). `.type-wide` = width 118 for display type.
-- **Colours** (`@theme`): `ink-950…300` (dark scale), `paper` (cream), `gold`, `gold-deep`, `gold-soft`, `stage`, `ok`, `alert`; text-safe: `gold-ink`, `alert-ink` (on cream), `alert-soft` (on dark).
-- **Contrast rules (WCAG AA, enforced per release):** no `gold`/`gold-deep`/`alert` **text** on `paper`; no `ink-500` text on dark surfaces; disabled states stay ≥ 3:1.
-- **Layout lines:** logo mask and side rail centre at **x = 48px**; content starts at **x = 128px** (`.gutter`); rail bubble ends ≈ 88px. On phones the gutter is 20px and the rail becomes the bottom tab bar.
-- **Section rhythm:** every Home section uses `<Section>` + `<SectionHeading>`; vertical padding `--section-y` (≈102px at 1440); first section after the hero gets half.
-- **Shapes:** `.ticket-top/.ticket-bottom`, `.ticket-main/.ticket-stub`, `.ticket-strip` (notches via CSS masks).
-- **Micro-interactions:** add `.press` to every primary button/chip, `.nudge` to forward arrows, `.sheen` to gold CTAs. Cards lift on hover; nothing moves under reduced motion.
-- **Tap targets:** ≥ 24px (44px for primary actions on phones).
-- **Copy:** factual only. Don't invent loglines, numbers or promises (e.g. don't say "we'll email you" until emails exist).
-
----
-
-## 10. Workflow: branches, commits, PRs, CI
-
-Full details in [`CONTRIBUTING.md`](CONTRIBUTING.md). The short version:
-
-1. **Pick work** from the Notion Backlog (or a GitHub issue). One branch per task.
-2. **Branch from `main`:** `feat/<short-name>`, `fix/<short-name>`, `chore/…`, `docs/…`, `content/…`.
-3. **Commit** with [Conventional Commits](https://www.conventionalcommits.org): `feat(events): add capacity counter`, `fix(rail): keep bubble on Events over Picks`.
-4. **Before pushing:** `npm run check` and `npm run build`.
-5. **Open a PR** (template auto-fills): what/why, how to check, phone + desktop screenshots, checklist.
-6. **CI** (`.github/workflows/ci.yml`) runs lint → typecheck → build. **Vercel** posts a preview URL on the PR.
-7. **Review:** one approval from a code owner (`.github/CODEOWNERS`). Reviewers open the preview on a phone.
-8. **Merge:** squash-merge into `main` → Vercel deploys production automatically.
-9. **Log it:** a line in `BUILDSHEET.md` §10 (in the PR) and, for user-visible changes, a row in the Notion Changelog.
-
-**`main` is not protected by GitHub yet.** Branch protection on a private repo needs GitHub Pro or Team. Until then these are team rules that GitHub does not enforce: no direct pushes, CI must be green, one approval, branch up to date. See §14.
-
----
-
-## 11. Deployment
-
-**Vercel** (recommended; zero config for Next.js):
-
-1. Import the GitHub repo at https://vercel.com/new (framework auto-detected; root directory = repo root).
-2. Add env vars (§5) for **Production** and **Preview**. Use a *different* `AUTH_SECRET` per environment.
-3. Add the domain under *Settings → Domains*, then set `SITE_URL` to it.
-4. Every PR gets a preview deployment; every merge to `main` deploys production. Roll back from *Deployments → … → Promote to Production* on an earlier build.
-
-**Before the first production deploy:** Supabase tables + keys (forms return 503 without them), `AUTH_SECRET`, `SITE_URL`, and `ALLOW_DEMO_LOGIN` unset.
-
----
-
-## 12. Quality checks before a release
-
-1. `npm run check` and `npm run build` are clean.
-2. **UI audit:** open each route, paste `scripts/audit-ui.js` into the DevTools console at 375 / 768 / 1024 / 1440px. Expect `lowContrast: []` and `overflowX: false`.
-3. **Lighthouse (mobile)** on `/`, `/movies`, `/events`: target 90+ for Performance, Accessibility, Best Practices, SEO.
-4. **Real-phone pass:** hero swipe, toggle drag (guest and member), splash into Explore, event registration end to end, reduced-motion setting on.
-5. **Keyboard pass:** Tab through the top bar, toggle (Enter/Space/arrows), register sheet (Esc closes), focus ring visible everywhere.
-
----
-
-## 13. Troubleshooting
-
-| Symptom | Fix |
+| Notion page | For |
 | --- | --- |
-| Build error "used `new Date()` / `cookies()` … outside of `<Suspense>`" | Move the read into a component wrapped in `<Suspense>`, or into an event handler (client). See §7.1 |
-| `tsc` errors about `.next/dev/types/...` after moving routes | Stale generated types: `rm -rf .next/dev/types .next/types && npm run typecheck` |
-| Windows: `EXDEV: cross-device link not permitted` on `next dev` | Telemetry rename across drives. Run with `NEXT_TELEMETRY_DISABLED=1` |
-| Windows: "Permission denied" moving a folder under `src/app` | The dev server is watching it; stop `next dev`, move, restart |
-| New Tailwind class not applied | Restart the dev server (Turbopack occasionally misses new classes) |
-| `/studio` shows "Almost ready" | `NEXT_PUBLIC_SANITY_PROJECT_ID` isn't set (or isn't a valid ID). See §8.3 |
-| Studio loads but shows a CORS error | Add the origin with **credentials** in Sanity → API → CORS origins |
-| Published in Studio but the site didn't change | Check the webhook (§8.3 step 5): URL, projection `{_type}`, matching secret. Sanity → Webhooks shows delivery attempts |
-| Forms return "couldn't save" in production | Supabase env vars missing or tables missing (§7.4) |
-| `npm audit` reports issues in `@vercel/frameworks`, `@oclif/core`, `js-yaml`, `smol-toml` | Build-time dependencies of the Sanity CLI, not shipped to browsers. Don't `audit fix --force` (breaks the Studio); Dependabot will bump them |
+| [Build Status](https://app.notion.com/p/4290b0b9891f81d79470ed54546d58e1) | What is built and who owes what |
+| [PRD](https://app.notion.com/p/4230b0b9891f8124a8fdec3cb9b143ff), with [functionality](https://app.notion.com/p/4230b0b9891f8172b750e67cc6a73725) and [design](https://app.notion.com/p/4230b0b9891f81d0b7dee1999da6671b) changes | What the site should do |
+| [Backlog](https://app.notion.com/p/4230b0b9891f81f4b5d4e946f1a6eaae) | Tasks to pick up |
+| [Decision Log](https://app.notion.com/p/4230b0b9891f81818a7afb7a5b7807c6) and [Changelog](https://app.notion.com/p/4230b0b9891f81c4ab2dd1fcbc35b2d7) | What was decided and changed |
+| [Open Questions](https://app.notion.com/p/4230b0b9891f8188a82dfd508a412ca5) | Things nobody has decided |
+| [Studio plan](https://app.notion.com/p/4290b0b9891f81afaaacea8485866403) and [Admin plan](https://app.notion.com/p/4230b0b9891f8150bf21c8a3dbe67afd) | How editing will work |
+| [NQ Picks spec](https://app.notion.com/p/4230b0b9891f816d9921e28e7e66a1b8) | The members' community |
+| [Film Inventory](https://app.notion.com/p/4230b0b9891f813bbb3cd52ed80f30f3) | Every film and its files |
+| [Handover Runbook](https://app.notion.com/p/4230b0b9891f819c8ab8f3feaa367eb1) | Passing the project on |
 
----
+**People:** Tharun Adithyan (President, project lead) · Mr. Devicharan R (Faculty Advisor) · club email naqaabfilms.mit@manipal.edu
 
-## 14. Repository owner setup (one time)
-
-- [x] Create the GitHub repo (private), push `main`.
-- [ ] Add the dev team. On a **personal** account there is one owner and collaborators get write access only. For real co-owners, create a free GitHub **organisation** for the club, transfer this repo to it (Settings → General → Transfer ownership), and make the leads organisation owners. Then add everyone's handles to `.github/CODEOWNERS`.
-- [ ] Branch protection on `main` (**needs GitHub Pro/Team while the repo is private**): require PR, 1 approval, review from Code Owners, status check **Lint, typecheck, build**, up-to-date branches, no force-push.
-- [x] Enable Dependabot alerts and security updates.
-- [ ] Connect Vercel to the repo; add env vars; add collaborators to the Vercel team.
-- [ ] Share the Notion hub, Figma file and Drive brand folder with the team.
-- [ ] Transfer Sanity and Supabase project ownership to a club account (not a personal one).
-
----
-
-## 15. Ownership and contacts
-
-| Role | Who |
-| --- | --- |
-| Project lead / product owner | Tharun Adithyan (President, Naqaab Filmmaking) |
-| Faculty Advisor | Mr. Devicharan R |
-| Web lead | To be named — update here and in the Notion hub |
-| Club email | naqaabfilms.mit@manipal.edu |
-
-Product questions → Notion **Open Questions**. Bugs and features → GitHub issues (templates provided). Content changes → Naqaab Studio.
+**Other files:** [CONTRIBUTING.md](CONTRIBUTING.md) for coding standards · [BUILDSHEET.md](BUILDSHEET.md) for status and history · [SECURITY.md](SECURITY.md) for reporting a security problem privately

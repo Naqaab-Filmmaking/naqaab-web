@@ -156,7 +156,7 @@ function RegisterSteps({ event: e, onClose }: { event: ClubEvent; onClose: () =>
     const err: Record<string, string> = {};
     if (i === 0) {
       if ((v.name ?? "").trim().length < 2) err.name = "Enter your full name.";
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test((v.email ?? "").trim())) err.email = "Enter a valid email; your ticket goes there.";
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test((v.email ?? "").trim())) err.email = "Enter a valid email address.";
       if (!/^(\+?91)?[6-9]\d{9}$/.test((v.phone ?? "").replace(/[\s-]/g, ""))) err.phone = "Enter a 10-digit mobile number.";
     }
     if (i === 1) {
@@ -168,14 +168,14 @@ function RegisterSteps({ event: e, onClose }: { event: ClubEvent; onClose: () =>
     return Object.keys(err).length === 0;
   }
 
-  async function submit() {
+  async function submit(form: HTMLFormElement) {
     setSending(true);
     setMsg("");
     try {
       const res = await fetch("/api/register", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ event: e.slug, ...v }),
+        body: JSON.stringify({ event: e.slug, ...v, website: new FormData(form).get("website") }), // website = bot trap
       });
       const data = await res.json();
       if (res.ok && data.ok) return setCode(data.code);
@@ -225,7 +225,7 @@ function RegisterSteps({ event: e, onClose }: { event: ClubEvent; onClose: () =>
           ev.preventDefault();
           if (step < 2) {
             if (check(step)) setStep(step + 1);
-          } else submit();
+          } else submit(ev.currentTarget);
         }}
       >
         <AnimatePresence mode="wait" initial={false}>

@@ -63,6 +63,7 @@ export async function saveWaitlist(entry: WaitlistInput): Promise<{ stored: "sup
   const row = { ...entry, crafts: entry.crafts, updated_at: new Date().toISOString() };
 
   if (url && key) {
+    const { heardFrom, ...columns } = row; // columns: supabase/schema.sql
     const res = await fetch(`${url}/rest/v1/waitlist?on_conflict=email`, {
       method: "POST",
       headers: {
@@ -71,7 +72,7 @@ export async function saveWaitlist(entry: WaitlistInput): Promise<{ stored: "sup
         "Content-Type": "application/json",
         Prefer: "resolution=merge-duplicates,return=minimal",
       },
-      body: JSON.stringify(row),
+      body: JSON.stringify({ ...columns, heard_from: heardFrom }),
     });
     if (!res.ok) throw new Error(`Waitlist insert failed (${res.status})`);
     return { stored: "supabase" };

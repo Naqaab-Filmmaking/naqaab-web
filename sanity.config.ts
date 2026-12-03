@@ -2,7 +2,7 @@
 
 /**
  * Naqaab Studio configuration, mounted at /studio (src/app/studio/[[...tool]]/page.tsx).
- * Docs: README → "Naqaab Studio". Schemas live in src/sanity/schemaTypes.
+ * Docs: README Part 5. Schemas live in src/sanity/schemaTypes.
  */
 import { defineConfig } from "sanity";
 import { structureTool, type StructureResolver } from "sanity/structure";

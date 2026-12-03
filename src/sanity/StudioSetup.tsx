@@ -70,7 +70,7 @@ export function StudioSetup() {
         ))}
       </ol>
       <p className="mt-12 text-sm text-ink-400">
-        Full guide: <code className="text-paper">README.md → Naqaab Studio</code>.{" "}
+        Full guide: <code className="text-paper">README.md, Part 5</code>.{" "}
         <Link href="/" className="font-semibold text-gold">
           Back to the site
         </Link>

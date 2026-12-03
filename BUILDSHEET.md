@@ -33,9 +33,9 @@ Launch target **Tue 15 Dec 2026** (14 days). Legend: ✅ built and verified · �
 | Join Naqaab waitlist (form + API) | 🟡 | **Validation rules pending (TODO(human))**; needs Supabase live |
 | Member login / logout | 🟡 | Demo accounts only; refused in production |
 | NQ Picks | ⬜ R2 | Guest teaser + member "coming soon" page exist |
-| Naqaab Studio (Sanity) at `/studio` | 🟡 | **Built (v1.11)**: schemas, desk, content layer, publish webhook, seed script. Switch on with a Sanity project (README §8.3) |
+| Naqaab Studio (Sanity) at `/studio` | 🟡 | **Built (v1.11)**: schemas, desk, content layer, publish webhook, seed script. Switch on with a Sanity project (README Part 5) |
 | Admin console (Supabase) | ⬜ | Plan in section 7 |
-| Accessibility + responsive audit | ✅ | v1.10: all text meets WCAG AA contrast on 9 routes; no overflow at 375 / 768 / 1024 / 1440 |
+| Accessibility + responsive audit | ✅ | v1.12: measurable text meets WCAG AA on 10 pages; no sideways scroll at 375 / 768 / 1024 / 1440. Text over photos is not measured |
 | Production build, types, lint | ✅ | `npm run build`, `tsc`, `eslint` clean |
 
 ### What still needs to be built (in order)
@@ -44,7 +44,7 @@ Launch target **Tue 15 Dec 2026** (14 days). Legend: ✅ built and verified · �
 2. **`validateWaitlist` rules** (TODO(human) in `src/lib/waitlist.ts`).
 3. **Real content**: YouTube IDs for every film, Mannpasand poster, Instagram/YouTube URLs, full 2026–27 board, recruitment dates.
 4. **Deploy**: Vercel project, domain, `SITE_URL`, `AUTH_SECRET`; privacy notice page.
-5. **Switch on Naqaab Studio**: create the Sanity project, keys, CORS, `npm run sanity:seed`, webhook (README §8.3, ~15 min). Steps B7–B8 (roles, editor guide) remain.
+5. **Switch on Naqaab Studio**: create the Sanity project, keys, CORS, `npm run sanity:seed`, webhook (README Part 5, ~15 min). Steps B7–B8 (roles, editor guide) remain.
 6. **Confirmation emails** for registrations/waitlist (Resend or Supabase SMTP). Until then the ticket screen tells people to screenshot their code.
 7. **Admin console + Supabase Auth for members** (Phase C).
 8. **NQ Picks** (R2).
@@ -194,6 +194,13 @@ Waitlist table + CSV export; event registrations per event (count, CSV, door che
 - Splash and page-flow timing were checked by measurement in a throttled preview; check the feel on a real phone before launch.
 
 ## 10. Change log
+
+### 2026-12-03 (v1.12 — handover review)
+
+- **README rewritten** in plain language for mixed skill levels: basics, running the site, making a change, working as a team on GitHub, content, going live, developer guide, fixes.
+- **Fixed:** form columns now match the database (`supabase/schema.sql` is new); registering again keeps the same ticket code in production; closing dates are enforced; the registration bot trap is actually sent; a Sanity outage is cached for minutes instead of up to 30 days; "Expired" badge contrast on event pages; messages that promised an emailed ticket.
+- **Corrections to earlier entries:** the v1.10 audit re-check covered only part of the text, and its limit for bold text was too lenient. `scripts/audit-ui.js` is corrected and passes. Sanity's free plan has only Administrator and Viewer roles and public data, so the Editor and Contributor roles in section 7 need a paid plan. Vercel's free plan cannot deploy a private repo owned by an organisation.
+- **Tested:** both forms against a local stand-in for Supabase, a build during a simulated Sanity outage, and the Studio up to its sign-in. Editing inside the Studio is still untested.
 
 ### 2026-12-01 (v1.11 — Naqaab Studio built, handover kit)
 

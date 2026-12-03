@@ -1,7 +1,7 @@
 /**
  * Sanity connection settings (Naqaab Studio, Phase B).
  * When NEXT_PUBLIC_SANITY_PROJECT_ID is not set, the site reads `src/content/*` instead
- * and `/studio` shows setup instructions. See README → "Naqaab Studio".
+ * and `/studio` shows setup instructions. See README Part 5.
  */
 export const projectId = process.env.NEXT_PUBLIC_SANITY_PROJECT_ID ?? "";
 export const dataset = process.env.NEXT_PUBLIC_SANITY_DATASET ?? "production";
