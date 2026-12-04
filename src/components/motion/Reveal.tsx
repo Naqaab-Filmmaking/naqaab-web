@@ -3,7 +3,8 @@
 import { motion, useReducedMotion, type Variants } from "motion/react";
 import type { ReactNode } from "react";
 
-const ease = [0.22, 1, 0.36, 1] as const;
+/** Content floats up and settles like something light being set down. */
+const settle = { type: "spring", visualDuration: 0.75, bounce: 0.18 } as const;
 
 /** Fades and rises content into view once. */
 export function Reveal({
@@ -27,7 +28,7 @@ export function Reveal({
       initial={{ opacity: 0, y: reduce ? 0 : y }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.15 }}
-      transition={{ duration: 0.9, ease, delay }}
+      transition={{ ...settle, delay, opacity: { duration: 0.6, delay } }}
     >
       {children}
     </Tag>
@@ -54,8 +55,8 @@ export function StaggerItem({ children, className }: { children: ReactNode; clas
     <motion.div
       className={className}
       variants={{
-        hidden: { opacity: 0, y: reduce ? 0 : 28, scale: reduce ? 1 : 0.98 },
-        show: { opacity: 1, y: 0, scale: 1, transition: { duration: 0.75, ease } },
+        hidden: { opacity: 0, y: reduce ? 0 : 28, scale: reduce ? 1 : 0.96 },
+        show: { opacity: 1, y: 0, scale: 1, transition: { ...settle, opacity: { duration: 0.5 } } },
       }}
     >
       {children}

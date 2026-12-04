@@ -66,7 +66,7 @@ export function RegisterPanel({ event: e }: { event: ClubEvent }) {
             {r.status === "closed" && r.note && <p className="mt-1 text-ink-300">{r.note}</p>}
             {e.films?.length ? (
               <Link href="/movies" className="mt-3 inline-flex items-center gap-1.5 font-semibold text-gold">
-                Watch the films <ArrowRight size={15} />
+                Watch the films <ArrowRight size={15} className="nudge" />
               </Link>
             ) : null}
           </div>
@@ -308,14 +308,14 @@ function RegisterSteps({ event: e, onClose }: { event: ClubEvent; onClose: () =>
         <div className="mt-6 flex gap-3">
           {step > 0 && (
             <button type="button" onClick={() => setStep(step - 1)} className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 px-4 font-semibold">
-              <ArrowLeft size={16} /> Back
+              <ArrowLeft size={16} className="nudge nudge-back" /> Back
             </button>
           )}
           <button type="submit" disabled={sending} className={btn}>
             {sending && <Loader2 size={18} className="animate-spin" />}
             {step < 2 ? (
               <>
-                Continue <ArrowRight size={18} />
+                Continue <ArrowRight size={18} className="nudge" />
               </>
             ) : (
               "Confirm registration"

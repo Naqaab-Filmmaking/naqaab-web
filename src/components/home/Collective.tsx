@@ -92,7 +92,7 @@ export function Collective({ tone, guest, collective }: { tone: Tone; guest: boo
             </motion.p>
             {guest && (
               <Link href="/join" className="group mt-8 inline-flex items-center gap-3 rounded-full border border-gold/50 px-6 py-3 font-semibold text-gold transition hover:bg-gold hover:text-ink-950">
-                Make films with us <ArrowRight size={18} className="transition-transform group-hover:translate-x-1" />
+                Make films with us <ArrowRight size={18} className="nudge" />
               </Link>
             )}
           </div>

@@ -32,6 +32,8 @@
   --font-sans: var(--font-mona), ui-sans-serif, system-ui, sans-serif;
 
   --ease-cinema: cubic-bezier(0.22, 1, 0.36, 1);
+  /* A soft spring: arrives quickly, drifts a touch past, settles. For things that move under the cursor. */
+  --ease-soft: linear(0, 0.079, 0.258, 0.466, 0.66, 0.819, 0.935, 1.01, 1.05, 1.066, 1.065, 1.055, 1.042, 1.028, 1.016, 1.007, 1.001, 0.998, 0.996, 1);
 }
 
 html {
@@ -162,8 +164,8 @@ body {
 }
 
 /*
- * Micro-interactions (v1.10). `.press` is the one tactile press used by every primary
- * button and chip: quick squash on press, soft ease back. Links/buttons lose the grey
+ * Micro-interactions (v1.18). `.press` is the one tactile feel of every primary button and
+ * chip: it lifts to meet the cursor, squashes on press and springs back. Links/buttons lose the grey
  * mobile tap flash so the press itself is the feedback.
  */
 a,
@@ -172,22 +174,31 @@ button {
 }
 .press {
   transition:
-    transform 0.22s var(--ease-cinema),
+    transform 0.55s var(--ease-soft),
     background-color 0.25s ease,
     color 0.25s ease,
     border-color 0.25s ease,
     box-shadow 0.3s ease;
 }
+@media (hover: hover) {
+  .press:hover:not(:disabled) {
+    transform: translateY(-2px) scale(1.015);
+  }
+}
 .press:active:not(:disabled) {
-  transform: scale(0.965);
+  transform: scale(0.955);
   transition-duration: 0.08s;
 }
-/* Arrow that nudges forward when its link/button is hovered or focused */
+/* Arrow that nudges forward (or back) when its link/button is hovered or focused */
 .nudge {
-  transition: transform 0.35s var(--ease-cinema);
+  --by: 5px;
+  transition: transform 0.6s var(--ease-soft);
+}
+.nudge-back {
+  --by: -5px;
 }
 :where(a, button):is(:hover, :focus-visible) .nudge {
-  transform: translateX(4px);
+  transform: translateX(var(--by));
 }
 
 /*
@@ -278,7 +289,7 @@ button {
   .marquee-reverse {
     animation: none;
   }
-  .press:active:not(:disabled) {
+  .press:is(:hover, :active):not(:disabled) {
     transform: none;
   }
   .nudge,

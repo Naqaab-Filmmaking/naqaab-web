@@ -22,7 +22,7 @@ export function JoinCTA({ tone }: { tone: Tone }) {
               href="/join"
               className="press sheen group mt-10 inline-flex items-center gap-3 rounded-full bg-gold px-8 py-4 text-lg font-bold text-ink-950 transition hover:bg-gold-soft"
             >
-              Join the waitlist <ArrowRight className="transition-transform group-hover:translate-x-1" />
+              Join the waitlist <ArrowRight className="nudge" />
             </Link>
           </div>
         </ScrollZoom>

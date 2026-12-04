@@ -16,7 +16,7 @@ export function Productions({ tone, films }: { tone: Tone; films: Film[]; compac
           sub="Short films from our crews, free to watch, start to finish."
           aside={
             <SplashLink href="/movies" className="group inline-flex items-center gap-2 font-semibold text-gold">
-              Explore all films <ArrowRight size={18} className="transition-transform group-hover:translate-x-1" />
+              Explore all films <ArrowRight size={18} className="nudge" />
             </SplashLink>
           }
         />

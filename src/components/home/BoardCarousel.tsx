@@ -5,13 +5,14 @@ import { useEffect, useRef } from "react";
 import { initials, type Person } from "@/content/people";
 import "./BoardCarousel.css";
 
-const AUTO = 0.35; // cards per second when nobody is steering: the whole board passes in about 30 seconds
-const STEER = 1; // top speed with the cursor at either edge
-const HOLD = 3000; // how long a chosen card stays in front before the deck moves on
+const TURN = 3800; // ms each person gets: about half gliding to the centre, half resting there
+const EDGE_TURN = 2500; // the same with the cursor at the far left or right
+const CHOSEN = 2000; // extra time for a card someone picked
+const PACE = 2.7; // how briskly a card glides; lower is slower
 
 /**
- * The board as a slow, endless deck of cards. It turns by itself, and the cursor steers it: further to
- * a side is faster, the middle stops it. The look comes from ThreeUI's "Character Filmstrip" (MIT,
+ * The board as an endless deck of cards. One person glides to the centre, rests, and the next follows.
+ * The cursor steers it: left or right sets the direction, and the middle keeps that person in front. The look comes from ThreeUI's "Character Filmstrip" (MIT,
  * © 2026 Meng To, see BoardCarousel.LICENSE.txt); the motion is ours, so everyone gets a turn in front.
  */
 export function BoardCarousel({ people }: { people: Person[] }) {
@@ -27,17 +28,19 @@ export function BoardCarousel({ people }: { people: Person[] }) {
 
     let phase = 0; // which card is in front; fractions are in between
     let speed = 0;
+    let goal = 0; // the card it is gliding to
+    let movedAt = performance.now(); // when that glide began
+    let settleAt = 0; // when a swipe or wheel counts as finished
     let pointer: number | null = null; // -1 (left edge) to 1 (right edge)
-    let target: number | null = null; // a chosen card, until holdUntil
-    let holdUntil = 0;
     let swipe: { x: number; from: number } | null = null;
     let previous = performance.now();
     let frame = 0;
 
     const wrap = (d: number) => d - count * Math.round(d / count);
     const go = (to: number) => {
-      target = to;
-      holdUntil = performance.now() + HOLD;
+      goal = to;
+      settleAt = performance.now() + 150;
+      movedAt = performance.now() + CHOSEN;
     };
     const show = (i: number) => go(phase + wrap(i - phase));
 
@@ -65,7 +68,6 @@ export function BoardCarousel({ people }: { people: Person[] }) {
     stage.addEventListener(
       "pointerleave",
       () => {
-        if (swipe && target !== null) go(Math.round(target));
         swipe = pointer = null;
       },
       { signal },
@@ -75,7 +77,7 @@ export function BoardCarousel({ people }: { people: Person[] }) {
       (e) => {
         if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return; // the page scrolls
         e.preventDefault();
-        go((target ?? phase) + e.deltaX / 200);
+        go(goal + e.deltaX / 200);
       },
       { signal, passive: false },
     );
@@ -85,7 +87,7 @@ export function BoardCarousel({ people }: { people: Person[] }) {
         const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
         if (!step) return;
         e.preventDefault();
-        const next = (((Math.round(target ?? phase) + step) % count) + count) % count;
+        const next = (((Math.round(goal) + step) % count) + count) % count;
         show(next);
         cards[next].focus({ preventScroll: true });
       },
@@ -93,17 +95,25 @@ export function BoardCarousel({ people }: { people: Person[] }) {
     );
 
     function move(time: number) {
-      const dt = Math.min(0.1, Math.max(0, (time - previous) / 1000));
+      const dt = Math.min(0.05, Math.max(0, (time - previous) / 1000));
       previous = time;
-      if (target !== null) {
-        phase += (target - phase) * (reduced ? 1 : 1 - Math.exp(-3.5 * dt));
-        speed = 0;
-        if (!swipe && time > holdUntil && !stage.querySelector(":focus-visible")) target = null;
-      } else if (!reduced) {
-        const steer = pointer === null ? AUTO : Math.sign(pointer) * Math.max(0, Math.abs(pointer) - 0.15) * STEER;
-        speed += (steer - speed) * (1 - Math.exp(-2 * dt)); // speeds up and slows down gently
-        phase += speed * dt;
+      if (!swipe && time > settleAt) goal = Math.round(goal);
+      if (reduced) {
+        phase = goal;
+        return;
       }
+      const side = pointer ?? 0;
+      const held = pointer !== null && Math.abs(side) < 0.2;
+      const turn = TURN - (TURN - EDGE_TURN) * Math.abs(side);
+      const arrived = Math.abs(goal - phase) < 0.05;
+      if (arrived && time - movedAt > turn && !held && !swipe && !stage.querySelector(":focus-visible")) {
+        goal += side < 0 ? -1 : 1;
+        movedAt = time;
+      }
+      // A spring without bounce: eases away from one person and eases in to the next.
+      const pace = swipe ? PACE * 4 : PACE;
+      speed += (pace * pace * (goal - phase) - 2 * pace * speed) * dt;
+      phase += speed * dt;
     }
 
     function draw(time: number) {
@@ -143,6 +153,7 @@ export function BoardCarousel({ people }: { people: Person[] }) {
     // Only animate while on screen. Browsers already pause frames in hidden tabs.
     const observer = new IntersectionObserver(([entry]) => {
       cancelAnimationFrame(frame);
+      movedAt = Math.max(movedAt, performance.now());
       if (entry.isIntersecting) frame = requestAnimationFrame(draw);
     });
     observer.observe(stage);

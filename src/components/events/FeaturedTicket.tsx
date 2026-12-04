@@ -27,7 +27,7 @@ export function FeaturedTicket({ event: e, className, priority = false }: { even
       className={cn("group block focus-visible:outline-none", className)}
       aria-label={`${e.title}: ${ctaLabel(e)}`}
     >
-      <div className="flex flex-col drop-shadow-[0_30px_60px_rgba(0,0,0,0.45)] transition-transform duration-700 ease-[var(--ease-cinema)] group-hover:-translate-y-1 group-active:scale-[0.99] md:flex-row">
+      <div className="flex flex-col drop-shadow-[0_30px_60px_rgba(0,0,0,0.45)] transition-transform duration-700 ease-[var(--ease-soft)] group-hover:-translate-y-1 group-active:scale-[0.99] md:flex-row">
         {/* Main */}
         <div className="ticket-main sheen relative min-h-[360px] flex-1 overflow-hidden rounded-t-[26px] bg-ink-850 md:min-h-[400px] md:rounded-l-[26px] md:rounded-tr-none">
           <Image
@@ -83,7 +83,7 @@ export function FeaturedTicket({ event: e, className, priority = false }: { even
         {/* Stub */}
         <div
           className={cn(
-            "ticket-stub relative flex origin-left items-center justify-between gap-4 rounded-b-[26px] px-6 py-5 text-ink-950 transition-transform duration-700 ease-[var(--ease-cinema)] group-hover:rotate-[1.6deg] md:w-[200px] md:flex-col md:items-stretch md:justify-between md:rounded-r-[26px] md:rounded-bl-none md:px-6 md:py-8",
+            "ticket-stub relative flex origin-left items-center justify-between gap-4 rounded-b-[26px] px-6 py-5 text-ink-950 transition-transform duration-700 ease-[var(--ease-soft)] group-hover:rotate-[1.6deg] md:w-[200px] md:flex-col md:items-stretch md:justify-between md:rounded-r-[26px] md:rounded-bl-none md:px-6 md:py-8",
             expired ? "bg-paper-200" : "bg-paper",
           )}
         >

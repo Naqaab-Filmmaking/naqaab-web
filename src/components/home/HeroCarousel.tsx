@@ -1,16 +1,25 @@
 "use client";
 
-import { ArrowRight, BadgeCheck, ChevronLeft, ChevronRight, Info, Play, Plus, TrendingUp } from "lucide-react";
+import { ArrowRight, BadgeCheck, Info, Play, TrendingUp } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { WatchlistButton } from "@/components/films/WatchlistButton";
 import { SplashLink } from "@/components/motion/Splash";
+import { EdgeArrow, GLIDE } from "@/components/ui/EdgeArrow";
 import type { HeroSlide } from "@/content/slides";
 import { cn } from "@/lib/cn";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 const INTERVAL = 8000;
+
+const STRIP = {
+  enter: (d: number) => ({ x: `${d * 100}%` }),
+  rest: { x: "0%" },
+  leave: (d: number) => ({ x: `${d * -100}%` }),
+};
+const FADE = { enter: { opacity: 0 }, rest: { opacity: 1 }, leave: { opacity: 0 } };
 
 /**
  * Prime Video–style hero carousel (PRD Changes v1.2).
@@ -41,6 +50,7 @@ export function HeroCarousel({ slides, memberName }: { slides: HeroSlide[]; memb
 
   const s = slides[i];
   const CtaLink = s.cta.href === "/movies" ? SplashLink : Link;
+  const film = s.cta.href.match(/^\/movies\/([^/?#]+)/)?.[1]; // only film slides can be saved
   const first = memberName?.split(/\s+/)[0];
   const title = s.id === "welcome" && first ? `Welcome back, ${first}.` : s.title;
 
@@ -66,100 +76,76 @@ export function HeroCarousel({ slides, memberName }: { slides: HeroSlide[]; memb
         touchX.current = null;
       }}
     >
-      {/* Art */}
+      {/* Picture and text travel as one panel, edge to edge with the next, like frames on a strip. */}
       <AnimatePresence initial={false} custom={dir}>
         <motion.div
           key={s.id}
-          className="grain absolute inset-0"
-          initial={{ opacity: 0, scale: reduce ? 1 : 1.06 }}
-          animate={{ opacity: 1, scale: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 1.2, ease }}
+          custom={dir}
+          variants={reduce ? FADE : STRIP}
+          initial="enter"
+          animate="rest"
+          exit="leave"
+          transition={GLIDE}
+          className="absolute inset-0 overflow-hidden bg-ink-950"
         >
-          <SlideArt slide={s} reduce={!!reduce} />
+          <div className="grain absolute inset-0">
+            <SlideArt slide={s} reduce={!!reduce} />
+          </div>
+          {/* Text sits below the picture on small screens and beside it on wide ones. The shade covers the
+              text side almost fully, so words inside a photo or poster never show through. */}
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink-950 from-25% via-ink-950/90 via-62% to-ink-950/10 xl:bg-gradient-to-r xl:from-15% xl:via-ink-950/95 xl:via-54% xl:to-transparent xl:to-74%" />
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[38%] bg-gradient-to-t from-ink-950 via-ink-950/60 to-transparent" />
+          {/* Copy */}
+          <div className="relative flex h-full items-end pb-20 pt-20 xl:items-center">
+            <div
+              className="w-full max-w-[760px] px-5 md:pl-[128px]"
+              role="group"
+              aria-roledescription="slide"
+              aria-label={`${i + 1} of ${n}: ${title}`}
+            >
+              <p className="mb-4 text-[13px] font-bold uppercase tracking-[0.16em] text-gold">{s.eyebrow}</p>
+              <h1 className="type-wide display text-[clamp(2.4rem,min(7.2vw,11.5svh),6.4rem)]">{title}</h1>
+              {s.meta && <p className="mt-4 text-base font-bold text-paper/95 md:text-lg">{s.meta}</p>}
+              {s.status && (
+                <p className={cn("mt-3 flex items-center gap-2 font-bold", s.status.tone === "green" ? "text-ok" : "text-gold")}>
+                  <TrendingUp size={20} strokeWidth={2.4} /> {s.status.text}
+                </p>
+              )}
+              <p className="mt-3 line-clamp-3 max-w-xl text-base leading-relaxed text-paper/85 md:line-clamp-2 md:text-lg">{s.synopsis}</p>
+              <div className="mt-5 flex items-center gap-3">
+                <CtaLink
+                  href={s.cta.href}
+                  className="press sheen inline-flex h-14 items-center gap-3 rounded-xl bg-paper pl-5 pr-6 text-lg font-bold text-ink-950 transition hover:bg-white md:h-16"
+                >
+                  {s.cta.icon === "play" ? <Play size={22} fill="currentColor" /> : <ArrowRight size={22} className="nudge" />}
+                  {s.cta.label}
+                </CtaLink>
+                {film && <WatchlistButton slug={film} className="size-14 backdrop-blur md:size-16" />}
+                {s.infoHref && (
+                  <RoundAction href={s.infoHref} label="More details">
+                    <Info size={24} />
+                  </RoundAction>
+                )}
+              </div>
+              {s.trust && (
+                <p className="mt-3 flex items-center gap-2 text-sm font-semibold text-paper/85">
+                  <BadgeCheck size={18} className="text-gold" /> {s.trust}
+                </p>
+              )}
+            </div>
+          </div>
         </motion.div>
       </AnimatePresence>
-      {/* Text sits below the picture on small screens and beside it on wide ones. The shade covers the
-          text side almost fully, so words inside a photo or poster never show through. */}
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink-950 from-25% via-ink-950/90 via-62% to-ink-950/10 xl:bg-gradient-to-r xl:from-15% xl:via-ink-950/95 xl:via-54% xl:to-transparent xl:to-74%" />
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[38%] bg-gradient-to-t from-ink-950 via-ink-950/60 to-transparent" />
 
       {/* Keeps the top bar readable over posters */}
       <div className="pointer-events-none absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-ink-950/90 from-35% to-transparent" />
 
-      {/* Copy */}
-      <div className="relative flex h-full items-end pb-20 pt-20 xl:items-center">
-        <AnimatePresence mode="wait" custom={dir}>
-          <motion.div
-            key={s.id}
-            initial={{ opacity: 0, x: reduce ? 0 : 30 * dir }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: reduce ? 0 : -20 * dir }}
-            transition={{ duration: 0.6, ease }}
-            className="w-full max-w-[760px] px-5 md:pl-[128px]"
-            role="group"
-            aria-roledescription="slide"
-            aria-label={`${i + 1} of ${n}: ${title}`}
-          >
-            <p className="mb-4 text-[13px] font-bold uppercase tracking-[0.16em] text-gold">{s.eyebrow}</p>
-            <h1 className="type-wide display text-[clamp(2.4rem,min(7.2vw,11.5svh),6.4rem)]">{title}</h1>
-            {s.meta && <p className="mt-4 text-base font-bold text-paper/95 md:text-lg">{s.meta}</p>}
-            {s.status && (
-              <p className={cn("mt-3 flex items-center gap-2 font-bold", s.status.tone === "green" ? "text-ok" : "text-gold")}>
-                <TrendingUp size={20} strokeWidth={2.4} /> {s.status.text}
-              </p>
-            )}
-            <p className="mt-3 line-clamp-3 max-w-xl text-base leading-relaxed text-paper/85 md:line-clamp-2 md:text-lg">{s.synopsis}</p>
-            <div className="mt-5 flex items-center gap-3">
-              <CtaLink
-                href={s.cta.href}
-                className="press sheen inline-flex h-14 items-center gap-3 rounded-xl bg-paper pl-5 pr-6 text-lg font-bold text-ink-950 transition hover:bg-white md:h-16"
-              >
-                {s.cta.icon === "play" ? <Play size={22} fill="currentColor" /> : <ArrowRight size={22} />}
-                {s.cta.label}
-              </CtaLink>
-              <RoundAction href={memberName ? "/picks" : "/login"} label="Add to watchlist">
-                <Plus size={24} />
-              </RoundAction>
-              {s.infoHref && (
-                <RoundAction href={s.infoHref} label="More details">
-                  <Info size={24} />
-                </RoundAction>
-              )}
-            </div>
-            {s.trust && (
-              <p className="mt-3 flex items-center gap-2 text-sm font-semibold text-paper/85">
-                <BadgeCheck size={18} className="text-gold" /> {s.trust}
-              </p>
-            )}
-          </motion.div>
-        </AnimatePresence>
-      </div>
-
       {/* Controls */}
       {n > 1 && (
         <>
-          {/* Arrows live bottom-right (v1.9) so the left lane belongs to the side rail. */}
-          <div className="absolute bottom-6 right-6 hidden items-center gap-2 md:right-14 md:flex">
-            {s.badge && (
-              <span className="mr-2 rounded bg-ink-700/80 px-2 py-1 text-xs font-bold uppercase tracking-wider text-paper backdrop-blur">{s.badge}</span>
-            )}
-            {[
-              { label: "Previous slide", d: -1, Icon: ChevronLeft },
-              { label: "Next slide", d: 1, Icon: ChevronRight },
-            ].map(({ label, d, Icon }) => (
-              <motion.button
-                key={label}
-                onClick={() => go(i + d, d)}
-                aria-label={label}
-                whileHover={{ scale: 1.08 }}
-                whileTap={{ scale: 0.92 }}
-                className="grid size-11 place-items-center rounded-full border border-white/12 bg-ink-850/60 text-paper/85 backdrop-blur-xl transition-colors hover:bg-ink-700/80 hover:text-paper"
-              >
-                <Icon size={20} strokeWidth={2} />
-              </motion.button>
-            ))}
-          </div>
+          {/* Arrows show only when the cursor is at an edge. The left one sits beside the side rail. */}
+          <EdgeArrow side="left" label="Previous slide" onClick={() => go(i - 1, -1)} className="inset-y-0 w-32 pl-[84px]" />
+          <EdgeArrow side="right" label="Next slide" onClick={() => go(i + 1, 1)} className="inset-y-0 w-24" />
           <div className="absolute bottom-8 left-1/2 flex -translate-x-1/2 items-center gap-2" role="tablist" aria-label="Slides">
             {slides.map((sl, k) => (
               <button
@@ -190,7 +176,7 @@ export function HeroCarousel({ slides, memberName }: { slides: HeroSlide[]; memb
         </>
       )}
       {s.badge && (
-        <span className="absolute bottom-7 right-6 rounded md:hidden bg-ink-700/80 px-2 py-1 text-xs font-bold uppercase tracking-wider text-paper backdrop-blur md:right-14">
+        <span className="absolute bottom-7 right-6 rounded bg-ink-700/80 px-2 py-1 text-xs font-bold uppercase tracking-wider text-paper backdrop-blur md:right-14">
           {s.badge}
         </span>
       )}

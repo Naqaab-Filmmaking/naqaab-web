@@ -7,6 +7,7 @@ import { Suspense } from "react";
 import { EventCard } from "@/components/events/EventCard";
 import { RegisterPanel } from "@/components/events/RegisterPanel";
 import { PosterCard } from "@/components/films/PosterCard";
+import { ScrollRow } from "@/components/ui/ScrollRow";
 import { Reveal } from "@/components/motion/Reveal";
 import { isExpired } from "@/content/events";
 import { getFilm } from "@/content/films";
@@ -48,7 +49,7 @@ async function EventDetail({ params }: { params: PageProps<"/events/[slug]">["pa
   return (
     <main className="gutter pb-44 pt-6 lg:pb-28">
       <Link href="/events" className="group mb-6 inline-flex items-center gap-2 text-sm font-semibold text-ink-300 hover:text-paper">
-        <ArrowLeft size={16} className="transition-transform group-hover:-translate-x-1" /> All events
+        <ArrowLeft size={16} className="nudge nudge-back" /> All events
       </Link>
 
       <h1 className="type-wide text-[clamp(1.9rem,1.2rem+2.6vw,3.2rem)] font-black leading-[1.05] tracking-tight">{e.title}</h1>
@@ -110,11 +111,11 @@ async function EventDetail({ params }: { params: PageProps<"/events/[slug]">["pa
           {films.length > 0 && (
             <Reveal>
               <h2 className="mb-4 text-2xl font-extrabold">{expired ? "Films from this event" : "Films from the last edition"}</h2>
-              <div className="no-scrollbar flex gap-4 overflow-x-auto pb-2">
+              <ScrollRow>
                 {films.map((f) => (
                   <PosterCard key={f.slug} film={f} />
                 ))}
-              </div>
+              </ScrollRow>
             </Reveal>
           )}
 

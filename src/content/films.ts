@@ -222,3 +222,11 @@ export const filmsByOrigin = (origin: Film["origin"], list: Film[] = films) => l
 
 export const directorsOf = (f: Film) =>
   f.credits.find((c) => /direct|a film by/i.test(c.role))?.names ?? [];
+
+/** One or two lines about a film. Without a synopsis it states who made it, from the credits. */
+export function briefOf(f: Film) {
+  if (f.synopsis ?? f.tagline) return (f.synopsis ?? f.tagline)!;
+  const by = directorsOf(f).join(" & ") || f.production;
+  const cast = f.credits.find((c) => /^(cast|starring)$/i.test(c.role))?.names;
+  return `A ${f.origin} film${by ? ` by ${by}` : ""}${cast ? `, starring ${cast.join(", ")}` : ""}`.replace(/\.?$/, ".");
+}

@@ -77,7 +77,7 @@ export function JoinGateDialog({ open, onClose }: { open: boolean; onClose: () =
             </ul>
             <div className="relative mt-7 grid gap-2.5">
               <Link href="/join" onClick={onClose} className="press sheen group inline-flex items-center justify-center gap-2 rounded-xl bg-gold py-3.5 font-bold text-ink-950 transition hover:bg-gold-soft">
-                Join Naqaab <ArrowRight size={18} className="transition-transform group-hover:translate-x-1" />
+                Join Naqaab <ArrowRight size={18} className="nudge" />
               </Link>
               <Link href="/login" onClick={onClose} className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/12 py-3 text-sm font-semibold text-ink-300 hover:text-paper">
                 <LogIn size={16} /> I’m a member · Log in

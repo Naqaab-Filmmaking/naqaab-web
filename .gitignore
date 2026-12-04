@@ -32,6 +32,7 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+!.env.example
 
 # vercel
 .vercel
@@ -40,9 +41,8 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# local waitlist store (dev only)
+# members and form entries on this computer: never commit
 /.data/
-!.env.example
 
 # Sanity CLI cache
 .sanity/

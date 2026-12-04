@@ -3,7 +3,12 @@
 import { Clock, Play } from "lucide-react";
 import Image from "next/image";
 import { AnimatePresence, motion } from "motion/react";
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
+
+const onHash = (cb: () => void) => {
+  addEventListener("hashchange", cb);
+  return () => removeEventListener("hashchange", cb);
+};
 
 /**
  * Film player (PRD Changes v1.1, F6 / D7).
@@ -11,7 +16,10 @@ import { useState } from "react";
  * so film pages stay fast and nothing is sent to YouTube until the visitor chooses to watch.
  */
 export function YouTubePlayer({ youtubeId, title, poster }: { youtubeId?: string; title: string; poster?: string }) {
-  const [playing, setPlaying] = useState(false);
+  const [pressed, setPressed] = useState(false);
+  // The Play button on a film's hover card links to #play, so it starts without a second press.
+  const linked = useSyncExternalStore(onHash, () => location.hash === "#play", () => false);
+  const playing = pressed || linked;
   const thumb = youtubeId ? `https://i.ytimg.com/vi/${youtubeId}/maxresdefault.jpg` : undefined;
   const backdrop = thumb ?? poster;
 
@@ -46,12 +54,12 @@ export function YouTubePlayer({ youtubeId, title, poster }: { youtubeId?: string
             <div className="absolute inset-0 bg-gradient-to-t from-ink-950/90 via-ink-950/20 to-transparent" />
             {youtubeId ? (
               <button
-                onClick={() => setPlaying(true)}
+                onClick={() => setPressed(true)}
                 className="group absolute inset-0 grid place-items-center"
                 aria-label={`Play ${title}`}
               >
                 <span className="flex flex-col items-center gap-4">
-                  <span className="grid size-20 place-items-center rounded-full bg-gold text-ink-950 shadow-[0_0_60px_rgba(226,182,95,0.45)] transition-transform duration-500 group-hover:scale-110 md:size-24">
+                  <span className="grid size-20 place-items-center rounded-full bg-gold text-ink-950 shadow-[0_0_60px_rgba(226,182,95,0.45)] transition-transform duration-700 ease-[var(--ease-soft)] group-hover:scale-110 md:size-24">
                     <Play size={34} fill="currentColor" className="ml-1" />
                   </span>
                   <span className="type-wide text-sm font-extrabold uppercase tracking-[0.2em]">Watch film</span>

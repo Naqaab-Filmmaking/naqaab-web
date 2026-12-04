@@ -4,6 +4,7 @@ import { ArrowLeft, Search, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { ScrollRow } from "@/components/ui/ScrollRow";
 import { directorsOf, type Film } from "@/content/films";
 import { cn } from "@/lib/cn";
 import { PosterCard } from "./PosterCard";
@@ -140,11 +141,11 @@ export function ExploreView({ films, rows, initialQuery = "", autoFocus = false 
               return (
                 <motion.section key={r.title} initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease, delay: 0.25 + k * 0.08 }} className="space-y-4">
                   <h2 className="text-xl font-bold tracking-tight md:text-2xl">{r.title}</h2>
-                  <div className="no-scrollbar -my-4 flex snap-x snap-mandatory gap-4 overflow-x-auto py-4 pr-10">
+                  <ScrollRow>
                     {list.map((f, i) => (
                       <PosterCard key={f.slug} film={f} size={r.size} priority={k === 0 && i < 3} />
                     ))}
-                  </div>
+                  </ScrollRow>
                 </motion.section>
               );
             })}
@@ -162,7 +163,7 @@ export function ExploreView({ films, rows, initialQuery = "", autoFocus = false 
                 {chip !== "All" && <> in {chip === "Naqaab Original" ? "Naqaab Originals" : chip}</>}
               </p>
               <button onClick={() => (setQ(""), setChip("All"))} className="inline-flex items-center gap-1.5 text-sm font-semibold text-gold">
-                <ArrowLeft size={15} /> Back to browse
+                <ArrowLeft size={15} className="nudge nudge-back" /> Back to browse
               </button>
             </div>
             {results.length ? (

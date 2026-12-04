@@ -1,199 +1,72 @@
-# Naqaab Website — Buildsheet
+# Buildsheet
 
-The working record of what is built, how it is structured, what changed and what is left.
-**Update this file with every change** (newest entry at the top of the Change log). Product
-decisions live in the Notion hub (Naqaab Website — Project Hub); this file is the code-side mirror.
+How the Naqaab website is built, and the history of every change. Add a line to the [change log](#change-log) with every change, newest first.
 
-- Notion hub: https://app.notion.com/p/4230b0b9891f81619187c036fed021e0
-- PRD Changes v1.1 (functionality / design): in the hub
-- Figma: https://www.figma.com/design/0s0G8WJt21PxNo51fl75bB
-- Launch target: **Tue 15 Dec 2026**
+Everything else has one home:
 
----
-
-## 1. Status — 1 Dec 2026 (v1.10)
-
-Launch target **Tue 15 Dec 2026** (14 days). Legend: ✅ built and verified · 🟡 built, needs real data or a service · ⬜ not built.
-
-### What is present
-
-| Area | State | Notes |
-| --- | --- | --- |
-| Guest home (hero → films → collective → events → Picks teaser → gallery → team → join) | ✅ | Section rhythm v1.7, page flow v1.8 |
-| Member home (hero + member strip → films → collective → events → gallery → team) | 🟡 | Real member login built; needs Supabase on the live site |
-| Hero carousel (5 slides incl. Mannpasand key art, sting video, swipe, keys, autoplay) | ✅ | Arrows bottom-right; 24px dot hit areas |
-| Side rail (gold disc in a curved bite; it follows the scroll, aligned to the logo axis x=48) | ✅ | Desktop/tablet ≥ 768px |
-| Top bar: haptic Naqaab ⇄ NQ Picks toggle with guest gate + join dialog, Explore grid, watchlist, profile menu | ✅ | Watchlist is a placeholder |
-| Announcement bar (audience, dates, priority, dismiss) | ✅ | |
-| Phone tab bar | ✅ | |
-| Explore Movies (search-first, chips, Netflix rows, `?q=`, splash transition in) | ✅ | |
-| Film pages with YouTube player (click-to-load, privacy mode) | 🟡 | **No YouTube IDs yet**, so films show "Premiering soon" |
-| Events: box office (featured boarding-pass ticket + ticket strips), `/events` filters, ticket cards, expired stamps | ✅ | v1.10 |
-| Event page: booking card, step-by-step registration, Admit One ticket code, expired state | 🟡 | Stores to `.data/` in dev; **needs Supabase** to work live |
-| Join Naqaab waitlist (form + API) | 🟡 | **Validation rules pending (TODO(human))**; needs Supabase live |
-| Member login / logout | 🟡 | Demo accounts only; refused in production |
-| NQ Picks | ⬜ R2 | Guest teaser + member "coming soon" page exist |
-| Naqaab Studio (Sanity) at `/studio` | 🟡 | **Built (v1.11)**: schemas, desk, content layer, publish webhook, seed script. Switch on with a Sanity project (README Part 5) |
-| Admin console (Supabase) | ⬜ | Plan in section 7 |
-| Accessibility + responsive audit | ✅ | v1.12: measurable text meets WCAG AA on 10 pages; no sideways scroll at 375 / 768 / 1024 / 1440. Text over photos is not measured |
-| Production build, types, lint | ✅ | `npm run build`, `tsc`, `eslint` clean |
-
-### What still needs to be built (in order)
-
-1. **Supabase** (blocks going live): project, tables `waitlist` (unique `email`) and `registrations` (unique `event,email`), env vars on Vercel. Without it the live forms return an error by design.
-2. **`validateWaitlist` rules** (TODO(human) in `src/lib/waitlist.ts`).
-3. **Real content**: YouTube IDs for every film, Mannpasand poster, Instagram/YouTube URLs, full 2026–27 board, recruitment dates.
-4. **Deploy**: Vercel project, domain, `SITE_URL`, `AUTH_SECRET`; privacy notice page.
-5. **Switch on Naqaab Studio**: create the Sanity project, keys, CORS, `npm run sanity:seed`, webhook (README Part 5, ~15 min). Steps B7–B8 (roles, editor guide) remain.
-6. **Confirmation emails** for registrations/waitlist (Resend or Supabase SMTP). Until then the ticket screen tells people to screenshot their code.
-7. **Admin console** (Phase C).
-8. **NQ Picks** (R2).
-
-## 2. Run it
-
-```bash
-cd naqaab-web
-npm install
-npm run dev          # http://localhost:3000
-npm run build        # production build check
-npx tsc --noEmit     # types
-npx eslint src       # lint
-```
-
-Demo login (development only): `member@naqaab.demo` / `naqaab-demo`, or `president@naqaab.demo` / `naqaab-demo`.
-Demo login is refused in production unless `ALLOW_DEMO_LOGIN=true`.
-
-Environment variables (`.env.local`, never committed):
-
-| Variable | Needed for |
+| For | Go to |
 | --- | --- |
-| `AUTH_SECRET` | Signing session cookies (32+ chars). Required in production. |
-| `SITE_URL` | Absolute URLs for share images, e.g. `https://naqaab.in` |
-| `SUPABASE_URL`, `SUPABASE_SECRET_KEY` | Waitlist + registrations storage. Without them, dev writes to `.data/*.json` and production refuses. |
-| `ALLOW_DEMO_LOGIN` | Only for a staging demo. Never on the live site. |
-| `NEXT_PUBLIC_SANITY_PROJECT_ID`, `NEXT_PUBLIC_SANITY_DATASET`, `SANITY_API_READ_TOKEN`, `SANITY_REVALIDATE_SECRET` | Phase B Studio (section 7). Not used yet. |
+| Running the site, editing content, settings, going live | [README](README.md) |
+| What works and what is left | [README Part 6](README.md#part-6--what-works-and-what-is-left) |
+| Coding standards and reviews | [CONTRIBUTING](CONTRIBUTING.md) |
+| Plans and decisions | [Notion project hub](https://app.notion.com/p/4230b0b9891f81619187c036fed021e0) |
 
-## 3. Architecture
+## Architecture
 
-- **Next.js 16.4 (App Router, Turbopack), React 19.3, TypeScript, Tailwind CSS 4.**
-- **Cache Components is on.** Pages prerender a static shell; anything that reads the session cookie or the clock sits inside `<Suspense>` and streams at request time.
-  - Layout: `<SplashProvider>` → `<Suspense fallback={<GuestChrome/>}><SessionChrome/></Suspense>` → page → Footer. `app/template.tsx` wraps each page in `PageFlow`.
+- **Cache Components is on.** Each page ships a ready-made shell. Anything that reads the session or the clock sits inside `<Suspense>` and arrives afterwards.
+  - Layout: `SplashProvider` → `<Suspense fallback={<GuestChrome/>}><SessionChrome/></Suspense>` → page → footer. `src/app/(site)/template.tsx` adds the page-to-page motion.
   - Home: `<Suspense fallback={<HomeView role="guest"/>}><HomeForSession/></Suspense>`
-  - Rule: never call `cookies()`, `new Date()` or `Date.now()` outside a Suspense'd component (`getMember()` calls `connection()`); client code reads the clock only in event handlers.
-- **Motion:** `motion` for reveals, springs and gestures; `lenis` smooth scroll (lerp 0.075); all motion respects `prefers-reduced-motion`.
-- **Icons:** `lucide-react`. **Font:** Mona Sans variable with the `wdth` axis (`.type-wide` = 118).
+- **Content** is read through `src/lib/cms.ts`: from Sanity when connected, otherwise from `src/content`.
+- **Members, waitlist and registrations** are stored in Supabase, or in `.data` on a computer without keys.
+- **The watchlist** is stored in the visitor's browser (`src/lib/watchlist.ts`).
+- **Motion:** `motion` for animation and `lenis` for smooth scrolling. **Icons:** `lucide-react`. **Font:** Mona Sans.
 
-```
-src/
-  app/        layout, template (page flow), page, actions.ts, api/{waitlist,register}, events, join, login, movies, picks, not-found
-  components/
-    shell/    AnnouncementBar, TopBar, ExperienceToggle (haptic switch), JoinGateDialog, SideRail, MobileTabBar, Footer, Chrome
-    home/     HeroCarousel, MemberStrip, Productions, Collective, Events (box office), PicksTeaser, Gallery, Team, JoinCTA, Section (+SectionHeading, ScrollZoom), HomeView
-    events/   EventCard (ticket + DateBlock + Barcode), FeaturedTicket (+TicketRow), EventsBrowser (filters), RegisterPanel (booking card + stepper + ticket)
-    films/    PosterCard (+TypePoster), FilmRow, ExploreClient (search-first Explore), YouTubePlayer
-    forms/    WaitlistForm, LoginForm
-    motion/   Reveal / Stagger, SmoothScroll, Splash (SplashProvider + SplashLink), PageFlow, CountUp
-    ui/       Logo
-  content/    films, events, slides, announcements, member, people, gallery, site   <- all content until the Studio
-  lib/        auth (sessions), waitlist, registrations, sections (home order + rail), cn
-public/media/ posters/, photos/, brand/, video/
-```
+## Routes
 
-## 4. Routes
+| Route | What |
+| --- | --- |
+| `/` | Home, for guests or members |
+| `/movies`, `/movies/[slug]` | All films with search; one film with its player |
+| `/events`, `/events/[slug]` | All events with filters; one event with registration |
+| `/watchlist` | Films saved in this browser |
+| `/members` | Everyone's name and role. Members only |
+| `/join` | Recruitment waitlist |
+| `/login`, `/account` | Sign in; change password |
+| `/picks` | NQ Picks: coming soon |
+| `/studio` | Naqaab Studio (Sanity), outside the site's menus |
+| `/api/waitlist`, `/api/register` | Save a form |
+| `/api/revalidate` | Sanity tells the site that content changed |
 
-| Route | What | Rendering |
-| --- | --- | --- |
-| `/` | Guest or member home | Partial prerender; member flow streams |
-| `/movies` | Explore Movies (search-first) | Partial prerender |
-| `/movies/[slug]` | Film page with player | Static params for every film |
-| `/events` | Box office: featured tickets + filterable ticket grid | Partial prerender |
-| `/events/[slug]` | Event page, booking card, register stepper | Static params for every event |
-| `/join` | Waitlist form | Partial prerender |
-| `/login` | Member login | Partial prerender |
-| `/picks` | Guests: teaser · Members: coming soon | Partial prerender; member view streams |
-| `/api/waitlist` | POST waitlist entry | Dynamic |
-| `/api/register` | POST event registration, returns a ticket code | Dynamic |
-| `/studio/[[...tool]]` | Naqaab Studio (setup guide until Sanity is configured) | Full-screen, outside the site chrome |
-| `/api/revalidate` | Sanity webhook → `revalidateTag(type, "max")` | Dynamic |
+The order of the Home sections for guests and members is set once, in `src/lib/sections.ts`. The side menu reads the same list.
 
-## 5. Home flows (PRD Changes v1.1, F1)
+## Design system
 
-Defined once in `src/lib/sections.ts`; the rail reads the same list.
+- **Colours** (`globals.css`): `ink-950` to `ink-300`, `paper`, `gold`, `stage`, `ok` and `alert`. Text needs the safe versions: `gold-ink` and `alert-ink` on paper, `alert-soft` on dark. Never use `ink-500` for text on dark.
+- **Layout lines:** the logo and side menu centre on x = 48px. Content starts at x = 128px (`.gutter`).
+- **Sections:** `Section` and `SectionHeading` set the spacing and headings on Home.
+- **Text:** `.display`, `.headline`, `.type-wide`, `.eyebrow`.
+- **Touches:** `.press` on buttons, `.nudge` on arrows, `.sheen` on gold buttons, `.ticket-*` for ticket shapes.
+- **Movement:** `--ease-soft` is a gentle spring for anything that moves under the cursor. `Reveal` and `Stagger` settle the same way.
+- **Films:** `PosterCard` grows out of its place on hover (`FilmHover`). Sideways rows use `ScrollRow`, which adds the edge arrows.
+- **Accessibility:** gold focus ring, tap targets of at least 24px, AA contrast, and no motion for people who turn it off.
 
-- Guest: hero → productions → collective → events → picks (teaser) → gallery → team → join CTA
-- Member: hero (+ member strip) → productions → collective → events → gallery → team
+## Change log
 
-## 6. Design system in code
+### 2026-12-04 (v1.18 — softer movement, film-strip menu)
 
-- **Tokens** (`globals.css` `@theme`): `ink-950…300`, `paper`, `paper-200`, `gold`, `gold-deep`, `gold-soft`, `stage`, `ok`, `alert`; text-safe variants `gold-ink` (gold text on paper), `alert-ink` (red on paper), `alert-soft` (red on dark). Rule: never put `gold` / `gold-deep` / `alert` **text** on paper; never put `ink-500` text on dark.
-- **Layout lines:** left axis x = 48px (logo mask + rail centre), content line x = 128px (`.gutter`), rail disc ends at 83px.
-- **Section rhythm:** `.section` (`--section-y` ≈ 102px at 1440), `[data-hero] + .section` half top padding, `SectionHeading` (eyebrow + headline + grey sub), `--head-gap`.
-- **Utilities:** `.display`, `.headline`, `.type-wide`, `.eyebrow`, `.grain`, `.marquee`, `.no-scrollbar`.
-- **Tickets:** `.ticket-top` / `.ticket-bottom` (vertical), `.ticket-main` / `.ticket-stub` (horizontal from md up), `.ticket-strip`. Notches are CSS masks.
-- **Micro-interactions:** `.press` (every primary button and chip: squash to 0.965 on press), `.nudge` (arrows slide 4px on hover/focus), `.sheen` (one light sweep on gold CTAs and featured tickets), cards lift and tilt, ticket stubs "tear" on hover, rail disc follows the scroll, toggle springs, page flow (rise from blur), splash into Explore. All off under reduced motion.
-- **Accessibility:** 2px gold focus ring; tap targets ≥ 24px; AA contrast audited per release (method in the v1.10 change-log entry).
+- **Film hover:** the poster itself grows from its place in the row, shows Play, + and the brief over its lower part, and shrinks back when the cursor leaves.
+- **Whole site:** buttons lift to meet the cursor and spring back, arrows and tickets move with the same soft spring, and sections settle as they appear. Saving a film sends out a few gold sparks. People who turn motion off see none of this.
+- **Side menu:** a strip of film with one frame per section. Its holes run as the page scrolls, the gold circle stretches as it travels, and the new icon gives a small wiggle.
 
-## 7. Admin — how the site gets updated
+### 2026-12-04 (v1.17 — film hover card, edge arrows, clean-up)
 
-Full plan in Notion: **Admin Plan — Updating the Site** and **Naqaab Studio — Implementation Plan**.
+- **Film hover card:** resting the cursor on a poster pops it into a card with Play, a watchlist button and a short brief. Films without a synopsis state who made them, from the credits. Touch goes straight to the film page.
+- **Edge arrows:** the Home banner and every film row show an arrow only when the cursor is at that edge. They replace the banner's two corner buttons. Both glide sideways with the same motion (`GLIDE` in `EdgeArrow.tsx`).
+- **Side menu:** the gold circle slides inside the bar instead of sticking out of it.
+- **Board cards:** one person glides to the centre and rests before the next follows. The speeds are at the top of `BoardCarousel.tsx`.
+- **Watchlist works:** + saves a film in this browser, signed in or not. `/watchlist` shows everything saved. It opens from the bookmark or the profile menu. The banner shows + on film slides only.
+- **Clean-up:** removed two unused images and unused event data. Each fact in the docs now has one home.
 
-### Phase A — content as code (now, until the Studio ships)
-
-Edit the file in `src/content/`, push to GitHub, Vercel redeploys in about a minute.
-
-- New film → `films.ts` (slug, title, year, origin, poster path, credits); poster in `public/media/posters/`. Playable → `youtubeId`. Featured rows → `bestOf` / `latest` order.
-- Hero slide → `slides.ts` (eyebrow, title, meta, status, synopsis, `art` / `poster` / `keyArt`, CTA, audience). Keep 3–5 live.
-- Announcement → `announcements.ts` (message, link, audience, priority, start/end).
-- Member notice → `member.ts`.
-- Event → `events.ts`: `poster` (portrait) + `image` (landscape); open with `registration: { status: "open", kind, price, closesAt?, capacity?, extraFields? }`; `notify` before dates; when it's over set `status: "past"` + `registration: { status: "closed" }` and it shows as Expired everywhere. The first open event becomes the featured ticket on Home and /events.
-- Team → `people.ts` · Gallery → `gallery.ts` · Stats/socials → `site.ts` (`verified: true` only after a board check).
-
-### Phase B — Naqaab Studio (Sanity, embedded at `/studio`)
-
-**Goal:** the board edits films, events, slides and announcements in a web form and the site updates in seconds, with no code and no redeploy.
-
-| Step | Work | Est. |
-| --- | --- | --- |
-| B1 | Create the Sanity project (free plan) + `production` dataset; add env vars; add `cdn.sanity.io` to `images.remotePatterns` | 0.5 d |
-| B2 | Install `sanity` + `next-sanity`; move site pages into a `(site)` route group so the Studio renders without the site chrome; add `app/studio/[[...tool]]/page.tsx` and `sanity.config.ts` | 0.5 d |
-| B3 | **Schemas** that mirror the TypeScript types 1:1, so components don't change: `film` (+ `credit`), `event` (+ `registration` object with `extraFields`), `heroSlide`, `announcement`, `person`, `galleryImage`, `memberNotice`, singleton `siteSettings` (stats, socials, collective copy). Image fields with hotspot; slug fields; validation (e.g. an open event needs a price) | 1 d |
-| B4 | **Seed script** `scripts/seed-sanity.ts`: reads `src/content/*`, uploads images, writes documents, so day one in the Studio matches the site | 0.5 d |
-| B5 | **Data layer** `src/lib/cms.ts`: `getFilms()`, `getEvents()`, `getSlides()`… each a `'use cache'` function with `cacheTag('<type>')` and `cacheLife('max')`, returning the same types as today. If the Sanity env vars are missing it falls back to `src/content/*`, so local dev keeps working. Swap component imports from `@/content/*` to `@/lib/cms` (server reads; client components receive props) | 1 d |
-| B6 | **Instant publish**: Sanity webhook (publish/unpublish) → `POST /api/revalidate` → verify the signature with `SANITY_REVALIDATE_SECRET` → `revalidateTag(doc._type, "max")`. The next visitor gets fresh content (stale-while-revalidate) | 0.5 d |
-| B7 | **Roles and guardrails**: Administrator (President, tech lead), Editor (content/PR team: can publish), Contributor (event coordinators: drafts only, the board publishes). Desk structure opens on "Live now" (open events, live slides, active announcements) | 0.5 d |
-| B8 | **Editor guide** in Notion (with screenshots) + a 20-minute walkthrough with the board | 0.5 d |
-
-Total ≈ **5 working days**. Later: Presentation tool / Draft Mode for live preview, scheduled publishing for slides and announcements.
-
-**Sequencing recommendation:** launch on 15 Dec with Phase A (all content is already in code) and ship the Studio in the week after launch, keeping launch risk low. If Supabase is finished by 8 Dec, B1–B6 can land before launch.
-
-### Phase C — Admin console (`/admin`, Supabase)
-
-Waitlist table + CSV export; event registrations per event (count, CSV, door check-in by ticket code); member accounts (CSV import, temporary passwords, forced reset, deactivate); Picks moderation (R2). Protected by Supabase Auth roles (`board`, `admin`).
-
-## 8. Launch checklist (15 Dec)
-
-- [ ] `validateWaitlist` rules (TODO(human) in `src/lib/waitlist.ts`)
-- [ ] Supabase project: `waitlist` + `registrations` tables, env vars on Vercel
-- [ ] Recruitment dates in `events.ts` once fixed
-- [ ] YouTube IDs for every film; Mannpasand poster or thumbnail
-- [ ] Instagram + YouTube URLs in `site.ts`
-- [ ] Full 2026–27 board in `people.ts` (photos optional)
-- [ ] Re-check the stats in `site.ts`
-- [ ] Vercel project + domain + `SITE_URL` + `AUTH_SECRET`
-- [ ] Privacy notice page (waitlist/registration data, retention)
-- [ ] Lighthouse on phone (target 90+) and a re-run of the v1.10 contrast/responsive audit
-- [ ] Import members into Supabase and send temporary passwords
-
-## 9. Known gaps
-
-- No confirmation emails yet (the ticket screen tells people to screenshot the code).
-- Hero sting ends on the grey mask frame; consider a gold re-render from `NQ Intro Redesign/source/render.py`.
-- Watchlist (bookmark, ＋) is a placeholder until member accounts and NQ Picks exist.
-- Team cards use initials until photos are provided.
-- Splash and page-flow timing were checked by measurement in a throttled preview; check the feel on a real phone before launch.
-
-## 10. Change log
 
 ### 2026-12-04 (v1.16 — new side rail)
 

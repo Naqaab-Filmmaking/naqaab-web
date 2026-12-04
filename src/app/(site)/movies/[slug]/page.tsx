@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { FilmRow } from "@/components/films/FilmRow";
 import { posterSrc } from "@/components/films/PosterCard";
+import { WatchlistButton } from "@/components/films/WatchlistButton";
 import { YouTubePlayer } from "@/components/films/YouTubePlayer";
 import { Reveal } from "@/components/motion/Reveal";
 import { directorsOf } from "@/content/films";
@@ -61,7 +62,7 @@ async function Film({ params }: { params: PageProps<"/movies/[slug]">["params"] 
     <main className="pb-24 pt-6 md:pt-10">
       <div className="px-5 md:pl-[128px] md:pr-14">
         <Link href="/movies" className="group mb-8 inline-flex items-center gap-2 text-sm font-semibold text-ink-300 hover:text-paper">
-          <ArrowLeft size={16} className="transition-transform group-hover:-translate-x-1" /> All films
+          <ArrowLeft size={16} className="nudge nudge-back" /> All films
         </Link>
         <Reveal y={20}>
           <YouTubePlayer youtubeId={film.youtubeId} title={film.title} poster={film.poster} />
@@ -74,6 +75,7 @@ async function Film({ params }: { params: PageProps<"/movies/[slug]">["params"] 
               <h1 className="type-wide display text-[clamp(3rem,8vw,6.5rem)]">{film.title}</h1>
               {film.titleNative && <p className="mt-2 text-2xl text-ink-400">{film.titleNative}</p>}
               {directors.length > 0 && <p className="mt-5 text-lg text-ink-300">A film by {directors.join(" & ")}</p>}
+              <WatchlistButton slug={film.slug} showLabel className="mt-6 h-12 pl-4 pr-5 font-bold" />
               {film.tagline && <p className="mt-8 max-w-2xl text-2xl font-semibold italic leading-snug">“{film.tagline}”</p>}
               {film.synopsis && <p className="mt-6 max-w-2xl text-lg leading-relaxed text-ink-300">{film.synopsis}</p>}
             </Reveal>

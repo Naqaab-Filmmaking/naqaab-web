@@ -14,7 +14,7 @@
 
 - [ ] `npm run check` passes locally (lint + types) and `npm run build` succeeds
 - [ ] Works at 375, 768, 1024 and 1440px wide with no sideways scroll
-- [ ] Text contrast follows the rules in README Part 8 (no gold/red text on cream, no `ink-500` text on dark)
+- [ ] Text contrast follows the rules in BUILDSHEET.md (no gold/red text on cream, no `ink-500` text on dark)
 - [ ] Motion respects `prefers-reduced-motion`
 - [ ] No runtime data (`cookies()`, `new Date()`, `Date.now()`) outside a `<Suspense>` boundary
 - [ ] Content changes go through `src/lib/cms.ts` (never import data arrays from `@/content/*` in pages)

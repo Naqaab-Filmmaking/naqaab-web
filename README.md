@@ -201,6 +201,13 @@ endDate: "2027-01-20",
 registration: { status: "closed", note: "This event has ended." },
 ```
 
+**Good to know:**
+
+- `bestOf` and `latest` in `films.ts` set a film's place in those two rows. Leave them out to keep it off the row.
+- A film's `synopsis` or `tagline` is the brief shown when someone hovers over its poster.
+- Keep three to five banners. The first open event becomes the featured ticket.
+- Set `verified: true` on a number in `site.ts` only after the board has checked it.
+
 Keep every quote mark and comma. `npm run check` tells you the line if one is missing.
 
 ### Members and passwords
@@ -238,18 +245,20 @@ Know before you start:
 
 ## Part 6 · What works and what is left
 
-**Works now:** home page for guests and members, films page with search, event pages with step-by-step registration and ticket codes, waitlist form, and phone, tablet and desktop layouts.
+**Works now:** home page for guests and members, films page with search and a watchlist, event pages with step-by-step registration and ticket codes, waitlist form, member sign-in with a members' directory, and phone, tablet and desktop layouts. The member database is set up in Supabase.
 
 **Needed before launch:**
 
 | # | Job | Who can do it |
 | --- | --- | --- |
-| 1 | Connect Supabase so live forms save ([Part 7](#part-7--go-live)) | Developer |
+| 1 | Choose hosting and a domain, and add the settings ([Part 7](#part-7--go-live)) | Owner |
 | 2 | Write the waitlist rules. The form accepts anything today: see `TODO(human)` in `src/lib/waitlist.ts`. **Good first task** | Developer |
 | 3 | Add YouTube links. No film plays yet | Anyone |
-| 4 | Add social links and recruitment dates | Anyone |
+| 4 | Add a Mannpasand poster, board portraits, social links and recruitment dates | Anyone |
 | 5 | Write a privacy page, because the forms collect personal details | Anyone, plus faculty review |
-| 6 | Choose hosting and a domain | Owner |
+| 6 | Fix the spreadsheet problems listed in [pull request 8](https://github.com/Naqaab-Filmmaking/naqaab-web/pull/8), import again, then send members their temporary passwords ([Part 5](#members-and-passwords)) | Web lead |
+| 7 | Review GitHub's [security alerts](https://github.com/Naqaab-Filmmaking/naqaab-web/security/dependabot) for packages | Developer |
+| 8 | Check the club numbers in `site.ts`, and test the site on a real phone | Anyone |
 
 **Known problems:**
 
@@ -258,11 +267,12 @@ Know before you start:
 - Event **capacity** is not enforced. Closing dates are.
 - Do not use an event's **Notify** option yet. It does not record which event the person asked about, and it can blank their waitlist entry.
 - The forms have a simple bot trap but no limit on repeated submissions.
+- The watchlist stays in one browser. It does not follow a member to another device.
 - Pop-up windows do not keep keyboard focus inside them.
 - Someone who forgets their password has to ask an admin for a new temporary one.
 - An admin page and NQ Picks come after launch.
 
-[BUILDSHEET.md](BUILDSHEET.md) has the detailed status and the history of every change.
+[BUILDSHEET.md](BUILDSHEET.md) has the history of every change.
 
 ---
 
@@ -270,7 +280,7 @@ Know before you start:
 
 > **Choose hosting first.** The usual host is Vercel, but its free plan [does not support teams on private repos](https://vercel.com/docs/deployments/troubleshoot-project-collaboration) and cannot deploy a private repo owned by an organisation. Choose one: pay for Vercel Pro, make the repo public, or use another host that supports Next.js 16.
 
-1. **Database.** Create a project at [supabase.com](https://supabase.com). Open **SQL Editor**, paste all of [`supabase/schema.sql`](supabase/schema.sql) and click **Run**.
+1. **Database.** Already set up in the club's Supabase project. If [`supabase/schema.sql`](supabase/schema.sql) changes, paste all of it into **SQL Editor** and click **Run**.
 2. **Host.** Import the GitHub repo.
 3. **Settings.** Add these as environment variables on the host:
 
@@ -287,7 +297,7 @@ Know before you start:
 
 To make random text, run `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`.
 
-4. **Members.** Put the two Supabase values in your own `.env.local` and run the import in [Part 5](#members-and-passwords).
+4. **Members.** Put the two Supabase values in your own `.env.local`, then issue passwords as in [Part 5](#members-and-passwords).
 5. **Test the live site.** Register for an event, join the waitlist, and check that both rows appear in Supabase. Then sign in as a member.
 
 ---
@@ -310,14 +320,14 @@ To make random text, run `node -e "console.log(require('crypto').randomBytes(32)
 **Where things are**
 
 ```
-src/app/(site)/        pages: home, movies, events, join, login, picks
+src/app/(site)/        pages: home, movies, watchlist, events, members, join, login, account, picks
 src/app/studio/        Naqaab Studio
 src/app/api/           register, waitlist, revalidate (Sanity webhook)
 src/app/globals.css    colours, spacing and shared styles
-src/components/        shell (menus), home, events, films, forms, motion
+src/components/        shell (menus), home, events, films, members, forms, motion, ui
 src/content/           content, its types and small helpers
 src/lib/cms.ts         the one place pages read content from
-src/lib/               also: auth, members, registrations, waitlist, sections
+src/lib/               also: auth, members, registrations, waitlist, watchlist, sections
 src/sanity/            Studio forms
 supabase/schema.sql    database tables
 scripts/               Sanity import, member import and the UI check
@@ -332,6 +342,8 @@ scripts/               Sanity import, member import and the UI check
 5. **Changing a form means checking `supabase/schema.sql`.** Column names must match.
 6. **Use the colours in `globals.css`.** On cream use `gold-ink` and `alert-ink` for text. On dark do not use `ink-500` for text.
 7. **Respect reduced motion** in every animation.
+8. **CSS modules do not work here.** Use Tailwind classes, or a plain stylesheet with prefixed names.
+9. **A new style class does nothing?** Restart `npm run dev`.
 
 **Before a release:** run `npm run check` and `npm run build`. Then, on each page at 375, 768, 1024 and 1440 pixels wide, paste `scripts/audit-ui.js` into the browser console. It checks text contrast and sideways scrolling. It cannot judge text over photos, so look at those yourself. Finish on a real phone.
 
@@ -365,7 +377,8 @@ scripts/               Sanity import, member import and the UI check
 | [Notion project hub](https://app.notion.com/p/4230b0b9891f81619187c036fed021e0) | Plans, decisions, tasks | In use |
 | [Figma](https://www.figma.com/design/0s0G8WJt21PxNo51fl75bB) | Designs | In use |
 | [Brand folder](https://drive.google.com/drive/folders/1tWFSaU3zeNOxlOkMAWrImyrKNWMYXNd-) | Logos and artwork | In use |
-| Supabase, Sanity, hosting | Forms, Studio, live site | Not set up |
+| [Supabase](https://supabase.com/dashboard) | Members, forms | Set up. Not connected to a live site yet |
+| Sanity, hosting | Studio, live site | Not set up |
 
 If a link will not open, ask Tharun or Medhavi for access.
 
@@ -383,4 +396,4 @@ If a link will not open, ask Tharun or Medhavi for access.
 
 **People:** Tharun Adithyan (President, project lead) · Medhavi, [@Medhavi14589](https://github.com/Medhavi14589) (web lead) · Mr. Devicharan R (Faculty Advisor) · club email naqaabfilms.mit@manipal.edu
 
-**Other files:** [CONTRIBUTING.md](CONTRIBUTING.md) for coding standards · [BUILDSHEET.md](BUILDSHEET.md) for status and history · [SECURITY.md](SECURITY.md) for reporting a security problem privately
+**Other files:** [CONTRIBUTING.md](CONTRIBUTING.md) for coding standards · [BUILDSHEET.md](BUILDSHEET.md) for design notes and history · [SECURITY.md](SECURITY.md) for reporting a security problem privately

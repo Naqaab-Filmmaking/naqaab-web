@@ -142,12 +142,6 @@ export const events: ClubEvent[] = [
 export const getEvent = (slug: string, list: ClubEvent[] = events) => list.find((e) => e.slug === slug);
 export const isExpired = (e: ClubEvent) => e.status === "past";
 
-/** 10DFC 2026 award categories (from the award sticker set). */
-export const awards10dfc2026 = {
-  podium: ["Winner", "First runner-up", "Second runner-up"],
-  categories: ["Best Screenplay", "Best Editing", "Best Cinematography", "Best Sound", "Best Set Design", "Best Actor", "Best Actress", "Poster Contest"],
-};
-
 const fmt = (iso: string, opts: Intl.DateTimeFormatOptions) => new Date(iso + "T00:00:00").toLocaleDateString("en-IN", opts);
 
 export const formatEventDate = (iso?: string) => (iso ? fmt(iso, { day: "numeric", month: "short", year: "numeric" }) : "Date to be announced");

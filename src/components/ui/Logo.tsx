@@ -8,7 +8,7 @@ export function MaskMark({ size = 36, className = "" }: { size?: number; classNa
 export function Logo({ compact = false }: { compact?: boolean }) {
   return (
     <Link href="/" className="group flex items-center gap-2.5" aria-label="Naqaab Filmmaking, home">
-      <MaskMark size={34} className="transition-transform duration-500 group-hover:-rotate-6" />
+      <MaskMark size={34} className="transition-transform duration-700 ease-[var(--ease-soft)] group-hover:-rotate-12 group-hover:scale-110" />
       {!compact && (
         <span className="flex flex-col leading-none">
           <span className="type-wide text-[17px] font-black tracking-[0.04em]">NAQAAB</span>

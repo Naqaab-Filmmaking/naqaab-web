@@ -5,7 +5,7 @@ import { isExpired, priceLabel, type ClubEvent } from "@/content/events";
 import { cn } from "@/lib/cn";
 
 /** Day + month for the stub ("05" / "Nov"), or null when the date isn't fixed yet. */
-export function stubDate(e: ClubEvent) {
+function stubDate(e: ClubEvent) {
   const iso = isExpired(e) ? (e.endDate ?? e.date) : e.date;
   if (!iso) return null;
   const d = new Date(iso + "T00:00:00");
@@ -59,7 +59,7 @@ export function EventCard({ event: e, className }: { event: ClubEvent; className
   const open = !expired && e.registration.status === "open";
   return (
     <Link href={`/events/${e.slug}`} aria-label={`${e.title}${expired ? " (expired)" : ""}`} className={cn("group block focus-visible:outline-none", className)}>
-      <div className="transition-transform duration-500 ease-[var(--ease-cinema)] group-hover:-translate-y-1.5 group-hover:-rotate-[1.2deg] group-focus-visible:-translate-y-1.5 group-active:scale-[0.98]">
+      <div className="transition-transform duration-700 ease-[var(--ease-soft)] group-hover:-translate-y-1.5 group-hover:-rotate-[1.2deg] group-focus-visible:-translate-y-1.5 group-active:scale-[0.98]">
         {/* Poster half */}
         <div className="ticket-top relative aspect-[4/5] overflow-hidden rounded-t-2xl bg-ink-800 ring-1 ring-inset ring-white/5 group-focus-visible:ring-2 group-focus-visible:ring-gold">
           <Image
@@ -86,7 +86,7 @@ export function EventCard({ event: e, className }: { event: ClubEvent; className
         {/* Stub */}
         <div
           className={cn(
-            "ticket-bottom relative origin-top-left rounded-b-2xl px-3.5 pb-3.5 pt-3 text-ink-950 transition-transform duration-500 ease-[var(--ease-cinema)] group-hover:translate-y-[3px] group-hover:rotate-[2.2deg]",
+            "ticket-bottom relative origin-top-left rounded-b-2xl px-3.5 pb-3.5 pt-3 text-ink-950 transition-transform duration-700 ease-[var(--ease-soft)] group-hover:translate-y-[3px] group-hover:rotate-[2.2deg]",
             expired ? "bg-paper-200" : "bg-paper",
           )}
         >

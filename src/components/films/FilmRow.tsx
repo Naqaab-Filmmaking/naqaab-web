@@ -1,5 +1,6 @@
 import { ChevronRight } from "lucide-react";
 import { SplashLink } from "@/components/motion/Splash";
+import { ScrollRow } from "@/components/ui/ScrollRow";
 import type { Film } from "@/content/films";
 import { PosterCard } from "./PosterCard";
 
@@ -12,15 +13,15 @@ export function FilmRow({ title, films, href, size = "md" }: { title: string; fi
         <h3 className="text-xl font-bold tracking-tight md:text-2xl">{title}</h3>
         {href && (
           <SplashLink href={href} className="group flex items-center gap-1 text-sm font-semibold text-gold">
-            See all <ChevronRight size={16} className="transition-transform group-hover:translate-x-0.5" />
+            See all <ChevronRight size={16} className="nudge" />
           </SplashLink>
         )}
       </div>
-      <div className="no-scrollbar -my-4 flex snap-x snap-mandatory gap-4 overflow-x-auto py-4 pr-10">
+      <ScrollRow>
         {films.map((f, i) => (
           <PosterCard key={f.slug} film={f} size={size} priority={i < 3} />
         ))}
-      </div>
+      </ScrollRow>
     </section>
   );
 }

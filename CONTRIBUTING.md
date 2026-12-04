@@ -5,7 +5,7 @@ Thanks for helping build this. This guide is the contract for how we work so the
 ## 1. The loop
 
 ```
-Backlog item / issue → branch → small commits → npm run check + build → PR (template) → CI + Vercel preview → review → squash-merge → log it
+Backlog item / issue → branch → small commits → npm run check + build → PR (template) → CI → review → squash-merge → log it
 ```
 
 - **Pick work** from the Notion [Backlog](https://app.notion.com/p/4230b0b9891f81f4b5d4e946f1a6eaae) or a GitHub issue. Assign yourself so nobody duplicates it.
@@ -44,8 +44,8 @@ Scopes we use: `home`, `hero`, `rail`, `toggle`, `events`, `films`, `explore`, `
 
 - Fill in the template: **what and why**, **how to check**, **screenshots (375px and 1440px)** for any visual change, and the checklist.
 - Keep PRs reviewable (< ~400 changed lines where possible). Split big work behind small PRs.
-- CI must be green. Open the **Vercel preview** on a real phone before asking for review.
-- One approval from a code owner is required. Reviewers: check behaviour on the preview, not just the diff.
+- CI must be green.
+- Get one approval from a code owner. Reviewers: run the branch and try the change, not just read the diff.
 - Resolve every review thread before merging. Squash-merge; delete the branch.
 
 ### Definition of done
@@ -55,7 +55,7 @@ Scopes we use: `home`, `hero`, `rail`, `toggle`, `events`, `films`, `explore`, `
 - [ ] Contrast passes (`scripts/audit-ui.js`), motion respects reduced-motion
 - [ ] `npm run check` and `npm run build` pass
 - [ ] Copy is factual (no invented numbers, loglines or promises)
-- [ ] `BUILDSHEET.md` §10 change log updated; Notion Changelog row for user-visible changes; Decision Log row if you decided something
+- [ ] `BUILDSHEET.md` change log updated; Notion Changelog row for user-visible changes; Decision Log row if you decided something
 
 ## 5. Code conventions
 
@@ -76,7 +76,7 @@ Scopes we use: `home`, `hero`, `rail`, `toggle`, `events`, `films`, `explore`, `
 ### Styling
 
 - Tailwind CSS 4 with the tokens in `globals.css` (`@theme`). **No hard-coded colours** in components; add a token if you need one.
-- Follow the contrast rules and layout lines in BUILDSHEET.md section 6. Use `.gutter` for page padding, `<Section>` + `<SectionHeading>` for Home sections.
+- Follow the contrast rules and layout lines in the BUILDSHEET.md design system. Use `.gutter` for page padding, `<Section>` + `<SectionHeading>` for Home sections.
 - Micro-interactions: `.press` on primary buttons/chips, `.nudge` on forward arrows, `.sheen` on gold CTAs. Don't invent one-off hover effects.
 - Use `cn()` from `lib/cn.ts` to merge class names.
 
