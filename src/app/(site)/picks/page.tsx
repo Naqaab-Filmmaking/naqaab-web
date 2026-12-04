@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { PicksTeaser } from "@/components/home/PicksTeaser";
 import { Reveal, Stagger, StaggerItem } from "@/components/motion/Reveal";
 import { getMember } from "@/lib/auth";
+import { T } from "@/components/T";
 
 export const metadata: Metadata = { title: "NQ Picks", description: "NQ Picks, Naqaab's members-only film club. Coming soon." };
 
@@ -21,10 +22,10 @@ async function PicksForSession() {
   return (
     <main className="bg-paper px-5 py-20 text-ink-950 md:pl-[128px] md:pr-14 md:py-28">
       <Reveal>
-        <p className="eyebrow mb-4 text-gold-ink">NQ Picks · For members</p>
-        <h1 className="type-wide display max-w-4xl text-[clamp(3rem,8vw,7rem)]">Coming soon, {member.name.split(" ")[0]}.</h1>
+        <p className="eyebrow mb-4 text-gold-ink"><T>NQ Picks · For members</T></p>
+        <h1 className="type-wide display max-w-4xl text-[clamp(3rem,8vw,7rem)]"><T>Coming soon,</T> {member.name.split(" ")[0]}.</h1>
         <p className="mt-6 max-w-xl text-lg text-ink-600">
-          The club’s film room is being built: rate films in masks, join the Weekly Pick, and talk spoilers without ruining anything for anyone.
+          <T>The club’s film room is being built: rate films in masks, join the Weekly Pick, and talk spoilers without ruining anything for anyone.</T>
         </p>
       </Reveal>
       <Stagger className="mt-14 grid gap-4 md:grid-cols-3">

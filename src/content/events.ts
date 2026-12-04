@@ -1,6 +1,6 @@
 /**
  * Events — BookMyShow-style browse → open → register (PRD Changes v1.6).
- * Phase A: edit here. Phase B: Studio → Events. Keep facts real.
+ * The original events. Studio edits show on top of these. Keep facts real.
  *
  * To open a new event for registration: set `status: "upcoming"`, `date`, and
  * `registration: { status: "open", kind, price }`. Mark finished events `status: "past"`.

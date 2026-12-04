@@ -1,5 +1,5 @@
 /**
- * Film catalogue. Until Sanity is connected, this file is the source of truth.
+ * Film catalogue. The original films. Studio edits show on top of these.
  * Facts come from the club's posters and records. Do not invent loglines:
  * leave `tagline`/`synopsis` undefined until the team provides them.
  *
@@ -14,7 +14,7 @@ export type Film = {
   /** Title in its original script, when the poster uses one. */
   titleNative?: string;
   year: number;
-  origin: "Naqaab Original" | "10DFC 2026";
+  origin: string; // the collection it belongs to, such as "Naqaab Original"
   language?: string;
   genres?: string[];
   tagline?: string;
@@ -208,9 +208,17 @@ export const films: Film[] = [
   },
 ];
 
-// Helpers are pure: pass the list from `@/lib/cms` (getFilms). The default is this file,
-// which is also the fallback when Sanity isn't configured.
+// Helpers are pure: pass the list from `@/lib/cms` (getFilms). The default is this file.
 export const getFilm = (slug: string, list: Film[] = films) => list.find((f) => f.slug === slug);
+
+/** The films someone is credited on, with what they did. Matches full names only: "Aditi" could be anyone. */
+export const creditsOf = (name: string, list: Film[] = films) =>
+  list
+    .map((film) => ({
+      film,
+      roles: film.credits.filter((c) => name.trim().includes(" ") && c.names.some((n) => n.toLowerCase() === name.trim().toLowerCase())).map((c) => c.role.replace(/ by$/, "")),
+    }))
+    .filter((w) => w.roles.length);
 
 export const bestOfNaqaab = (list: Film[] = films) =>
   list.filter((f) => f.bestOf != null).sort((a, b) => a.bestOf! - b.bestOf!);

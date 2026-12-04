@@ -4,6 +4,7 @@ import { Clock, Play } from "lucide-react";
 import Image from "next/image";
 import { AnimatePresence, motion } from "motion/react";
 import { useState, useSyncExternalStore } from "react";
+import { T } from "@/components/T";
 
 const onHash = (cb: () => void) => {
   addEventListener("hashchange", cb);
@@ -62,7 +63,7 @@ export function YouTubePlayer({ youtubeId, title, poster }: { youtubeId?: string
                   <span className="grid size-20 place-items-center rounded-full bg-gold text-ink-950 shadow-[0_0_60px_rgba(226,182,95,0.45)] transition-transform duration-700 ease-[var(--ease-soft)] group-hover:scale-110 md:size-24">
                     <Play size={34} fill="currentColor" className="ml-1" />
                   </span>
-                  <span className="type-wide text-sm font-extrabold uppercase tracking-[0.2em]">Watch film</span>
+                  <span className="type-wide text-sm font-extrabold uppercase tracking-[0.2em]"><T>Watch film</T></span>
                 </span>
               </button>
             ) : (
@@ -71,8 +72,8 @@ export function YouTubePlayer({ youtubeId, title, poster }: { youtubeId?: string
                   <Clock size={18} />
                 </span>
                 <div>
-                  <p className="font-bold">Premiering soon on YouTube</p>
-                  <p className="text-sm text-ink-300">The film will play right here once it’s uploaded.</p>
+                  <p className="font-bold"><T>Premiering soon on YouTube</T></p>
+                  <p className="text-sm text-ink-300"><T>The film will play right here once it’s uploaded.</T></p>
                 </div>
               </div>
             )}

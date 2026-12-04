@@ -1,16 +1,26 @@
 import type { NextConfig } from "next";
 
+const supabase = process.env.SUPABASE_URL && new URL(process.env.SUPABASE_URL).hostname;
+
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
+  experimental: { serverActions: { bodySizeLimit: "50kb" } }, // login, password and profile forms carry only text
   images: {
     remotePatterns: [
       // YouTube thumbnails for films that have no poster yet
       { protocol: "https", hostname: "i.ytimg.com" },
-      // Images uploaded in Naqaab Studio (Sanity image CDN)
-      { protocol: "https", hostname: "cdn.sanity.io" },
+      // Film posters from TMDB
+      { protocol: "https", hostname: "image.tmdb.org" },
+      // Photos uploaded in the Studio, and profile photos
+      ...(supabase ? [{ protocol: "https" as const, hostname: supabase, pathname: "/storage/v1/object/public/media/**" }] : []),
     ],
   },
+  // Other websites can't show ours inside theirs, to trick someone into clicking. The Studio can't be framed at all.
+  headers: async () => [
+    { source: "/:path*", headers: [{ key: "Content-Security-Policy", value: "frame-ancestors 'self'" }, { key: "X-Content-Type-Options", value: "nosniff" }] },
+    { source: "/studio/:path*", headers: [{ key: "Content-Security-Policy", value: "frame-ancestors 'none'" }, { key: "Cache-Control", value: "private, no-store" }, { key: "Referrer-Policy", value: "same-origin" }] },
+  ],
   turbopack: {
     rules: {
       "*.css": {

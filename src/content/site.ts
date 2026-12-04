@@ -14,12 +14,13 @@ export const site = {
 };
 
 export const collective = {
-  meaning: "Naqaab means mask.",
   brief:
     "Naqaab Filmmaking is the official film club of MIT Manipal. Every semester we write, shoot, edit and screen short films, and we run the 10 Day Filmmaking Challenge for every MAHE college.",
-  about: [
-    "We are a crew of writers, directors, shooters, editors, sound designers and actors who make films together every semester.",
-    "Our flagship, the 10 Day Filmmaking Challenge, gives teams ten days to write, shoot and cut a short film on a secret theme, then screens every one of them.",
+  /** Exactly three, for the overlapping pictures. */
+  photos: [
+    { src: "/media/photos/screening-9.jpg", alt: "A packed MV Seminar Hall at the 10DFC 2026 premiere" },
+    { src: "/media/photos/screening-3.jpg", alt: "The audience reacting during a screening" },
+    { src: "/media/photos/screening-10.jpg", alt: "Hosts at the podium" },
   ],
   crafts: [
     "Writing",
@@ -30,11 +31,6 @@ export const collective = {
     "Acting",
     "Production design",
     "Publicity & design",
-  ],
-  achievements: [
-    { title: "Indian Film Project", detail: "Naqaab teams have taken part in IFP." },
-    { title: "WAVES", detail: "Represented at WAVES." },
-    { title: "Mannpasand", detail: "Our most-watched release on YouTube." },
   ],
   /**
    * Statistics show only when `verified` is true. Source: club records, 2026–27.
@@ -49,3 +45,9 @@ export const collective = {
     { label: "YouTube subscribers", value: 1200, suffix: "+", verified: true },
   ],
 };
+
+/** The large picture on the Join page. */
+export const joinPhoto = "/media/photos/screening-7.jpg";
+
+/** The wide picture at the top of members' profiles. */
+export const profileBanner = "/media/brand/poster-wall.jpg";

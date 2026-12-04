@@ -10,6 +10,7 @@ import { YouTubePlayer } from "@/components/films/YouTubePlayer";
 import { Reveal } from "@/components/motion/Reveal";
 import { directorsOf } from "@/content/films";
 import { getFilm, getFilms } from "@/lib/cms";
+import { T } from "@/components/T";
 
 export async function generateStaticParams() {
   return (await getFilms()).map((f) => ({ slug: f.slug }));
@@ -59,10 +60,10 @@ async function Film({ params }: { params: PageProps<"/movies/[slug]">["params"] 
   ].filter(Boolean) as [string, string][];
 
   return (
-    <main className="pb-24 pt-6 md:pt-10">
+    <main data-edit={`film/${film.slug}`} className="pb-24 pt-6 md:pt-10">
       <div className="px-5 md:pl-[128px] md:pr-14">
         <Link href="/movies" className="group mb-8 inline-flex items-center gap-2 text-sm font-semibold text-ink-300 hover:text-paper">
-          <ArrowLeft size={16} className="nudge nudge-back" /> All films
+          <ArrowLeft size={16} className="nudge nudge-back" /> <T>All films</T>
         </Link>
         <Reveal y={20}>
           <YouTubePlayer youtubeId={film.youtubeId} title={film.title} poster={film.poster} />
@@ -74,7 +75,7 @@ async function Film({ params }: { params: PageProps<"/movies/[slug]">["params"] 
               <p className="eyebrow mb-4 text-gold">{film.origin}</p>
               <h1 className="type-wide display text-[clamp(3rem,8vw,6.5rem)]">{film.title}</h1>
               {film.titleNative && <p className="mt-2 text-2xl text-ink-400">{film.titleNative}</p>}
-              {directors.length > 0 && <p className="mt-5 text-lg text-ink-300">A film by {directors.join(" & ")}</p>}
+              {directors.length > 0 && <p className="mt-5 text-lg text-ink-300"><T>A film by</T> {directors.join(" & ")}</p>}
               <WatchlistButton slug={film.slug} showLabel className="mt-6 h-12 pl-4 pr-5 font-bold" />
               {film.tagline && <p className="mt-8 max-w-2xl text-2xl font-semibold italic leading-snug">“{film.tagline}”</p>}
               {film.synopsis && <p className="mt-6 max-w-2xl text-lg leading-relaxed text-ink-300">{film.synopsis}</p>}
@@ -82,7 +83,7 @@ async function Film({ params }: { params: PageProps<"/movies/[slug]">["params"] 
 
             {film.credits.length > 0 && (
               <Reveal className="mt-14">
-                <h2 className="eyebrow mb-6 text-ink-400">Cast & crew</h2>
+                <h2 className="eyebrow mb-6 text-ink-400"><T>Cast & crew</T></h2>
                 <dl className="grid gap-x-10 gap-y-7 sm:grid-cols-2">
                   {film.credits.map((c) => (
                     <div key={c.role} className="border-t border-white/10 pt-4">
@@ -113,10 +114,10 @@ async function Film({ params }: { params: PageProps<"/movies/[slug]">["params"] 
                   rel="noreferrer"
                   className="mt-6 flex items-center justify-center gap-2 rounded-xl border border-white/15 py-3 font-semibold transition hover:border-white/40"
                 >
-                  Watch on YouTube <ExternalLink size={16} />
+                  <T>Watch on YouTube</T> <ExternalLink size={16} />
                 </a>
               ) : (
-                <p className="mt-6 text-sm text-ink-400">This film premieres on YouTube soon.</p>
+                <p className="mt-6 text-sm text-ink-400"><T>This film premieres on YouTube soon.</T></p>
               )}
             </aside>
           </Reveal>

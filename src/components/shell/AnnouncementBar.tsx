@@ -50,6 +50,7 @@ export function AnnouncementBar({ announcement }: { announcement?: Announcement 
           className="relative z-50 overflow-hidden bg-gold text-ink-950"
           role="region"
           aria-label="Announcement"
+          data-edit={`announcement/${announcement.id}`}
         >
           <div className="flex items-center justify-center gap-2 px-12 py-2.5 text-center text-[13px] font-semibold">
             <span>{announcement.message}</span>

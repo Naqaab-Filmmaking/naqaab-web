@@ -53,10 +53,10 @@ const secret = () => {
   return "dev-only-secret-change-me-dev-only-secret";
 };
 
-const sign = (payload: string) => createHmac("sha256", secret()).update(payload).digest("base64url");
+export const sign = (payload: string) => createHmac("sha256", secret()).update(payload).digest("base64url");
 
 /** Part of the session, so changing a password signs out every other device. */
-const stampOf = (passwordHash: string) => createHash("sha256").update(passwordHash).digest("base64url").slice(0, 12);
+export const stampOf = (passwordHash: string) => createHash("sha256").update(passwordHash).digest("base64url").slice(0, 12);
 
 export function encodeSession(memberId: string, passwordHash = "demo") {
   const body = Buffer.from(JSON.stringify({ id: memberId, stamp: stampOf(passwordHash), exp: Date.now() + SESSION_DAYS * 864e5 })).toString("base64url");
@@ -100,9 +100,10 @@ export const getSession = cache(async (): Promise<Session | null> => {
   }
 });
 
-/** The signed-in member, or null for guests. */
+/** The signed-in member, or null for guests. The Studio's "See it as a guest" sets `nq_view`. */
 export async function getMember(): Promise<Member | null> {
   const session = await getSession();
+  if ((await cookies()).get("nq_view")?.value === "guest") return null;
   return session && !session.mustChange ? session.member : null;
 }
 

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ctaLabel, dateStrip, isExpired, priceLabel, type ClubEvent } from "@/content/events";
 import { cn } from "@/lib/cn";
 import { Barcode, DateBlock } from "./EventCard";
+import { T } from "@/components/T";
 
 /**
  * The event you can act on now, as a wide boarding-pass ticket (v1.10).
@@ -24,6 +25,7 @@ export function FeaturedTicket({ event: e, className, priority = false }: { even
   return (
     <Link
       href={`/events/${e.slug}`}
+      data-edit={`event/${e.slug}`}
       className={cn("group block focus-visible:outline-none", className)}
       aria-label={`${e.title}: ${ctaLabel(e)}`}
     >
@@ -42,17 +44,17 @@ export function FeaturedTicket({ event: e, className, priority = false }: { even
           <div className="relative flex h-full flex-col justify-end gap-4 p-6 md:max-w-[560px] md:p-9">
             <div className="flex flex-wrap items-center gap-2">
               {open ? (
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-ok/15 px-3 py-1 text-xs font-black uppercase tracking-[0.12em] text-ok ring-1 ring-ok/30">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-ink-950/80 px-3 py-1 text-xs font-black uppercase tracking-[0.12em] text-ok ring-1 ring-ok/30">
                   <span className="relative flex size-2">
                     <span className="absolute inset-0 animate-ping rounded-full bg-ok/70" />
                     <span className="relative size-2 rounded-full bg-ok" />
                   </span>
-                  Registering now
+                  <T>Registering now</T>
                 </span>
               ) : expired ? (
-                <span className="rounded-full bg-alert/15 px-3 py-1 text-xs font-black uppercase tracking-[0.12em] text-alert-soft ring-1 ring-alert/30">Expired</span>
+                <span className="rounded-full bg-ink-950/80 px-3 py-1 text-xs font-black uppercase tracking-[0.12em] text-alert-soft ring-1 ring-alert/30"><T>Expired</T></span>
               ) : null}
-              <span className="rounded-full bg-white/10 px-3 py-1 text-xs font-bold uppercase tracking-[0.12em] text-paper/90 backdrop-blur">{e.category}</span>
+              <span className="rounded-full bg-ink-950/80 px-3 py-1 text-xs font-bold uppercase tracking-[0.12em] text-paper/90 backdrop-blur">{e.category}</span>
             </div>
             <h3 className="type-wide text-[clamp(1.9rem,1.2rem+2.4vw,3rem)] font-black leading-[0.98] tracking-tight">{e.title}</h3>
             <p className="max-w-md text-[15px] leading-relaxed text-paper/80 md:text-base">{e.summary}</p>
@@ -74,7 +76,7 @@ export function FeaturedTicket({ event: e, className, priority = false }: { even
                 <ArrowRight size={17} className="nudge" />
               </span>
               <span className="inline-flex items-center gap-1 text-sm font-semibold text-paper/70 transition-colors group-hover:text-paper">
-                Details <ChevronRight size={15} />
+                <T>Details</T> <ChevronRight size={15} />
               </span>
             </div>
           </div>
@@ -92,13 +94,13 @@ export function FeaturedTicket({ event: e, className, priority = false }: { even
           <div className="flex items-center gap-3 md:flex-col md:items-start md:gap-4">
             <DateBlock event={e} className="md:w-14 md:py-2" />
             <div>
-              <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-ink-600">Admit one</p>
+              <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-ink-600"><T>Admit one</T></p>
               <p className={cn("text-2xl font-black leading-tight", expired ? "text-alert-ink" : "text-ink-950")}>{priceLabel(e)}</p>
             </div>
           </div>
           <div className="flex flex-col items-end gap-2 md:items-start">
             <Barcode className="h-8 md:h-10" />
-            <span className="type-wide text-[11px] font-black uppercase tracking-[0.25em] text-gold-ink">Naqaab</span>
+            <span className="type-wide text-[11px] font-black uppercase tracking-[0.25em] text-gold-ink"><T>Naqaab</T></span>
           </div>
         </div>
       </div>
@@ -113,6 +115,7 @@ export function TicketRow({ event: e }: { event: ClubEvent }) {
   return (
     <Link
       href={`/events/${e.slug}`}
+      data-edit={`event/${e.slug}`}
       className="ticket-strip press group relative flex items-center gap-4 rounded-2xl bg-ink-850 px-5 py-3.5 ring-1 ring-inset ring-white/[0.06] transition-[background-color,transform] duration-300 hover:bg-ink-800 focus-visible:bg-ink-800"
     >
       <DateBlock event={e} dark />

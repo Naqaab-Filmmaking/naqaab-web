@@ -2,7 +2,7 @@
  * Team shown publicly on Home: the 2026–27 board, from the club database.
  * Names and roles only. Optional photos go under /public/media/team.
  */
-export type Person = { name: string; role: string; photo?: string };
+export type Person = { id?: string; name: string; role: string; photo?: string };
 
 export const team: Person[] = [
   { name: "Tharun Adithyan", role: "President" },

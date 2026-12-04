@@ -1,6 +1,7 @@
 import "server-only";
 import { promises as fs } from "node:fs";
 import path from "node:path";
+import { text as str } from "@/lib/limits";
 
 /** Recruitment waitlist (PRD Changes v1.1, F3). */
 
@@ -28,8 +29,6 @@ export type WaitlistInput = {
 
 export type WaitlistResult = { ok: true; value: WaitlistInput } | { ok: false; errors: Partial<Record<keyof WaitlistInput, string>> };
 
-const str = (v: unknown) => (typeof v === "string" ? v.trim() : "");
-
 /**
  * Turn raw form data into a clean entry, or explain what is wrong.
  * Each error message is shown under its field, so write it for the student filling the form.
@@ -41,7 +40,7 @@ export function validateWaitlist(raw: Record<string, unknown>): WaitlistResult {
     phone: str(raw.phone) || undefined,
     college: str(raw.college),
     year: str(raw.year),
-    crafts: Array.isArray(raw.crafts) ? raw.crafts.map(str).filter((c) => (CRAFTS as readonly string[]).includes(c)) : [],
+    crafts: CRAFTS.filter((c) => Array.isArray(raw.crafts) && raw.crafts.includes(c)),
     heardFrom: str(raw.heardFrom) || undefined,
     consent: raw.consent === true,
   };

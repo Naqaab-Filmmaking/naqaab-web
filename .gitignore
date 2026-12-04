@@ -44,8 +44,8 @@ next-env.d.ts
 # members and form entries on this computer: never commit
 /.data/
 
-# Sanity CLI cache
-.sanity/
+# Photos uploaded in the Studio on this computer
+public/uploads/
 
 # local tool settings (per machine)
 .claude/

@@ -32,6 +32,7 @@ export function Gallery({ tone, photos: gallery }: { tone: Tone; photos: Photo[]
           {gallery.map((p, i) => (
             <StaggerItem key={p.src} className={cn(p.wide && "col-span-2", i === 0 && "md:row-span-2")}>
               <button
+                data-edit={`photo/${p.id}`}
                 onClick={() => setOpen(i)}
                 className="group relative block h-full w-full overflow-hidden rounded-2xl"
                 aria-label={`Open photo: ${p.alt}`}

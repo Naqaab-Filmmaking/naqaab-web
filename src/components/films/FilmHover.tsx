@@ -6,6 +6,7 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { WatchlistButton } from "./WatchlistButton";
+import { T } from "@/components/T";
 
 const REST = 170; // ms the cursor rests on a poster before it grows
 const GROW = 1.3;
@@ -90,6 +91,7 @@ export function FilmHover({ slug, title, brief, art, className, children }: Prop
       <Link
         ref={link}
         href={href}
+        data-edit={`film/${slug}`}
         className={className}
         // Real movement only: a card closed with Escape must not reopen under a still cursor.
         onPointerMove={(e) => e.pointerType === "mouse" && (e.movementX || e.movementY) && setStage((s) => (s === "idle" ? "waiting" : s))}
@@ -103,6 +105,7 @@ export function FilmHover({ slug, title, brief, art, className, children }: Prop
             {stage === "open" && (
               <motion.div
                 data-film-card
+                data-edit={`film/${slug}`}
                 initial={small!}
                 animate={large}
                 exit={{ ...small!, pointerEvents: "none" }}
@@ -130,7 +133,7 @@ export function FilmHover({ slug, title, brief, art, className, children }: Prop
                     <p className="text-2xl font-extrabold leading-tight tracking-tight">{title}</p>
                     <div className="pointer-events-auto mt-3 flex items-center gap-2.5">
                       <Link href={`${href}#play`} className="press flex h-12 flex-1 items-center justify-center gap-2.5 rounded-xl bg-paper text-base font-bold text-ink-950 hover:bg-white">
-                        <Play size={18} fill="currentColor" /> Play
+                        <Play size={18} fill="currentColor" /> <T>Play</T>
                       </Link>
                       <WatchlistButton slug={slug} className="size-12" />
                     </div>

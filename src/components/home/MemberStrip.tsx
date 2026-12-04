@@ -2,6 +2,7 @@ import { ArrowUpRight, BellRing, CalendarClock, Ticket } from "lucide-react";
 import Link from "next/link";
 import { Stagger, StaggerItem } from "@/components/motion/Reveal";
 import type { MemberNotice } from "@/content/member";
+import { T } from "@/components/T";
 
 /** Functional strip under the member hero (PRD Changes v1.1, F8). */
 export function MemberStrip({ notices: memberNotices, next: nextActivity }: { notices: MemberNotice[]; next?: MemberNotice }) {
@@ -13,7 +14,7 @@ export function MemberStrip({ notices: memberNotices, next: nextActivity }: { no
             {memberNotices.length ? (
               <ul className="space-y-3">
                 {memberNotices.map((n) => (
-                  <li key={n.id}>
+                  <li key={n.id} data-edit={`notice/${n.id}`}>
                     <Link href={n.href ?? "#"} className="group block">
                       <p className="font-semibold group-hover:text-gold">{n.title}</p>
                       <p className="text-sm text-ink-400">{n.detail}</p>
@@ -22,27 +23,27 @@ export function MemberStrip({ notices: memberNotices, next: nextActivity }: { no
                 ))}
               </ul>
             ) : (
-              <Empty>No announcements right now.</Empty>
+              <Empty><T>No announcements right now.</T></Empty>
             )}
           </Card>
         </StaggerItem>
         <StaggerItem>
           <Card icon={<CalendarClock size={18} />} title="Next club activity">
             {nextActivity ? (
-              <div>
+              <div data-edit={`notice/${nextActivity.id}`}>
                 <p className="font-semibold">{nextActivity.title}</p>
                 <p className="text-sm text-ink-400">{nextActivity.detail}</p>
               </div>
             ) : (
-              <Empty>Nothing scheduled yet. GBMs and meetings show up here.</Empty>
+              <Empty><T>Nothing scheduled yet. GBMs and meetings show up here.</T></Empty>
             )}
           </Card>
         </StaggerItem>
         <StaggerItem>
           <Card icon={<Ticket size={18} />} title="My registrations">
-            <Empty>You haven’t registered for an event yet.</Empty>
+            <Empty><T>You haven’t registered for an event yet.</T></Empty>
             <Link href="/events" className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-gold">
-              Browse events <ArrowUpRight size={15} />
+              <T>Browse events</T> <ArrowUpRight size={15} />
             </Link>
           </Card>
         </StaggerItem>
@@ -55,7 +56,7 @@ function Card({ icon, title, children }: { icon: React.ReactNode; title: string;
   return (
     <div className="h-full rounded-2xl border border-white/8 bg-ink-850/90 p-6 backdrop-blur-xl">
       <p className="eyebrow mb-4 flex items-center gap-2 text-gold">
-        {icon} {title}
+        {icon} <T>{title}</T>
       </p>
       {children}
     </div>

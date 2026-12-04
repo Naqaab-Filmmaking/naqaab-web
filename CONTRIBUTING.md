@@ -21,7 +21,7 @@ Backlog item / issue → branch → small commits → npm run check + build → 
 | `feat/` | New user-facing behaviour (`feat/event-capacity`) |
 | `fix/` | Bug fixes (`fix/rail-bubble-picks`) |
 | `content/` | Content-model or seed changes (`content/add-workshop-fields`) |
-| `chore/` | Tooling, deps, CI (`chore/bump-sanity`) |
+| `chore/` | Tooling, deps, CI (`chore/bump-next`) |
 | `docs/` | README, BUILDSHEET, guides |
 | `refactor/` | Internal changes with no behaviour change |
 
@@ -35,7 +35,7 @@ Keep branches short-lived (days, not weeks). Rebase on `main` if it moves: `git 
 feat(events): show remaining seats on the booking card
 fix(toggle): stop guests reaching /picks via keyboard arrows
 content(film): add runtime and language to the schema
-chore(deps): bump next-sanity to 13.6
+chore(deps): bump motion to 14.15
 ```
 
 Scopes we use: `home`, `hero`, `rail`, `toggle`, `events`, `films`, `explore`, `join`, `auth`, `studio`, `cms`, `api`, `design`, `a11y`, `ci`, `deps`. Small, focused commits; the PR is squash-merged so its title becomes the final commit — write it in the same format.
@@ -71,7 +71,7 @@ Scopes we use: `home`, `hero`, `rail`, `toggle`, `events`, `films`, `explore`, `
 ### TypeScript
 
 - `strict` is on. No `any`; prefer discriminated unions (see `Registration` in `content/events.ts`).
-- Types for content live next to their local data in `src/content/*`. The Sanity schema and the GROQ projection must match them (README Part 8).
+- Types for content live next to their local data in `src/content/*`. The Studio's fields in `src/lib/studio/fields.ts` must match them.
 
 ### Styling
 
@@ -99,14 +99,14 @@ Scopes we use: `home`, `hero`, `rail`, `toggle`, `events`, `films`, `explore`, `
 - Dialogs: `role="dialog"`, `aria-modal`, Esc closes, focus stays inside.
 - Tap targets ≥ 24px (44px for primary phone actions).
 
-## 6. Changing the content model
+## 6. Every feature includes its Studio part
 
-Change these four together in one PR (README Part 8): the type in `src/content/<type>.ts`, the schema in `src/sanity/schemaTypes`, the projection in `src/lib/cms.ts`, and the mapping in `scripts/seed-sanity.ts`. Tell the content team in the PR description what changes in the Studio.
+Anything added or changed on the site must be editable in the Studio **in the same pull request**. [STUDIO.md](STUDIO.md#for-developers-building-the-studio-part) says what to add for each case. If something truly can't be edited there, list it under [What needs the dev team](STUDIO.md#what-needs-the-dev-team). Reviewers don't approve a pull request without one or the other.
 
 ## 7. Dependencies
 
 - Add a dependency only when it clearly beats a few lines of code; mention why in the PR.
-- Dependabot opens weekly grouped minor/patch PRs; majors for Next, React and Sanity are upgraded deliberately with the migration guide.
+- Dependabot opens weekly grouped minor/patch PRs; majors for Next and React are upgraded deliberately with the migration guide.
 - Never commit `.env*` files (except `.env.example`), `.data/`, or credentials.
 
 ## 8. Security

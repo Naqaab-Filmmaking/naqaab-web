@@ -4,6 +4,7 @@ import { FeaturedTicket } from "@/components/events/FeaturedTicket";
 import { Reveal } from "@/components/motion/Reveal";
 import { isExpired } from "@/content/events";
 import { getEvents } from "@/lib/cms";
+import { T } from "@/components/T";
 
 export const metadata: Metadata = {
   title: "Events",
@@ -18,10 +19,10 @@ export default async function EventsPage() {
       <Reveal>
         <div className="mb-8 flex flex-wrap items-end justify-between gap-3">
           <div>
-            <p className="mb-2 text-[15px] font-bold text-gold">Box office</p>
-            <h1 className="headline">Events in Manipal</h1>
+            <p className="mb-2 text-[15px] font-bold text-gold"><T>Box office</T></p>
+            <h1 className="headline"><T>Events in Manipal</T></h1>
           </div>
-          <p className="text-sm text-ink-300">Register in a minute. No account needed.</p>
+          <p className="text-sm text-ink-300"><T>Register in a minute. No account needed.</T></p>
         </div>
       </Reveal>
 

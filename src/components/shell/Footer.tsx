@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { Logo } from "@/components/ui/Logo";
 import { site } from "@/content/site";
-import { getSiteSettings } from "@/lib/cms";
+import { getPages, getSiteSettings } from "@/lib/cms";
+import { T } from "@/components/T";
 
 export async function Footer() {
-  const settings = await getSiteSettings();
+  const [settings, pages] = await Promise.all([getSiteSettings(), getPages()]);
   const social = [
     settings.instagramUrl && { label: "Instagram", href: settings.instagramUrl },
     settings.youtubeUrl && { label: "YouTube", href: settings.youtubeUrl },
@@ -15,13 +16,13 @@ export async function Footer() {
       <div className="mx-auto grid max-w-[1400px] gap-12 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
         <div className="space-y-4">
           <Logo />
-          <p className="max-w-xs text-sm leading-relaxed text-ink-400">{site.description}</p>
+          <p data-edit="site/main" className="max-w-xs text-sm leading-relaxed text-ink-400">{settings.description}</p>
         </div>
         <FooterCol title="Watch" links={[["Explore movies", "/movies"], ["NQ Picks", "/picks"]]} />
-        <FooterCol title="Club" links={[["Events", "/events"], ["Join Naqaab", "/join"], ["Member login", "/login"]]} />
+        <FooterCol title="Club" links={[["Events", "/events"], ["Join Naqaab", "/join"], ["Member login", "/login"], ...pages.filter((p) => p.footer).map((p): [string, string] => [p.title, `/p/${p.slug}`])]} />
         <div className="space-y-3">
-          <p className="eyebrow text-ink-400">Contact</p>
-          <p className="select-all text-sm text-ink-300">{settings.email}</p>
+          <p className="eyebrow text-ink-400"><T>Contact</T></p>
+          <p data-edit="site/main" className="select-all text-sm text-ink-300">{settings.email}</p>
           {social.map((s) => (
             <a key={s.label} href={s.href} target="_blank" rel="noreferrer" className="block text-sm text-ink-300 hover:text-paper">
               {s.label}
@@ -39,10 +40,10 @@ export async function Footer() {
 function FooterCol({ title, links }: { title: string; links: [string, string][] }) {
   return (
     <div className="space-y-3">
-      <p className="eyebrow text-ink-400">{title}</p>
+      <p className="eyebrow text-ink-400"><T>{title}</T></p>
       {links.map(([label, href]) => (
         <Link key={href} href={href} className="block text-sm text-ink-300 transition hover:text-paper">
-          {label}
+          <T>{label}</T>
         </Link>
       ))}
     </div>

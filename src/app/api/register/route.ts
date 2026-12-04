@@ -1,12 +1,9 @@
+import { readForm } from "@/lib/limits";
 import { parseRegistration, saveRegistration, ticketCode } from "@/lib/registrations";
 
 export async function POST(request: Request) {
-  let raw: Record<string, unknown>;
-  try {
-    raw = await request.json();
-  } catch {
-    return Response.json({ ok: false, message: "Send the form as JSON." }, { status: 400 });
-  }
+  const raw = await readForm(request);
+  if (!raw) return Response.json({ ok: false, message: "We couldn't read that form. Shorten your answers and try again." }, { status: 400 });
   if (typeof raw.website === "string" && raw.website) return Response.json({ ok: true, code: ticketCode() });
 
   const { value, errors, ok } = await parseRegistration(raw);

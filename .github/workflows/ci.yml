@@ -38,6 +38,6 @@ jobs:
       - name: Typecheck
         run: npm run typecheck
 
-      # No secrets needed: without Sanity/Supabase keys the site builds from src/content.
+      # No secrets needed: without Supabase keys the site builds from src/content.
       - name: Build
         run: npm run build

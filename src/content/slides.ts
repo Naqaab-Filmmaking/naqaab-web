@@ -1,5 +1,5 @@
 /**
- * Hero carousel slides ("banners" in the admin plan). Phase A: edit here; Phase B: Studio → Banners.
+ * Hero carousel slides ("Home banners" in the Studio). The originals: Studio edits show on top of these.
  * Keep 3–5 live slides. Copy must be factual.
  */
 export type HeroSlide = {

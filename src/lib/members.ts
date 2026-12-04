@@ -12,7 +12,7 @@ export type MemberRecord = { id: string; name: string; email: string; title: str
 const FILE = path.join(process.cwd(), ".data", "members.json");
 const headers = (key: string) => ({ apikey: key, "Content-Type": "application/json" });
 
-function remote(query: string) {
+export function remote(query: string) {
   const { SUPABASE_URL: url, SUPABASE_SECRET_KEY: key } = process.env;
   return url && key ? { url: `${url}/rest/v1/${query}`, headers: headers(key) } : null;
 }
@@ -51,6 +51,13 @@ export async function findMember(by: "id" | "email", value: string): Promise<Mem
   ]);
   const term = terms.sort((a, b) => b.academic_year.localeCompare(a.academic_year))[0];
   return { id: m.id, name: m.name, email: m.email, title: titleOf(term, heads), account };
+}
+
+/** What the club's records say about someone, for their own profile. */
+export async function memberDetails(id: string): Promise<{ skills: string[]; year: string | null }> {
+  if (id.startsWith("demo-")) return { skills: ["Direction", "Editing", "Screenwriting"], year: "2026-27" };
+  const [skills, terms] = await Promise.all([rows<{ skill: string }>("member_skills", "member_id", id), rows<Term>("member_terms", "member_id", id)]);
+  return { skills: skills.map((s) => s.skill), year: terms.map((t) => t.academic_year).sort().at(-1) ?? null };
 }
 
 export type DirectoryEntry = { id: string; name: string; committee: string; title: string };

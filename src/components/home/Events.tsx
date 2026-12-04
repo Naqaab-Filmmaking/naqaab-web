@@ -4,6 +4,7 @@ import { FeaturedTicket, TicketRow } from "@/components/events/FeaturedTicket";
 import { Stagger, StaggerItem } from "@/components/motion/Reveal";
 import { isExpired, type ClubEvent } from "@/content/events";
 import { ScrollZoom, Section, SectionHeading, type Tone } from "./Section";
+import { T } from "@/components/T";
 
 /**
  * Home Events (v1.10): a "box office" layout. The event you can act on now is a wide
@@ -25,7 +26,7 @@ export function Events({ tone, events }: { tone: Tone; events: ClubEvent[] }) {
           sub="Competitions, screenings and recruitments. Pick a ticket and register in a minute."
           aside={
             <Link href="/events" className="group inline-flex items-center gap-2 font-semibold text-gold">
-              See all events <ArrowRight size={18} className="nudge" />
+              <T>See all events</T> <ArrowRight size={18} className="nudge" />
             </Link>
           }
         />
@@ -37,7 +38,7 @@ export function Events({ tone, events }: { tone: Tone; events: ClubEvent[] }) {
             </ScrollZoom>
           )}
           <div>
-            <p className="mb-3 text-sm font-bold uppercase tracking-[0.14em] text-ink-400">More events</p>
+            <p className="mb-3 text-sm font-bold uppercase tracking-[0.14em] text-ink-400"><T>More events</T></p>
             <Stagger className="space-y-3">
               {rest.map((e) => (
                 <StaggerItem key={e.slug}>
@@ -49,7 +50,7 @@ export function Events({ tone, events }: { tone: Tone; events: ClubEvent[] }) {
                   href="/events"
                   className="press group flex items-center justify-between rounded-2xl border border-dashed border-white/12 px-5 py-4 text-sm font-semibold text-ink-300 transition-colors hover:border-gold/40 hover:text-paper"
                 >
-                  Browse every event, with filters
+                  <T>Browse every event, with filters</T>
                   <ArrowRight size={17} className="nudge text-gold" />
                 </Link>
               </StaggerItem>

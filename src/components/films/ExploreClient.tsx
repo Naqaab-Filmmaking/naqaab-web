@@ -8,6 +8,7 @@ import { ScrollRow } from "@/components/ui/ScrollRow";
 import { directorsOf, type Film } from "@/content/films";
 import { cn } from "@/lib/cn";
 import { PosterCard } from "./PosterCard";
+import { T } from "@/components/T";
 
 export type ExploreRow = { title: string; slugs: string[]; size?: "md" | "lg" };
 
@@ -25,7 +26,7 @@ export function ExploreView({ films, rows, initialQuery = "", autoFocus = false 
 
   const chips = useMemo(() => {
     const genres = [...new Set(films.flatMap((f) => f.genres ?? []))].sort();
-    return ["All", "Naqaab Original", "10DFC 2026", ...genres];
+    return ["All", ...new Set(["Naqaab Original", ...films.map((f) => f.origin)]), ...genres];
   }, [films]);
 
   useEffect(() => {
@@ -84,7 +85,7 @@ export function ExploreView({ films, rows, initialQuery = "", autoFocus = false 
             className="mx-auto flex max-w-3xl items-stretch"
           >
             <label className="relative flex-1">
-              <span className="sr-only">Search films, directors and cast</span>
+              <span className="sr-only"><T>Search films, directors and cast</T></span>
               <Search size={19} className="pointer-events-none absolute left-5 top-1/2 -translate-y-1/2 text-ink-400" />
               <input
                 ref={input}
@@ -92,7 +93,7 @@ export function ExploreView({ films, rows, initialQuery = "", autoFocus = false 
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
                 onKeyDown={(e) => e.key === "Escape" && setQ("")}
-                placeholder="Search films, directors, cast"
+                placeholder="Search films or people"
                 enterKeyHint="search"
                 className="h-12 w-full rounded-l-full border border-r-0 border-white/12 bg-ink-900 pl-12 pr-10 text-[16px] text-paper placeholder:text-ink-500 focus:border-gold/60 focus:outline-none [&::-webkit-search-cancel-button]:hidden"
               />
@@ -125,7 +126,7 @@ export function ExploreView({ films, rows, initialQuery = "", autoFocus = false 
                   chip === c ? "bg-paper text-ink-950" : "bg-white/8 text-paper/90 hover:bg-white/14",
                 )}
               >
-                {c === "Naqaab Original" ? "Naqaab Originals" : c}
+                <T>{c === "Naqaab Original" ? "Naqaab Originals" : c}</T>
               </button>
             ))}
           </motion.div>
@@ -140,7 +141,7 @@ export function ExploreView({ films, rows, initialQuery = "", autoFocus = false 
               if (!list.length) return null;
               return (
                 <motion.section key={r.title} initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease, delay: 0.25 + k * 0.08 }} className="space-y-4">
-                  <h2 className="text-xl font-bold tracking-tight md:text-2xl">{r.title}</h2>
+                  <h2 className="text-xl font-bold tracking-tight md:text-2xl"><T>{r.title}</T></h2>
                   <ScrollRow>
                     {list.map((f, i) => (
                       <PosterCard key={f.slug} film={f} size={r.size} priority={k === 0 && i < 3} />
@@ -154,16 +155,16 @@ export function ExploreView({ films, rows, initialQuery = "", autoFocus = false 
           <motion.section key="results" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }} className="gutter pt-8" aria-live="polite">
             <div className="mb-6 flex items-center justify-between gap-4">
               <p className="text-ink-300">
-                <span className="font-bold text-paper">{results.length}</span> {results.length === 1 ? "film" : "films"}
+                <span className="font-bold text-paper">{results.length}</span> <T>{results.length === 1 ? "film" : "films"}</T>
                 {needle && (
                   <>
-                    {" "}for “<span className="text-paper">{q.trim()}</span>”
+                    {" "}<T>for “</T><span className="text-paper">{q.trim()}</span>”
                   </>
                 )}
-                {chip !== "All" && <> in {chip === "Naqaab Original" ? "Naqaab Originals" : chip}</>}
+                {chip !== "All" && <> <T>in</T> {chip === "Naqaab Original" ? "Naqaab Originals" : chip}</>}
               </p>
               <button onClick={() => (setQ(""), setChip("All"))} className="inline-flex items-center gap-1.5 text-sm font-semibold text-gold">
-                <ArrowLeft size={15} className="nudge nudge-back" /> Back to browse
+                <ArrowLeft size={15} className="nudge nudge-back" /> <T>Back to browse</T>
               </button>
             </div>
             {results.length ? (
@@ -180,8 +181,8 @@ export function ExploreView({ films, rows, initialQuery = "", autoFocus = false 
               </div>
             ) : (
               <div className="rounded-2xl border border-dashed border-white/10 px-6 py-14 text-center">
-                <p className="text-lg font-bold">No films match “{q.trim()}”.</p>
-                <p className="mt-1 text-ink-400">Try a title, a director or an actor’s name.</p>
+                <p className="text-lg font-bold"><T>No films match “</T>{q.trim()}”.</p>
+                <p className="mt-1 text-ink-400"><T>Try a title, a director or an actor’s name.</T></p>
               </div>
             )}
           </motion.section>

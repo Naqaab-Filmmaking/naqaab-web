@@ -80,6 +80,7 @@ export function HeroCarousel({ slides, memberName }: { slides: HeroSlide[]; memb
       <AnimatePresence initial={false} custom={dir}>
         <motion.div
           key={s.id}
+          data-edit={`slide/${s.id}`}
           custom={dir}
           variants={reduce ? FADE : STRIP}
           initial="enter"

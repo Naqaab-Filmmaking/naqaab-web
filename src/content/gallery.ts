@@ -1,4 +1,4 @@
-export type Photo = { src: string; alt: string; wide?: boolean };
+export type Photo = { id?: string; src: string; alt: string; wide?: boolean };
 
 /** 10DFC 2026 screening, MV Seminar Hall. Photographer credit: add when known. */
 export const gallery: Photo[] = [

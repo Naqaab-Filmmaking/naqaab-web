@@ -1,7 +1,7 @@
 import { getMember } from "@/lib/auth";
-import { homeSections, type Role, type SectionId } from "@/lib/sections";
+import type { Role, SectionId } from "@/lib/sections";
 import { slidesFor } from "@/content/slides";
-import { getEvents, getFilms, getGallery, getMemberNotices, getSiteSettings, getSlides, getTeam } from "@/lib/cms";
+import { getEvents, getFilms, getGallery, getHomeSections, getMemberNotices, getSiteSettings, getSlides, getTeam } from "@/lib/cms";
 import { Collective } from "./Collective";
 import { Events } from "./Events";
 import { Gallery } from "./Gallery";
@@ -34,26 +34,26 @@ function toneMap(order: SectionId[]): Record<SectionId, Tone> {
   return out;
 }
 
-/** Renders Home in the order defined for each audience (lib/sections.ts). */
+/** Renders Home in the order set for each audience (Studio → Home layout). */
 export async function HomeView({ role, memberName }: { role: Role; memberName?: string }) {
   // Every read is cached and tagged in lib/cms, so this costs nothing after the first render.
-  const [slides, films, events, settings, gallery, team, member] = await Promise.all([
+  const [slides, films, events, settings, gallery, team, order, member] = await Promise.all([
     getSlides(),
     getFilms(),
     getEvents(),
     getSiteSettings(),
     getGallery(),
     getTeam(),
+    getHomeSections(role),
     role === "member" ? getMemberNotices() : null,
   ]);
-  const order = homeSections(role);
   const tone = toneMap(order);
   const guest = role === "guest";
 
   const render: Record<SectionId, () => React.ReactNode> = {
     hero: () => (
       <div key="hero" data-hero>
-        <HeroCarousel slides={slidesFor(role, slides)} memberName={memberName} />
+        <HeroCarousel slides={slidesFor(role, slides).length ? slidesFor(role, slides) : slidesFor(role)} memberName={memberName} />
         {!guest && member && <MemberStrip notices={member.notices} next={member.next} />}
       </div>
     ),
@@ -61,7 +61,7 @@ export async function HomeView({ role, memberName }: { role: Role; memberName?: 
     collective: () => <Collective key="collective" tone={tone.collective} guest={guest} collective={settings.collective} />,
     events: () => <Events key="events" tone={tone.events} events={events} />,
     picks: () => <PicksTeaser key="picks" />,
-    gallery: () => <Gallery key="gallery" tone={tone.gallery} photos={gallery} />,
+    gallery: () => gallery.length > 0 && <Gallery key="gallery" tone={tone.gallery} photos={gallery} />,
     team: () => <Team key="team" tone={tone.team} team={team} guest={guest} />,
     join: () => <JoinCTA key="join" tone={tone.join} />,
   };

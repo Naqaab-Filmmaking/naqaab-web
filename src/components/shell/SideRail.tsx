@@ -7,6 +7,7 @@ import { AnimatePresence, motion, useReducedMotion, useScroll, useSpring, useTra
 import { useEffect, useState } from "react";
 import { railItems, type RailItem, type SectionId } from "@/lib/sections";
 import { scrollToSection } from "@/components/motion/SmoothScroll";
+import { T } from "@/components/T";
 
 const ICONS: Partial<Record<SectionId, LucideIcon>> = {
   hero: House,
@@ -33,6 +34,8 @@ const HOLES = `url("data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://
 
 const centre = (i: number) => PAD + PITCH / 2 + i * PITCH;
 
+const inOrder = (sections: SectionId[]) => sections.flatMap((s) => railItems.find((i) => i.section === s) ?? []);
+
 const smooth = (t: number) => {
   const x = Math.min(1, Math.max(0, t));
   return x * x * x * (x * (x * 6 - 15) + 10);
@@ -48,7 +51,7 @@ export function SideRail({ sections }: { sections: SectionId[] }) {
   const pathname = usePathname();
   const onHome = pathname === "/";
   const reduce = useReducedMotion();
-  const items = railItems.filter((i) => sections.includes(i.section));
+  const items = inOrder(sections);
   const page = PAGES.find(([path]) => pathname.startsWith(path))?.[1];
   const pageIndex = items.findIndex((i) => i.id === page);
   const [scrolled, setScrolled] = useState(0);
@@ -73,7 +76,7 @@ export function SideRail({ sections }: { sections: SectionId[] }) {
       if (pageIndex >= 0) y.set(centre(pageIndex));
       return;
     }
-    const ids = railItems.filter((i) => sections.includes(i.section)).map((i) => i.section);
+    const ids = inOrder(sections).map((i) => i.section);
     let rest: ReturnType<typeof setTimeout> | undefined;
     const follow = () => {
       const line = innerHeight * 0.5;
@@ -168,7 +171,7 @@ function Item({ item, at, y, shown, current, onHome }: { item: RailItem; at: num
             transition={{ type: "spring", stiffness: 420, damping: 28 }}
             className="pointer-events-none absolute left-[70px] whitespace-nowrap rounded-full border border-white/10 bg-ink-850/95 px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.12em] text-paper shadow-lg backdrop-blur-xl"
           >
-            {item.label}
+            <T>{item.label}</T>
           </motion.span>
         )}
       </AnimatePresence>

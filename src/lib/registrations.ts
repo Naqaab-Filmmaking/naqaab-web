@@ -4,6 +4,7 @@ import { promises as fs } from "node:fs";
 import path from "node:path";
 import { isExpired } from "@/content/events";
 import { getEvent } from "@/lib/cms";
+import { text as s } from "@/lib/limits";
 
 /** Event registrations (PRD Changes v1.6). One row per event + email; re-registering updates it. */
 
@@ -19,7 +20,6 @@ export type RegistrationInput = {
   answers: Record<string, string>;
 };
 
-const s = (v: unknown) => (typeof v === "string" ? v.trim() : "");
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const PHONE = /^(\+?91)?[6-9]\d{9}$/;
 

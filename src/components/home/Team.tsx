@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { Person } from "@/content/people";
 import { BoardCarousel } from "./BoardCarousel";
 import { Section, SectionHeading, type Tone } from "./Section";
+import { T } from "@/components/T";
 
 export function Team({ tone, team, guest }: { tone: Tone; team: Person[]; guest: boolean }) {
   return (
@@ -16,12 +17,12 @@ export function Team({ tone, team, guest }: { tone: Tone; team: Person[]; guest:
           aside={
             !guest && (
               <Link href="/members" className="group inline-flex items-center gap-2 font-semibold text-gold">
-                View all members <ArrowRight size={18} className="nudge" />
+                <T>View all members</T> <ArrowRight size={18} className="nudge" />
               </Link>
             )
           }
         />
-        <BoardCarousel people={team} />
+        {team.length > 0 && <BoardCarousel people={team} />}
       </div>
     </Section>
   );

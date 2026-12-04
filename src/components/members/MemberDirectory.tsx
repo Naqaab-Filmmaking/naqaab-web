@@ -4,6 +4,7 @@ import { Search } from "lucide-react";
 import { useState } from "react";
 import type { DirectoryEntry } from "@/lib/members";
 import { cn } from "@/lib/cn";
+import { T } from "@/components/T";
 
 const FILTERS = ["Everyone", "Board", "Mancom", "Workcom"];
 
@@ -17,7 +18,7 @@ export function MemberDirectory({ members }: { members: DirectoryEntry[] }) {
     <>
       <div className="mt-8 flex flex-col gap-4 md:flex-row md:items-center">
         <label className="relative md:w-80">
-          <span className="sr-only">Search members</span>
+          <span className="sr-only"><T>Search members</T></span>
           <Search size={18} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-ink-400" />
           <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search a name or role" className="w-full rounded-full border border-white/12 bg-ink-900 py-3 pl-11 pr-4 focus:border-gold/60 focus:outline-none" />
         </label>
@@ -30,7 +31,7 @@ export function MemberDirectory({ members }: { members: DirectoryEntry[] }) {
         </div>
       </div>
       <p className="mt-6 text-sm text-ink-300" aria-live="polite">
-        {found.length} {found.length === 1 ? "member" : "members"}
+        {found.length} <T>{found.length === 1 ? "member" : "members"}</T>
       </p>
       <ul className="mt-3 grid gap-x-8 sm:grid-cols-2 xl:grid-cols-3">
         {found.map((m) => (

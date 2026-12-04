@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Mona_Sans } from "next/font/google";
 import { site } from "@/content/site";
+import { getSiteSettings } from "@/lib/cms";
 import "./globals.css";
 
 const mona = Mona_Sans({
@@ -10,18 +11,21 @@ const mona = Mona_Sans({
   display: "swap",
 });
 
-export const metadata: Metadata = {
-  metadataBase: new URL(process.env.SITE_URL ?? "http://localhost:3000"),
-  title: { default: `${site.name} · ${site.college}`, template: `%s · ${site.short}` },
-  description: site.description,
-  openGraph: {
-    title: site.name,
-    description: site.description,
-    images: ["/media/brand/keyart-gold-mask.jpg"],
-    type: "website",
-  },
-  icons: { icon: "/media/brand/mask.png" },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { description } = await getSiteSettings();
+  return {
+    metadataBase: new URL(process.env.SITE_URL ?? "http://localhost:3000"),
+    title: { default: `${site.name} · ${site.college}`, template: `%s · ${site.short}` },
+    description,
+    openGraph: {
+      title: site.name,
+      description,
+      images: ["/media/brand/keyart-gold-mask.jpg"],
+      type: "website",
+    },
+    icons: { icon: "/media/brand/mask.png" },
+  };
+}
 
 export const viewport: Viewport = { themeColor: "#080706" };
 

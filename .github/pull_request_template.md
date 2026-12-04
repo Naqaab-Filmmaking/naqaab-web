@@ -13,6 +13,7 @@
 ## Checklist
 
 - [ ] `npm run check` passes locally (lint + types) and `npm run build` succeeds
+- [ ] **Built into the Studio too**, or listed under "What needs the dev team" in STUDIO.md
 - [ ] Works at 375, 768, 1024 and 1440px wide with no sideways scroll
 - [ ] Text contrast follows the rules in BUILDSHEET.md (no gold/red text on cream, no `ink-500` text on dark)
 - [ ] Motion respects `prefers-reduced-motion`

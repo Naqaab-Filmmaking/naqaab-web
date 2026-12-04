@@ -3,6 +3,7 @@
 import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
 import { useRef, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
+import { T } from "@/components/T";
 
 export type Tone = "base" | "alt" | "paper";
 
@@ -76,10 +77,10 @@ export function SectionHeading({
             transition={{ duration: 0.7, ease }}
             className={cn("mb-3 text-[15px] font-bold tracking-[-0.01em]", paper ? "text-gold-ink" : "text-gold")}
           >
-            {eyebrow}
+            <T>{eyebrow}</T>
           </motion.p>
           <motion.h2 variants={{ from, to }} transition={{ duration: 0.8, ease }} className="headline">
-            {title}
+            <T>{title}</T>
           </motion.h2>
           {sub && (
             <motion.p
@@ -87,7 +88,7 @@ export function SectionHeading({
               transition={{ duration: 0.8, ease }}
               className={cn("mt-4 max-w-2xl text-lg leading-relaxed md:text-xl", paper ? "text-ink-600" : "text-ink-300", align === "center" && "mx-auto")}
             >
-              {sub}
+              <T>{sub}</T>
             </motion.p>
           )}
         </motion.div>

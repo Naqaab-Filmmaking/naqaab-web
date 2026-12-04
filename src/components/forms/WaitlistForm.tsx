@@ -4,6 +4,8 @@ import { Check, Loader2 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
 import { cn } from "@/lib/cn";
+import { MAX_TEXT } from "@/lib/limits";
+import { T } from "@/components/T";
 
 const CRAFTS = ["Writing", "Direction", "Cinematography", "Editing", "Sound", "Acting", "Production design", "Publicity & design"];
 const YEARS = ["1st year", "2nd year", "3rd year", "4th year", "Postgraduate"];
@@ -52,8 +54,8 @@ export function WaitlistForm() {
           <span className="mx-auto mb-6 grid size-16 place-items-center rounded-full bg-gold text-ink-950">
             <Check size={30} strokeWidth={3} />
           </span>
-          <h2 className="type-wide text-3xl font-black">You’re on the list.</h2>
-          <p className="mx-auto mt-3 max-w-md text-ink-300">We’ll email you when Naqaab recruitments open. Until then, go watch our films.</p>
+          <h2 className="type-wide text-3xl font-black"><T>You’re on the list.</T></h2>
+          <p className="mx-auto mt-3 max-w-md text-ink-300"><T>We’ll email you when Naqaab recruitments open. Until then, go watch our films.</T></p>
         </motion.div>
       ) : (
         <motion.form key="form" onSubmit={submit} noValidate className="space-y-6 rounded-3xl border border-white/8 bg-ink-850 p-6 md:p-10" exit={{ opacity: 0 }}>
@@ -63,7 +65,7 @@ export function WaitlistForm() {
             <Field id="phone" label="Phone (optional)" type="tel" error={errors.phone} autoComplete="tel" />
             <Field id="college" label="College & branch" error={errors.college} required placeholder="e.g. MIT, Computer Science" />
             <div>
-              <label htmlFor="year" className="mb-2 block text-sm font-semibold">Year of study</label>
+              <label htmlFor="year" className="mb-2 block text-sm font-semibold"><T>Year of study</T></label>
               <select id="year" name="year" defaultValue="" className={inputCls(!!errors.year)}>
                 <option value="" disabled>Choose your year</option>
                 {YEARS.map((y) => <option key={y}>{y}</option>)}
@@ -74,7 +76,7 @@ export function WaitlistForm() {
           </div>
 
           <fieldset>
-            <legend className="mb-3 text-sm font-semibold">What do you want to do? Pick any.</legend>
+            <legend className="mb-3 text-sm font-semibold"><T>What do you want to do? Pick any.</T></legend>
             <div className="flex flex-wrap gap-2">
               {CRAFTS.map((c) => {
                 const on = crafts.includes(c);
@@ -86,7 +88,7 @@ export function WaitlistForm() {
                     onClick={() => setCrafts((cs) => (on ? cs.filter((x) => x !== c) : [...cs, c]))}
                     className={cn("rounded-full px-4 py-2 text-sm font-semibold transition", on ? "bg-gold text-ink-950" : "border border-white/12 text-ink-300 hover:border-white/30")}
                   >
-                    {c}
+                    <T>{c}</T>
                   </button>
                 );
               })}
@@ -98,7 +100,7 @@ export function WaitlistForm() {
 
           <label className="flex items-start gap-3 text-sm text-ink-300">
             <input id="consent" name="consent" type="checkbox" className="mt-0.5 size-5 accent-[var(--color-gold)]" />
-            <span>Naqaab can contact me about recruitments. My details are used only for this and deleted after the recruitment cycle.</span>
+            <span><T>Naqaab can contact me about recruitments. My details are used only for this and deleted after the recruitment cycle.</T></span>
           </label>
           <ErrorText msg={errors.consent} />
 
@@ -109,7 +111,7 @@ export function WaitlistForm() {
             className="press sheen inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gold py-4 text-lg font-bold text-ink-950 transition hover:bg-gold-soft disabled:opacity-60 md:w-auto md:px-10"
           >
             {state === "sending" && <Loader2 size={18} className="animate-spin" />}
-            Join the waitlist
+            <T>Join the waitlist</T>
           </button>
         </motion.form>
       )}
@@ -126,8 +128,8 @@ const inputCls = (err: boolean) =>
 function Field({ id, label, error, ...rest }: { id: string; label: string; error?: string } & React.InputHTMLAttributes<HTMLInputElement>) {
   return (
     <div>
-      <label htmlFor={id} className="mb-2 block text-sm font-semibold">{label}</label>
-      <input id={id} name={id} aria-invalid={!!error} aria-describedby={error ? `${id}-error` : undefined} className={inputCls(!!error)} {...rest} />
+      <label htmlFor={id} className="mb-2 block text-sm font-semibold"><T>{label}</T></label>
+      <input id={id} name={id} maxLength={MAX_TEXT} aria-invalid={!!error} aria-describedby={error ? `${id}-error` : undefined} className={inputCls(!!error)} {...rest} />
       <ErrorText msg={error} id={`${id}-error`} />
     </div>
   );

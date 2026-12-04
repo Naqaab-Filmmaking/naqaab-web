@@ -9,6 +9,7 @@ import { briefOf, type Film } from "@/content/films";
 import { useWatchlist } from "@/lib/watchlist";
 import { posterSrc, TypePoster } from "./PosterCard";
 import { WatchlistButton } from "./WatchlistButton";
+import { T } from "@/components/T";
 
 export function WatchlistView({ films }: { films: Film[] }) {
   const slugs = useWatchlist();
@@ -18,10 +19,10 @@ export function WatchlistView({ films }: { films: Film[] }) {
   if (!saved.length)
     return (
       <div className="mt-10 rounded-2xl border border-dashed border-white/12 px-6 py-16 text-center">
-        <p className="text-xl font-bold">Nothing saved yet.</p>
-        <p className="mt-2 text-ink-300">Press + on any film to keep it here.</p>
+        <p className="text-xl font-bold"><T>Nothing saved yet.</T></p>
+        <p className="mt-2 text-ink-300"><T>Press + on any film to keep it here.</T></p>
         <SplashLink href="/movies" className="press mt-6 inline-flex rounded-xl bg-paper px-6 py-3 font-bold text-ink-950 hover:bg-white">
-          Explore films
+          <T>Explore films</T>
         </SplashLink>
       </div>
     );
@@ -29,7 +30,7 @@ export function WatchlistView({ films }: { films: Film[] }) {
   return (
     <>
       <p className="mt-3 text-ink-300">
-        {saved.length} {saved.length === 1 ? "film" : "films"}, saved in this browser.
+        {saved.length} <T>{saved.length === 1 ? "film" : "films"}</T><T>, saved in this browser.</T>
       </p>
       <ul className="mt-10 grid gap-5 xl:grid-cols-2">
         <AnimatePresence mode="popLayout" initial={false}>
@@ -57,7 +58,7 @@ export function WatchlistView({ films }: { films: Film[] }) {
                   <p className="mt-2 line-clamp-3 text-[15px] leading-relaxed text-ink-300">{briefOf(f)}</p>
                   <div className="mt-auto flex items-center gap-3 pt-4">
                     <Link href={`${href}#play`} className="press flex h-12 items-center gap-2.5 rounded-xl bg-paper pl-4 pr-5 font-bold text-ink-950 hover:bg-white">
-                      <Play size={18} fill="currentColor" /> Play
+                      <Play size={18} fill="currentColor" /> <T>Play</T>
                     </Link>
                     <WatchlistButton slug={f.slug} className="size-12" />
                   </div>

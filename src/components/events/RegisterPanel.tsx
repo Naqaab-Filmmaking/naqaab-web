@@ -7,6 +7,8 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { ctaLabel, dateStrip, formatEventDate, isExpired, type ClubEvent } from "@/content/events";
 import { cn } from "@/lib/cn";
+import { MAX_TEXT } from "@/lib/limits";
+import { T } from "@/components/T";
 
 /**
  * BookMyShow-style booking card (sticky on desktop, bottom bar on phones) and a
@@ -56,17 +58,17 @@ export function RegisterPanel({ event: e }: { event: ClubEvent }) {
         <div className="flex items-center justify-between gap-4 border-t border-white/10 px-6 py-5">
           <div>
             <p className={cn("text-lg font-black", expired && "text-alert-soft")}>{price}</p>
-            {r.status === "open" && r.closesAt && <p className="text-xs text-ink-400">Closes {formatEventDate(r.closesAt)}</p>}
+            {r.status === "open" && r.closesAt && <p className="text-xs text-ink-400"><T>Closes</T> {formatEventDate(r.closesAt)}</p>}
           </div>
           <div className="w-40">{cta}</div>
         </div>
         {expired && (
           <div className="border-t border-white/10 bg-alert/10 px-6 py-4 text-sm">
-            <p className="font-bold text-paper">This event is over.</p>
+            <p className="font-bold text-paper"><T>This event is over.</T></p>
             {r.status === "closed" && r.note && <p className="mt-1 text-ink-300">{r.note}</p>}
             {e.films?.length ? (
               <Link href="/movies" className="mt-3 inline-flex items-center gap-1.5 font-semibold text-gold">
-                Watch the films <ArrowRight size={15} className="nudge" />
+                <T>Watch the films</T> <ArrowRight size={15} className="nudge" />
               </Link>
             ) : null}
           </div>
@@ -75,7 +77,7 @@ export function RegisterPanel({ event: e }: { event: ClubEvent }) {
       </div>
 
       {/* Phone bottom bar (sits above the tab bar) */}
-      <div data-booking-bar className="fixed inset-x-0 bottom-[64px] z-30 flex items-center justify-between gap-4 border-t border-white/10 bg-ink-900/95 px-5 py-3 backdrop-blur-xl md:bottom-0 lg:hidden">
+      <div data-booking-bar className="fixed inset-x-0 bottom-[calc(60px+env(safe-area-inset-bottom))] z-30 flex items-center justify-between gap-4 border-t border-white/10 bg-ink-900/95 px-5 py-3 backdrop-blur-xl md:bottom-0 lg:hidden">
         <div className="min-w-0">
           <p className={cn("truncate font-bold", expired && "text-alert-soft")}>{price}</p>
           <p className="truncate text-xs text-ink-400">{dateStrip(e)}</p>
@@ -199,7 +201,7 @@ function RegisterSteps({ event: e, onClose }: { event: ClubEvent; onClose: () =>
     <div>
       <div className="mb-5 flex items-start justify-between gap-4">
         <div className="min-w-0">
-          <p className="eyebrow text-gold">Register</p>
+          <p className="eyebrow text-gold"><T>Register</T></p>
           <h2 className="mt-1 truncate text-xl font-black">{e.title}</h2>
         </div>
         <button type="button" onClick={onClose} aria-label="Close" className="grid size-9 shrink-0 place-items-center rounded-full bg-white/8">
@@ -308,21 +310,21 @@ function RegisterSteps({ event: e, onClose }: { event: ClubEvent; onClose: () =>
         <div className="mt-6 flex gap-3">
           {step > 0 && (
             <button type="button" onClick={() => setStep(step - 1)} className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 px-4 font-semibold">
-              <ArrowLeft size={16} className="nudge nudge-back" /> Back
+              <ArrowLeft size={16} className="nudge nudge-back" /> <T>Back</T>
             </button>
           )}
           <button type="submit" disabled={sending} className={btn}>
             {sending && <Loader2 size={18} className="animate-spin" />}
             {step < 2 ? (
               <>
-                Continue <ArrowRight size={18} className="nudge" />
+                <T>Continue</T> <ArrowRight size={18} className="nudge" />
               </>
             ) : (
               "Confirm registration"
             )}
           </button>
         </div>
-        <p className="mt-3 text-center text-xs text-ink-400">Your details are used only for this event.</p>
+        <p className="mt-3 text-center text-xs text-ink-400"><T>Your details are used only for this event.</T></p>
       </form>
     </div>
   );
@@ -334,11 +336,11 @@ function TicketView({ event: e, code, name, onClose }: { event: ClubEvent; code:
       <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 400, damping: 18 }} className="mx-auto grid size-14 place-items-center rounded-full bg-ok text-ink-950">
         <Check size={28} strokeWidth={3} />
       </motion.span>
-      <h2 className="type-wide mt-5 text-2xl font-black">You’re registered.</h2>
-      <p className="mt-1 text-sm text-ink-400">Screenshot this ticket and keep the code. Registering again with the same email shows the same code.</p>
+      <h2 className="type-wide mt-5 text-2xl font-black"><T>You’re registered.</T></h2>
+      <p className="mt-1 text-sm text-ink-400"><T>Screenshot this ticket and keep the code. Registering again with the same email shows the same code.</T></p>
       <motion.div initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.15 }} className="relative mx-auto mt-6 overflow-hidden rounded-2xl bg-paper text-left text-ink-950">
         <div className="flex items-center justify-between border-b border-dashed border-ink-950/25 px-5 py-4">
-          <p className="eyebrow text-gold-ink">Admit one</p>
+          <p className="eyebrow text-gold-ink"><T>Admit one</T></p>
           <p className="font-mono text-sm font-bold">{code}</p>
         </div>
         <div className="px-5 py-4">
@@ -353,7 +355,7 @@ function TicketView({ event: e, code, name, onClose }: { event: ClubEvent; code:
         <span className="absolute -right-3 top-[52px] size-6 rounded-full bg-ink-850" />
       </motion.div>
       <button onClick={onClose} className="mt-6 text-sm font-semibold text-gold">
-        Done
+        <T>Done</T>
       </button>
     </div>
   );
@@ -390,10 +392,10 @@ function NotifyForm({ event: e, onClose }: { event: ClubEvent; onClose: () => vo
   if (done)
     return (
       <div className="text-center">
-        <h2 className="type-wide text-2xl font-black">We’ll let you know.</h2>
-        <p className="mt-2 text-ink-300">You’re on the list for {e.title}.</p>
+        <h2 className="type-wide text-2xl font-black"><T>We’ll let you know.</T></h2>
+        <p className="mt-2 text-ink-300"><T>You’re on the list for</T> {e.title}.</p>
         <button onClick={onClose} className="mt-6 text-sm font-semibold text-gold">
-          Done
+          <T>Done</T>
         </button>
       </div>
     );
@@ -401,7 +403,7 @@ function NotifyForm({ event: e, onClose }: { event: ClubEvent; onClose: () => vo
   return (
     <form onSubmit={submit} noValidate className="space-y-4">
       <div className="flex items-start justify-between gap-4">
-        <h2 className="text-xl font-black">Get notified: {e.title}</h2>
+        <h2 className="text-xl font-black"><T>Get notified:</T> {e.title}</h2>
         <button type="button" onClick={onClose} aria-label="Close" className="grid size-9 shrink-0 place-items-center rounded-full bg-white/8">
           <X size={18} />
         </button>
@@ -410,7 +412,7 @@ function NotifyForm({ event: e, onClose }: { event: ClubEvent; onClose: () => vo
       <F name="email" label="Email" type="email" autoComplete="email" />
       {msg && <p role="alert" className="rounded-xl bg-alert/15 px-4 py-3 text-sm text-[#ff9b8b]">{msg}</p>}
       <button disabled={sending} className={btn}>
-        {sending && <Loader2 size={18} className="animate-spin" />} Notify me
+        {sending && <Loader2 size={18} className="animate-spin" />} <T>Notify me</T>
       </button>
     </form>
   );
@@ -420,11 +422,12 @@ function F({ name, label, error, ...rest }: { name: string; label: string; error
   return (
     <div>
       <label htmlFor={`reg-${name}`} className="mb-1.5 block text-sm font-semibold">
-        {label}
+        <T>{label}</T>
       </label>
       <input
         id={`reg-${name}`}
         name={name}
+        maxLength={MAX_TEXT}
         aria-invalid={!!error}
         className={cn("w-full rounded-xl border bg-ink-900 px-4 py-3 text-paper focus:outline-none", error ? "border-alert" : "border-white/10 focus:border-gold/60")}
         {...rest}

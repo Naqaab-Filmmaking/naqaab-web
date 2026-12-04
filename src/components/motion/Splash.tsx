@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { createContext, Suspense, useCallback, useContext, useEffect, useRef, useState } from "react";
+import { T } from "@/components/T";
 
 /**
  * "Splash" page change into Explore (PRD Changes v1.7).
@@ -95,7 +96,7 @@ export function SplashProvider({ children }: { children: React.ReactNode }) {
                 <motion.div animate={{ scale: [1, 1.06, 1] }} transition={{ duration: 1.2, repeat: Infinity, ease: "easeInOut" }}>
                   <Image src="/media/brand/mask.png" alt="" width={96} height={96} priority className="opacity-90" />
                 </motion.div>
-                <span className="type-wide text-sm font-bold uppercase tracking-[0.3em] text-gold">Explore</span>
+                <span className="type-wide text-sm font-bold uppercase tracking-[0.3em] text-gold"><T>Explore</T></span>
               </div>
             </motion.div>
           </motion.div>

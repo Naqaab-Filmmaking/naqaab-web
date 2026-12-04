@@ -8,15 +8,16 @@ Everything else has one home:
 | --- | --- |
 | Running the site, editing content, settings, going live | [README](README.md) |
 | What works and what is left | [README Part 6](README.md#part-6--what-works-and-what-is-left) |
+| What the Studio can change, and how to build for it | [STUDIO](STUDIO.md) |
 | Coding standards and reviews | [CONTRIBUTING](CONTRIBUTING.md) |
 | Plans and decisions | [Notion project hub](https://app.notion.com/p/4230b0b9891f81619187c036fed021e0) |
 
 ## Architecture
 
 - **Cache Components is on.** Each page ships a ready-made shell. Anything that reads the session or the clock sits inside `<Suspense>` and arrives afterwards.
-  - Layout: `SplashProvider` → `<Suspense fallback={<GuestChrome/>}><SessionChrome/></Suspense>` → page → footer. `src/app/(site)/template.tsx` adds the page-to-page motion.
+  - Layout: `SplashProvider` → `<Suspense><Suspense fallback={<GuestChrome/>}><SessionChrome/></Suspense></Suspense>` → page → footer. The outer one is needed for pages of newly added films and events. `src/app/(site)/template.tsx` adds the page-to-page motion.
   - Home: `<Suspense fallback={<HomeView role="guest"/>}><HomeForSession/></Suspense>`
-- **Content** is read through `src/lib/cms.ts`: from Sanity when connected, otherwise from `src/content`.
+- **Content** is read through `src/lib/cms.ts`: the originals in `src/content` with the newest Studio edits on top.
 - **Members, waitlist and registrations** are stored in Supabase, or in `.data` on a computer without keys.
 - **The watchlist** is stored in the visitor's browser (`src/lib/watchlist.ts`).
 - **Motion:** `motion` for animation and `lenis` for smooth scrolling. **Icons:** `lucide-react`. **Font:** Mona Sans.
@@ -31,13 +32,16 @@ Everything else has one home:
 | `/watchlist` | Films saved in this browser |
 | `/members` | Everyone's name and role. Members only |
 | `/join` | Recruitment waitlist |
-| `/login`, `/account` | Sign in; change password |
+| `/login`, `/account` | Sign in; replace a temporary password |
+| `/welcome`, `/profile` | First-time setup; a member's own profile and account settings |
 | `/picks` | NQ Picks: coming soon |
-| `/studio` | Naqaab Studio (Sanity), outside the site's menus |
+| `/p/[slug]` | Extra pages built in the Studio |
+| `/studio` | Naqaab Studio. Designated developers only |
 | `/api/waitlist`, `/api/register` | Save a form |
-| `/api/revalidate` | Sanity tells the site that content changed |
+| `/api/films` | Film search for the setup. Members only |
+| `/api/photo` | A member's own profile photo |
 
-The order of the Home sections for guests and members is set once, in `src/lib/sections.ts`. The side menu reads the same list.
+The order of the Home sections for guests and members starts in `src/lib/sections.ts` and can be changed in the Studio. The side menu reads the same list.
 
 ## Design system
 
@@ -51,6 +55,48 @@ The order of the Home sections for guests and members is set once, in `src/lib/s
 - **Accessibility:** gold focus ring, tap targets of at least 24px, AA contrast, and no motion for people who turn it off.
 
 ## Change log
+
+### 2026-12-05 (v1.24 — profile menu size, faster profile)
+
+- The profile menu is smaller, sized to its links.
+- The profile page shows its banner and an outline at once. Before, it stayed black until the database answered.
+- Phones: labels on the featured event are readable on bright photos, the film search hint fits, and the Register bar sits flush on the menu.
+
+### 2026-12-04 (v1.23 — account menu, profile banner)
+
+- **Profile picture in the top bar** opens a menu for members too: Profile, Watchlist, Members and Log out. The watchlist's bookmark icon is gone from the top bar; the menu has it.
+- **Profile** has a banner at the top, a wall of our film posters. Change it in the Studio under **Club details**.
+
+### 2026-12-04 (v1.22 — Naqaab Studio)
+
+- **Our own Studio** replaces Sanity, which was never connected. Designated developers click things on the page to edit them, or use forms. [STUDIO.md](STUDIO.md) lists what it can change and what needs code.
+- **Sign-in** takes the website account, a separate password and a code from an authenticator app. `npm run studio` decides who has access.
+- **Permanent log:** every edit and sign-in is a row in `studio_log`, which the database refuses to change or delete. The site's content is the newest rows on top of `src/content`.
+- **New rule:** every feature gets its Studio part in the same pull request. `npm run check` fails on fixed words outside `<T>`.
+- **Also new:** extra pages built from blocks, editable colours and Home order, and members' profile photos.
+- **Fixed:** film and event pages failed on the live build after their content changed, because the menus read the address outside `<Suspense>`.
+- **Try it safely** with `npm run dev:test`, which never touches the live data.
+
+### 2026-12-04 (v1.21 — size limits)
+
+- **Forms:** 150 characters an answer and 10,000 for a whole form, set in `src/lib/limits.ts`. Use `text()` and `readForm()` for anything new that people can send.
+- **Database:** no row over 16 KB, at most 5,000 waitlist entries and 10,000 registrations (`cap_table` in `supabase/schema.sql`). At its fullest this uses under half of the free space.
+- **Photos:** nothing can be uploaded yet. The Studio plan sets the limits for when it can.
+
+### 2026-12-04 (v1.20 — profile redesign)
+
+- **First login** ends on Home. Editing a profile returns to it.
+- **Profile** (`/profile`): a backdrop made from the member's five films, a tagline, their top five, the club films they are credited on, their watchlist and the cinemas they watch.
+- **Account settings** (change password, log out) now live on the profile. `/account` only replaces a temporary password. The avatar opens the profile directly.
+- **Filmography** matches full names in the film credits, so a credit must be spelled like the member's record.
+
+### 2026-12-04 (v1.19 — login wall, first-time setup, profiles)
+
+- **Login:** a drifting wall of our posters and photos (`DriftWall`, adapted from React Bits) behind a pane of glass. The password page and setup use it too (`WallStage`).
+- **First-time setup** (`/welcome`): members check their details, choose where they belong in cinema and pick five favourite films. It opens after sign-in until it is done, and can be put off.
+- **Profile** (`/profile`): staged as the opening of a film, with a clapperboard of their details, their top five and their home cinema.
+- **Film search** uses TMDB when `TMDB_TOKEN` is set, otherwise Wikidata. Both run on our server, because some Indian networks block TMDB.
+- **New table** `member_profiles`, created in Supabase on 4 December.
 
 ### 2026-12-04 (v1.18 — softer movement, film-strip menu)
 
