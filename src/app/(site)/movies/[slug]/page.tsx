@@ -52,7 +52,8 @@ async function Film({ params }: { params: PageProps<"/movies/[slug]">["params"] 
   const related = films.filter((f) => f.slug !== film.slug && f.origin === film.origin);
   const facts = [
     ["Collection", film.origin],
-    ["Year", String(film.year)],
+    film.format && ["Type", film.format],
+    film.published ? ["Released", new Date(film.published).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" })] : ["Year", String(film.year)],
     film.language && ["Language", film.language],
     film.runtimeMin && ["Runtime", `${film.runtimeMin} min`],
     film.production && ["Production", film.production],

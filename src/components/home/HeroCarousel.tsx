@@ -10,6 +10,7 @@ import { SplashLink } from "@/components/motion/Splash";
 import { EdgeArrow, GLIDE } from "@/components/ui/EdgeArrow";
 import type { HeroSlide } from "@/content/slides";
 import { cn } from "@/lib/cn";
+import { usePageState } from "@/lib/usePageState";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 const INTERVAL = 8000;
@@ -29,7 +30,7 @@ const FADE = { enter: { opacity: 0 }, rest: { opacity: 1 }, leave: { opacity: 0 
 export function HeroCarousel({ slides, memberName }: { slides: HeroSlide[]; memberName?: string }) {
   const reduce = useReducedMotion();
   const [i, setI] = useState(0);
-  const [paused, setPaused] = useState(false);
+  const [paused, setPaused] = usePageState(false);
   const [dir, setDir] = useState(1);
   const touchX = useRef<number | null>(null);
   const n = slides.length;
@@ -163,9 +164,9 @@ export function HeroCarousel({ slides, memberName }: { slides: HeroSlide[]; memb
                   {k === i && !reduce && !paused && (
                     <motion.span
                       key={`${sl.id}-${i}`}
-                      className="absolute inset-y-0 left-0 bg-paper"
-                      initial={{ width: "0%" }}
-                      animate={{ width: "100%" }}
+                      className="absolute inset-0 origin-left bg-paper"
+                      initial={{ scaleX: 0 }}
+                      animate={{ scaleX: 1 }}
                       transition={{ duration: INTERVAL / 1000, ease: "linear" }}
                     />
                   )}

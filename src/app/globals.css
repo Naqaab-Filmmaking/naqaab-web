@@ -40,7 +40,7 @@ html {
 }
 
 body {
-  background: var(--color-ink-950);
+  /* No background here: it would hide the starfield. The page colour comes from <html>. */
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
 }
@@ -143,6 +143,15 @@ body {
 }
 .no-scrollbar::-webkit-scrollbar {
   display: none;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+.fade-in {
+  animation: fade-in 0.4s ease-out;
 }
 
 @keyframes marquee {

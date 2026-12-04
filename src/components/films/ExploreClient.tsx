@@ -61,7 +61,7 @@ export function ExploreView({ films, rows, initialQuery = "", autoFocus = false 
       films.filter((f) => {
         if (chip !== "All" && f.origin !== chip && !(f.genres ?? []).includes(chip)) return false;
         if (!needle) return true;
-        const hay = [f.title, f.titleNative, f.production, f.language, ...(f.genres ?? []), ...f.credits.flatMap((c) => c.names)].join(" ").toLowerCase();
+        const hay = [f.title, f.titleNative, f.production, f.language, f.format, ...(f.genres ?? []), ...f.credits.flatMap((c) => c.names)].join(" ").toLowerCase();
         return hay.includes(needle);
       }),
     [films, chip, needle],
@@ -168,7 +168,7 @@ export function ExploreView({ films, rows, initialQuery = "", autoFocus = false 
               </button>
             </div>
             {results.length ? (
-              <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 [&>div>a]:w-full">
+              <div className="grid grid-cols-2 gap-x-4 gap-y-8 lg:grid-cols-3 xl:grid-cols-4 [&>div>a]:w-full">
                 {results.map((f, i) => (
                   <motion.div key={f.slug} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, ease, delay: Math.min(i, 10) * 0.035 }}>
                     <PosterCard film={f} />

@@ -21,7 +21,7 @@ The Studio is where designated developers change the website without touching co
 | **Home banners** | Add, edit, remove, reorder. Choose guests, members or both |
 | **Gold bar** | Message, link, dates and who sees it |
 | **Member notices** | Add, edit, remove |
-| **Board** | Names, positions, portraits, order |
+| **Board** | Names, positions, portraits, order. Portraits also show on the Members page |
 | **Gallery** | Photos, order, wide or normal |
 | **Extra pages** | Build new pages from headings, text, pictures, videos and buttons, such as a privacy page |
 | **Home layout** | Show, hide and reorder sections, separately for guests and members |
@@ -35,7 +35,7 @@ The Studio is where designated developers change the website without touching co
 | --- | --- |
 | Add a new kind of section, page block or menu item | The design has to be built first. Extra pages can use the blocks that exist |
 | Move things inside a section, or change fonts, sizes or animations | These are the design itself |
-| Change the logo, the mask, icons or the login page's picture wall | Fixed files in the project |
+| Change the logo, the mask, icons, the login page's picture wall or the stars behind the pages | Fixed files in the project |
 | Change a colour other than the accent and background | Some shades are set in the design so text stays readable |
 | Change error messages, hints inside form boxes, browser tab titles, the "page not found" page, or labels read aloud to blind visitors | These are not words you can click on the page |
 | Change the "Welcome back" greeting or the first-time setup's step titles | They are put together by code |

@@ -1,13 +1,12 @@
 "use client";
 
 import { Play } from "lucide-react";
-import Image from "next/image";
 import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
 import { SplashLink } from "@/components/motion/Splash";
 import { briefOf, type Film } from "@/content/films";
 import { useWatchlist } from "@/lib/watchlist";
-import { posterSrc, TypePoster } from "./PosterCard";
+import { FilmArt } from "./PosterCard";
 import { WatchlistButton } from "./WatchlistButton";
 import { T } from "@/components/T";
 
@@ -35,7 +34,6 @@ export function WatchlistView({ films }: { films: Film[] }) {
       <ul className="mt-10 grid gap-5 xl:grid-cols-2">
         <AnimatePresence mode="popLayout" initial={false}>
           {saved.map((f) => {
-            const src = posterSrc(f);
             const href = `/movies/${f.slug}`;
             return (
               <motion.li
@@ -45,8 +43,8 @@ export function WatchlistView({ films }: { films: Film[] }) {
                 transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
                 className="flex gap-4 rounded-2xl bg-ink-850 p-3 ring-1 ring-white/6 sm:gap-6 sm:p-4"
               >
-                <Link href={href} tabIndex={-1} aria-hidden className="relative aspect-[1/1.414] w-28 shrink-0 self-start overflow-hidden rounded-xl sm:w-44">
-                  {src ? <Image src={src} alt="" fill sizes="176px" className="object-cover" /> : <TypePoster film={f} />}
+                <Link href={href} tabIndex={-1} aria-hidden className="relative aspect-video w-32 shrink-0 self-start overflow-hidden rounded-xl sm:w-64">
+                  <FilmArt film={f} sizes="256px" />
                 </Link>
                 <div className="flex min-w-0 flex-1 flex-col py-1 sm:py-2">
                   <p className="text-sm font-bold text-gold">

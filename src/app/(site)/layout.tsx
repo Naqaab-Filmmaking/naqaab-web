@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { StarField } from "@/components/galaxy/StarField";
 import { SmoothScroll } from "@/components/motion/SmoothScroll";
 import { SplashProvider } from "@/components/motion/Splash";
 import { GuestChrome, SessionChrome } from "@/components/shell/Chrome";
@@ -15,7 +16,10 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
   return (
     <TextProvider texts={texts}>
       <style>{look}</style>
-      <SmoothScroll />
+      <Suspense>
+        <SmoothScroll />
+        <StarField />
+      </Suspense>
       <SplashProvider>
         {/* The menus read the current address, which Next doesn't know yet when it prepares /movies/[slug]
             and /events/[slug] for a new item. Without the outer Suspense those pages fail after a publish. */}

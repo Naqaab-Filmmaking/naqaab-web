@@ -6,6 +6,8 @@
  * To make a film playable, add its YouTube video ID (the part after `v=`).
  */
 
+import { archive } from "./archive";
+
 export type Credit = { role: string; names: string[] };
 
 export type Film = {
@@ -14,6 +16,8 @@ export type Film = {
   /** Title in its original script, when the poster uses one. */
   titleNative?: string;
   year: number;
+  format?: string; // Short Film, Music Video, …
+  published?: string; // YouTube release date, YYYY-MM-DD
   origin: string; // the collection it belongs to, such as "Naqaab Original"
   language?: string;
   genres?: string[];
@@ -31,12 +35,17 @@ export type Film = {
   note?: string;
 };
 
-export const films: Film[] = [
+const originals: Film[] = [
   {
     slug: "mannpasand",
     title: "Mannpasand",
     year: 2026,
     origin: "Naqaab Original",
+    format: "Short Film",
+    published: "2026-10-08",
+    youtubeId: "yF3ATSiuEF8",
+    runtimeMin: 27,
+    titleNative: "मनपसंद",
     language: "Hindi",
     genres: ["Romance", "Drama"],
     tagline: "Being obeyed is not the same as being chosen.",
@@ -207,6 +216,8 @@ export const films: Film[] = [
     latest: 7,
   },
 ];
+
+export const films: Film[] = [...originals, ...archive];
 
 // Helpers are pure: pass the list from `@/lib/cms` (getFilms). The default is this file.
 export const getFilm = (slug: string, list: Film[] = films) => list.find((f) => f.slug === slug);

@@ -56,6 +56,31 @@ The order of the Home sections for guests and members starts in `src/lib/section
 
 ## Change log
 
+### 2026-12-05 (v1.28 — leaving a page, and smoother movement)
+
+- **Films stop when you leave their page.** Next keeps the last pages alive but hidden, so the player kept playing after Back, and `#play` in the address started it again. Film hover cards, the gallery viewer, the register sheet, event filters, member portraits and the hero's pause now reset too (`lib/usePageState.ts`).
+- The page behind a pop-up stays still and doesn't shift sideways (`useScrollLock`). A page opened mid-scroll starts at the top. Back closes the account menu and the Picks message. The Explore Movies button works from a film's page.
+- **Less work for the browser:** pages and section headings no longer blur in, and the starfield draws half as often while nothing moves.
+- YouTube thumbnails try again when they time out, instead of leaving an empty tile.
+
+### 2026-12-05 (v1.27 — wide film tiles)
+
+- Film tiles are wide (16:9) thumbnails, like Prime Video's rows: in rows, search results, the watchlist, the profile and event pages. The YouTube thumbnail fills the tile.
+- A film with a portrait poster shows it whole beside its title, over a blurred copy. A film with neither gets a title tile.
+- Hover: the tile grows into one card, the thumbnail melting into the details: title, collection, Play (View film without a video), more info, watchlist, type, year, length, language, genres, director and brief. A detail the film doesn't have is left out.
+
+### 2026-12-05 (v1.26 — the film archive)
+
+- **57 films**, 50 of them playable: the 49 other uploads from the video library workbook join the originals (`src/content/archive.ts`), and Mannpasand got its video, date and length. Stories and credits are as the uploads give them, lightly trimmed. View counts and other performance figures are left out.
+- Collections: Naqaab Originals, 10DFC 2026, 10DFC 2021, Naqaab Debuts, 50 Hour Films, Music Videos, Specials & Documentaries. Best of Naqaab and Latest are unchanged.
+- Film pages show the type and release date; the Studio's film form has both.
+
+### 2026-12-05 (v1.25 — members grid)
+
+- **Members page:** everyone is a small tile that grows near the cursor and shrinks back when it leaves. On phones the ones mid-screen grow. Click one for the portrait, name and role. The page is titled Naqaab Family; its search and filters are gone.
+- Photos come from members' own profiles, else from the board's portraits in the Studio. People without one get their initials. The profile page says that members see the photo.
+- **Background, whole public site:** a moving starfield (`Galaxy`, from React Bits) fixed behind every page. Dark Home sections show it, alternate ones faintly; the cream Picks section and the hero stay solid. Not on sign-in, setup or password pages (they have the poster wall) or in the Studio. It is faint and slow with darkened edges; scrolling flies through it (down goes in, up comes back, a fast scroll draws short streaks). Still for visitors who prefer reduced motion. Settings: `src/components/galaxy/StarField.tsx`.
+
 ### 2026-12-05 (v1.24 — profile menu size, faster profile)
 
 - The profile menu is smaller, sized to its links.

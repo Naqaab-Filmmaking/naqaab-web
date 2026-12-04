@@ -41,10 +41,15 @@ export function ProfilePhoto({ initials, photo, canChange }: { initials: string;
           </>
         )}
       </label>
-      {canChange && src && !busy && (
-        <button onClick={() => send("DELETE")} className="mx-auto mt-3 block text-sm text-ink-300 underline">
-          <T>Remove photo</T>
-        </button>
+      {canChange && (
+        <p className="mt-3 text-sm text-ink-300 md:text-center">
+          <T>Members see this photo</T>
+          {src && !busy && (
+            <button onClick={() => send("DELETE")} className="mt-1 block underline md:mx-auto">
+              <T>Remove photo</T>
+            </button>
+          )}
+        </p>
       )}
       {error && <p role="alert" className="mt-3 max-w-44 text-sm text-alert-soft">{error}</p>}
     </div>

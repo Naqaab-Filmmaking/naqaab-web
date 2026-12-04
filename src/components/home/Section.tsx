@@ -8,8 +8,8 @@ import { T } from "@/components/T";
 export type Tone = "base" | "alt" | "paper";
 
 const TONE: Record<Tone, string> = {
-  base: "bg-ink-950 text-paper",
-  alt: "bg-stage text-paper",
+  base: "text-paper", // see-through: the starfield shows
+  alt: "bg-stage/80 text-paper",
   paper: "bg-paper text-ink-950",
 };
 
@@ -40,7 +40,7 @@ const ease = [0.22, 1, 0.36, 1] as const;
 /**
  * Section heading (v1.7): a small coloured eyebrow, a short headline, and the explanation
  * as a normal grey line underneath (the v1.5 one-sentence two-tone headline ran to three lines).
- * The block rises and un-blurs as it enters.
+ * The block rises as it enters.
  */
 export function SectionHeading({
   eyebrow,
@@ -58,8 +58,8 @@ export function SectionHeading({
   align?: "left" | "center";
 }) {
   const reduce = useReducedMotion();
-  const from = { opacity: 0, y: reduce ? 0 : 28, filter: reduce ? "none" : "blur(10px)" };
-  const to = { opacity: 1, y: 0, filter: "blur(0px)" };
+  const from = { opacity: 0, y: reduce ? 0 : 28 };
+  const to = { opacity: 1, y: 0 };
   const paper = tone === "paper";
   return (
     <header

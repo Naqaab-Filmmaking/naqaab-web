@@ -8,6 +8,8 @@ import { createPortal } from "react-dom";
 import { ctaLabel, dateStrip, formatEventDate, isExpired, type ClubEvent } from "@/content/events";
 import { cn } from "@/lib/cn";
 import { MAX_TEXT } from "@/lib/limits";
+import { usePageState } from "@/lib/usePageState";
+import { useScrollLock } from "@/components/motion/SmoothScroll";
 import { T } from "@/components/T";
 
 /**
@@ -16,7 +18,8 @@ import { T } from "@/components/T";
  * Expired events show a disabled "Event over" button and point to the films.
  */
 export function RegisterPanel({ event: e }: { event: ClubEvent }) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = usePageState(false);
+  useScrollLock(open);
   // false on the server and during hydration, true after: safe gate for the portal.
   const mounted = useSyncExternalStore(noop, () => true, () => false);
   const r = e.registration;
@@ -27,12 +30,8 @@ export function RegisterPanel({ event: e }: { event: ClubEvent }) {
     if (!open) return;
     const onKey = (k: KeyboardEvent) => k.key === "Escape" && setOpen(false);
     window.addEventListener("keydown", onKey);
-    document.documentElement.style.overflow = "hidden";
-    return () => {
-      window.removeEventListener("keydown", onKey);
-      document.documentElement.style.overflow = "";
-    };
-  }, [open]);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open, setOpen]);
 
   const price = r.status === "open" ? r.price : expired ? "Event over" : r.status === "notify" ? "Opening soon" : "Closed";
   const cta = canOpen ? (

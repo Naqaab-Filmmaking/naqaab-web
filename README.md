@@ -246,8 +246,8 @@ On your computer this is stored in `.data`, which is private to you. Once the Su
 | 1 | Review and merge [pull request 8](https://github.com/Naqaab-Filmmaking/naqaab-web/pull/8), so everyone works from the same version | Web lead |
 | 2 | Choose hosting and a domain, and add the settings ([Part 7](#part-7--go-live)) | Owner |
 | 3 | Write the waitlist rules. The form accepts anything today: see `TODO(human)` in `src/lib/waitlist.ts`. **Good first task** | Developer |
-| 4 | Add YouTube links. No film plays yet | Anyone |
-| 5 | Add a Mannpasand poster, board portraits, social links and recruitment dates | Anyone |
+| 4 | Add YouTube links for the seven 10DFC 2026 films. The other 50 play | Anyone |
+| 5 | Add the missing board portrait, social links and recruitment dates | Anyone |
 | 6 | Write a privacy page in the Studio (**Extra pages**), because the forms collect personal details | Designated developer, plus faculty review |
 | 7 | Fix the spreadsheet problems listed in pull request 8, import again, then send members their temporary passwords ([Part 5](#members-and-passwords)) | Web lead |
 | 8 | Choose the designated developers and [give them Studio access](STUDIO.md#giving-and-removing-access) | Owner |
@@ -320,7 +320,7 @@ src/app/(site)/        pages: home, movies, watchlist, events, members, join, lo
 src/app/studio/        Naqaab Studio
 src/app/api/           register, waitlist, film search, profile photo
 src/app/globals.css    colours, spacing and shared styles
-src/components/        shell (menus), home, events, films, members, forms, motion, ui
+src/components/        shell (menus), home, events, films, members, profile, forms, studio, galaxy (stars), wall (poster wall), motion, ui
 src/content/           the original content, its types and small helpers
 src/lib/cms.ts         the one place pages read content from
 src/lib/               also: auth, members, registrations, waitlist, watchlist, sections
@@ -340,6 +340,7 @@ scripts/               member import, Studio access, test site and the UI check
 7. **Respect reduced motion** in every animation.
 8. **CSS modules do not work here.** Use Tailwind classes, or a plain stylesheet with prefixed names.
 9. **A new style class does nothing?** Restart `npm run dev`.
+10. **Leaving a page only hides it**, so that Back is instant. Players, pop-ups and pauses must use `usePageState` instead of `useState`, or they carry on.
 
 **Before a release:** run `npm run check` and `npm run build`. Then, on each page at 375, 768, 1024 and 1440 pixels wide, paste `scripts/audit-ui.js` into the browser console. It checks text contrast and sideways scrolling. It cannot judge text over photos, so look at those yourself. Finish on a real phone.
 

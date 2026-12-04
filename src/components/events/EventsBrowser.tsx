@@ -4,7 +4,9 @@ import { ChevronDown, SlidersHorizontal, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useMemo, useState } from "react";
 import { isExpired, type ClubEvent, type EventCategory } from "@/content/events";
+import { useScrollLock } from "@/components/motion/SmoothScroll";
 import { cn } from "@/lib/cn";
+import { usePageState } from "@/lib/usePageState";
 import { EventCard } from "./EventCard";
 import { T } from "@/components/T";
 
@@ -40,7 +42,8 @@ export function EventsBrowser({ events }: { events: ClubEvent[] }) {
   const [when, setWhen] = useState<When | null>(null);
   const [cats, setCats] = useState<EventCategory[]>([]);
   const [price, setPrice] = useState<(typeof PRICES)[number] | null>(null);
-  const [sheet, setSheet] = useState(false);
+  const [sheet, setSheet] = usePageState(false);
+  useScrollLock(sheet);
 
   const list = useMemo(() => {
     return events

@@ -18,7 +18,11 @@ export function JoinGateDialog({ open, onClose }: { open: boolean; onClose: () =
     if (!open) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     addEventListener("keydown", onKey);
-    return () => removeEventListener("keydown", onKey);
+    addEventListener("popstate", onClose); // Back and forward
+    return () => {
+      removeEventListener("keydown", onKey);
+      removeEventListener("popstate", onClose);
+    };
   }, [open, onClose]);
 
   if (!mounted) return null;

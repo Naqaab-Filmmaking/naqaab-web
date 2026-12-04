@@ -48,6 +48,15 @@ export async function getProfile(memberId: string): Promise<Profile | null> {
   return (await res.json())[0] ?? null;
 }
 
+/** Photos members added to their profile, by member ID. */
+export async function memberPhotos(): Promise<Record<string, string | null | undefined>> {
+  const db = remote("member_profiles?select=member_id,photo&photo=not.is.null");
+  if (!db) return Object.fromEntries(Object.entries(await readLocal()).map(([id, p]) => [id, p.photo]));
+  const res = await fetch(db.url, { headers: db.headers, cache: "no-store" });
+  if (!res.ok) throw new Error(`Reading the photos failed (${res.status})`);
+  return Object.fromEntries((await res.json()).map((p: { member_id: string; photo: string }) => [p.member_id, p.photo]));
+}
+
 export async function saveProfile(memberId: string, profile: Profile) {
   const db = table(memberId, "on_conflict=member_id");
   if (db) {

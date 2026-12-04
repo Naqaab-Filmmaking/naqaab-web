@@ -5,7 +5,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
 import { logout } from "@/app/actions";
-import { posterSrc, TypePoster } from "@/components/films/PosterCard";
+import { FilmArt } from "@/components/films/PosterCard";
 import { PasswordForm } from "@/components/forms/PasswordForm";
 import { Reveal, Stagger, StaggerItem } from "@/components/motion/Reveal";
 import { FilmPoster } from "@/components/profile/FilmPoster";
@@ -105,11 +105,10 @@ async function MemberProfile() {
             <Part title="Filmography">
               <ul className="divide-y divide-white/10">
                 {work.map(({ film, roles }) => {
-                  const src = posterSrc(film);
                   return (
                     <li key={film.slug}>
                       <Link href={`/movies/${film.slug}`} className="group flex items-center gap-5 py-4">
-                        <span className="relative aspect-[1/1.414] w-16 shrink-0 overflow-hidden rounded-lg">{src ? <Image src={src} alt="" fill sizes="64px" className="object-cover" /> : <TypePoster film={film} />}</span>
+                        <span className="relative aspect-video w-28 shrink-0 overflow-hidden rounded-lg"><FilmArt film={film} sizes="112px" /></span>
                         <span className="min-w-0 flex-1">
                           <span className="block text-xl font-extrabold">{film.title}</span>
                           <span className="text-ink-300">{roles.join(", ")}</span>

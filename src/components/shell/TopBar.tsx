@@ -31,20 +31,24 @@ export function TopBar({ member }: { member: TopBarMember }) {
 
   useEffect(() => {
     if (!menu) return;
+    const close = () => setMenu(false);
     const onDown = (e: MouseEvent) => {
       if (wrap.current && !wrap.current.contains(e.target as Node)) setMenu(false);
     };
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setMenu(false);
     document.addEventListener("mousedown", onDown);
     document.addEventListener("keydown", onKey);
+    addEventListener("popstate", close); // Back and forward
     return () => {
       document.removeEventListener("mousedown", onDown);
       document.removeEventListener("keydown", onKey);
+      removeEventListener("popstate", close);
     };
   }, [menu]);
 
   const close = () => setMenu(false);
   const onMovies = pathname.startsWith("/movies");
+  const Explore = onMovies ? Link : SplashLink; // no splash from a film back to the films
 
   return (
     <header
@@ -65,19 +69,16 @@ export function TopBar({ member }: { member: TopBarMember }) {
           <ExperienceToggle pathname={pathname} member={!!member} />
 
           <div className="flex items-center gap-0.5 sm:gap-1">
-            <SplashLink
+            <Explore
               href="/movies"
-              onClick={(e) => {
-                close();
-                if (onMovies) e.preventDefault(); // already there: no splash
-              }}
+              onClick={close}
               aria-label="Explore Movies"
               title="Explore Movies"
               aria-current={onMovies ? "page" : undefined}
               className={cn(iconCls, onMovies && "bg-white/12 text-paper")}
             >
               <LayoutGrid size={21} strokeWidth={1.8} />
-            </SplashLink>
+            </Explore>
           </div>
 
           <button
