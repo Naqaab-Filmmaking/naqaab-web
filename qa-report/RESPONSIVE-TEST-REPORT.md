@@ -1,5 +1,7 @@
 # Responsive test report
 
+> Historical baseline. For the current post-fix status, see [the verification recheck](RECHECK-2026-12-05.md). Screenshots and responsive measurements were refreshed by that recheck.
+
 Playwright checked route status, document width, and visible target bounds at all six requested viewports. Raw measurements are in `evidence/responsive-*.json`. **No tested viewport or route produced document-level horizontal overflow** (threshold: 2 CSS px). A horizontal film rail may scroll internally by design.
 
 | Viewport | Routes checked | Overflow | Maximum visible controls under 24px in one route |

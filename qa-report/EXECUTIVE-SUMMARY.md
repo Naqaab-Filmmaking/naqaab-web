@@ -1,5 +1,7 @@
 # Naqaab website QA audit — 5 December 2026
 
+> Historical baseline. For the current post-fix status, see [the verification recheck](RECHECK-2026-12-05.md). Generated Playwright and axe artifacts in this folder were refreshed by that recheck.
+
 ## Scope and method
 
 The audited checkout is **Next.js 16.4**, React 19.3, and App Router, rather than the React/Vite setup described in the request. Playwright launched an isolated `dev:test` server with local storage and a demo member login. Chromium browser checks covered public routes, protected-route boundaries, 58 source film detail routes, six viewport sizes, representative interactions, screenshots, and axe scans. Lighthouse ran against a separate production build without Supabase credentials. No production forms were submitted.

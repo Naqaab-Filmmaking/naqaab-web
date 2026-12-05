@@ -56,6 +56,14 @@ The order of the Home sections for guests and members starts in `src/lib/section
 
 ## Change log
 
+### 2026-12-05 (v1.31 — tear to register, one way to each page)
+
+- **Tear the ticket to register.** The last step of registering is a ticket: pull its gold stub off at the perforation (`events/TearStub.tsx`). A short pull springs back; a full pull tears it away and saves. If saving fails, the stub comes back and the form shows what to fix. A tap or Enter tears it too.
+- **One link per Home section**, always in the section heading and always "See all …": events, films and members. Removed the extra "More events" label and "Browse every event" card, and the films row's own "See all".
+- **Best of Naqaab shows wide thumbnails only:** the board's picks that have a YouTube thumbnail and no portrait poster, then the newest Naqaab Originals. A picked film comes back once its poster is replaced (`bestOfNaqaab` in `content/films.ts`).
+- The film hover card grows on one soft curve with no bounce, and shrinks back faster.
+- Blocks that zoom into place on Home (the featured event, the Picks card) no longer fade in too. Fading kept their text below readable contrast until it was far up the screen; this clears the last contrast failures on Home from the QA recheck.
+
 ### 2026-12-05 (v1.30 — fixes from the QA audit)
 
 - **Waitlist checks on the server:** name, a real email, an Indian mobile number if given, college, year, at least one craft and consent. Wrong answers show under their field.

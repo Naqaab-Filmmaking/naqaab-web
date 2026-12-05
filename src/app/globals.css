@@ -206,6 +206,14 @@ button {
 :where(a, button):is(:hover, :focus-visible) .nudge {
   transform: translateX(var(--by));
 }
+/* "Pull this way" on the register stub (TearStub) */
+@keyframes tear-hint {
+  0%, 55%, 100% { transform: translateX(0); }
+  25% { transform: translateX(5px); }
+}
+.tear-hint {
+  animation: tear-hint 1.6s var(--ease-soft) infinite;
+}
 
 /*
  * Ticket shapes (v1.10). Notches are radial "holes" cut with masks on the edge where two

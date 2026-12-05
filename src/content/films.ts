@@ -231,8 +231,21 @@ export const creditsOf = (name: string, list: Film[] = films) =>
     }))
     .filter((w) => w.roles.length);
 
-export const bestOfNaqaab = (list: Film[] = films) =>
-  list.filter((f) => f.bestOf != null).sort((a, b) => a.bestOf! - b.bestOf!);
+/** Wide art: the film plays on YouTube and has no portrait poster, so its tile shows the 16:9 thumbnail. */
+export const isLandscape = (f: Film) => !!f.youtubeId && !f.poster;
+
+/**
+ * The big top row. Wide thumbnails only, because portrait posters look small in its large tiles:
+ * the board's picks that have one, in their order, then the newest Naqaab Originals to fill it.
+ * A picked film with only a poster joins as soon as it gets a YouTube link and its poster is removed.
+ */
+export const bestOfNaqaab = (list: Film[] = films, fill = 10) => {
+  const picked = list.filter((f) => f.bestOf != null && isLandscape(f)).sort((a, b) => a.bestOf! - b.bestOf!);
+  const newest = list
+    .filter((f) => f.bestOf == null && isLandscape(f) && f.origin === "Naqaab Original")
+    .sort((a, b) => (b.published ?? "").localeCompare(a.published ?? ""));
+  return [...picked, ...newest].slice(0, Math.max(fill, picked.length));
+};
 
 export const latestFilms = (list: Film[] = films) =>
   list.filter((f) => f.latest != null).sort((a, b) => a.latest! - b.latest!);

@@ -3,13 +3,14 @@
 import { ArrowLeft, ArrowRight, BellRing, CalendarDays, Check, Clock, Loader2, MapPin, Ticket, X } from "lucide-react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { ctaLabel, dateStrip, formatEventDate, isExpired, type ClubEvent } from "@/content/events";
 import { cn } from "@/lib/cn";
 import { MAX_TEXT } from "@/lib/limits";
 import { usePageState } from "@/lib/usePageState";
 import { useScrollLock } from "@/components/motion/SmoothScroll";
+import { TearStub } from "./TearStub";
 import { T } from "@/components/T";
 
 /**
@@ -149,6 +150,7 @@ function RegisterSteps({ event: e, onClose }: { event: ClubEvent; onClose: () =>
   const [msg, setMsg] = useState("");
   const [sending, setSending] = useState(false);
   const [code, setCode] = useState("");
+  const form = useRef<HTMLFormElement>(null);
 
   const set = (k: string) => (ev: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setV((s) => ({ ...s, [k]: ev.target.value }));
 
@@ -169,7 +171,8 @@ function RegisterSteps({ event: e, onClose }: { event: ClubEvent; onClose: () =>
     return Object.keys(err).length === 0;
   }
 
-  async function submit(form: HTMLFormElement) {
+  /** Sends the registration; true when it was saved. */
+  async function submit(form: HTMLFormElement): Promise<boolean> {
     setSending(true);
     setMsg("");
     try {
@@ -179,7 +182,10 @@ function RegisterSteps({ event: e, onClose }: { event: ClubEvent; onClose: () =>
         body: JSON.stringify({ event: e.slug, ...v, website: new FormData(form).get("website") }), // website = bot trap
       });
       const data = await res.json();
-      if (res.ok && data.ok) return setCode(data.code);
+      if (res.ok && data.ok) {
+        setCode(data.code);
+        return true;
+      }
       const errs: Record<string, string> = data.errors ?? {};
       setErrors(errs);
       setMsg(errs.event ?? data.message ?? "Check the highlighted fields.");
@@ -192,6 +198,7 @@ function RegisterSteps({ event: e, onClose }: { event: ClubEvent; onClose: () =>
     } finally {
       setSending(false);
     }
+    return false;
   }
 
   if (code) return <TicketView event={e} code={code} name={v.name} onClose={onClose} />;
@@ -221,6 +228,7 @@ function RegisterSteps({ event: e, onClose }: { event: ClubEvent; onClose: () =>
       </ol>
 
       <form
+        ref={form}
         noValidate
         onSubmit={(ev) => {
           ev.preventDefault();
@@ -306,23 +314,26 @@ function RegisterSteps({ event: e, onClose }: { event: ClubEvent; onClose: () =>
         <input type="text" name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden />
         {msg && <p role="alert" className="mt-4 rounded-xl bg-alert/15 px-4 py-3 text-sm text-[#ff9b8b]">{msg}</p>}
 
-        <div className="mt-6 flex gap-3">
-          {step > 0 && (
-            <button type="button" onClick={() => setStep(step - 1)} className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 px-4 font-semibold">
-              <ArrowLeft size={16} className="nudge nudge-back" /> <T>Back</T>
-            </button>
-          )}
-          <button type="submit" disabled={sending} className={btn}>
-            {sending && <Loader2 size={18} className="animate-spin" />}
-            {step < 2 ? (
-              <>
-                <T>Continue</T> <ArrowRight size={18} className="nudge" />
-              </>
-            ) : (
-              "Confirm registration"
+        {step < 2 ? (
+          <div className="mt-6 flex gap-3">
+            {step > 0 && (
+              <button type="button" onClick={() => setStep(step - 1)} className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 px-4 font-semibold">
+                <ArrowLeft size={16} className="nudge nudge-back" /> <T>Back</T>
+              </button>
             )}
-          </button>
-        </div>
+            <button type="submit" disabled={sending} className={btn}>
+              <T>Continue</T> <ArrowRight size={18} className="nudge" />
+            </button>
+          </div>
+        ) : (
+          // Last step: tear the stub off the ticket to confirm.
+          <div className="mt-6 space-y-3">
+            <TearStub price={r?.price} onTear={() => submit(form.current!)} />
+            <button type="button" onClick={() => setStep(1)} disabled={sending} className="inline-flex items-center gap-1.5 text-sm font-semibold text-ink-300 hover:text-paper">
+              <ArrowLeft size={15} className="nudge nudge-back" /> <T>Back to edit</T>
+            </button>
+          </div>
+        )}
         <p className="mt-3 text-center text-xs text-ink-400"><T>Your details are used only for this event.</T></p>
       </form>
     </div>

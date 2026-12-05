@@ -17,7 +17,7 @@ export function Team({ tone, team, guest }: { tone: Tone; team: Person[]; guest:
           aside={
             !guest && (
               <Link href="/members" className="group inline-flex items-center gap-2 font-semibold text-gold">
-                <T>View all members</T> <ArrowRight size={18} className="nudge" />
+                <T>See all members</T> <ArrowRight size={18} className="nudge" />
               </Link>
             )
           }

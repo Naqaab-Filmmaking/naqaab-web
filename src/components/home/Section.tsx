@@ -112,9 +112,9 @@ export function ScrollZoom({ children, className }: { children: ReactNode; class
   const reduce = useReduceMotion();
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "start 0.35"] });
   const scale = useTransform(scrollYProgress, [0, 1], [reduce ? 1 : 0.92, 1]);
-  const opacity = useTransform(scrollYProgress, [0, 0.6], [reduce ? 1 : 0.35, 1]);
+  // Zoom only, no fade: a faded ticket or card is unreadable text (WCAG contrast) until it's far up the screen.
   return (
-    <motion.div ref={ref} style={{ scale, opacity }} className={cn("origin-top will-change-transform", className)}>
+    <motion.div ref={ref} style={{ scale }} className={cn("origin-top will-change-transform", className)}>
       {children}
     </motion.div>
   );

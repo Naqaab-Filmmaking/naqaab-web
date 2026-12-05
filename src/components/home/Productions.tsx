@@ -17,13 +17,13 @@ export function Productions({ tone, films }: { tone: Tone; films: Film[]; compac
           sub="Short films from our crews, free to watch, start to finish."
           aside={
             <SplashLink href="/movies" className="group inline-flex items-center gap-2 font-semibold text-gold">
-              <T>Explore all films</T> <ArrowRight size={18} className="nudge" />
+              <T>See all films</T> <ArrowRight size={18} className="nudge" />
             </SplashLink>
           }
         />
       </div>
       <div className="gutter-left">
-        <FilmRow title="Best of Naqaab" films={bestOfNaqaab(films)} href="/movies" size="lg" />
+        <FilmRow title="Best of Naqaab" films={bestOfNaqaab(films)} size="lg" />
       </div>
     </Section>
   );

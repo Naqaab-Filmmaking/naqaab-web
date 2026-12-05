@@ -1,4 +1,4 @@
-import { ArrowUpRight, BellRing, CalendarClock, Ticket } from "lucide-react";
+import { ArrowRight, BellRing, CalendarClock, Ticket } from "lucide-react";
 import Link from "next/link";
 import { Stagger, StaggerItem } from "@/components/motion/Reveal";
 import type { MemberNotice } from "@/content/member";
@@ -43,7 +43,7 @@ export function MemberStrip({ notices: memberNotices, next: nextActivity }: { no
           <Card icon={<Ticket size={18} />} title="My registrations">
             <Empty><T>You haven’t registered for an event yet.</T></Empty>
             <Link href="/events" className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-gold">
-              <T>Browse events</T> <ArrowUpRight size={15} />
+              <T>See all events</T> <ArrowRight size={15} className="nudge" />
             </Link>
           </Card>
         </StaggerItem>

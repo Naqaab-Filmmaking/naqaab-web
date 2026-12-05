@@ -1,5 +1,7 @@
 # Accessibility report — WCAG 2.2 AA target
 
+> Historical baseline. For the current post-fix status, see [the verification recheck](RECHECK-2026-12-05.md). Raw axe artifacts were refreshed by that recheck.
+
 Automated axe scans used `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`, and `wcag22aa`. Raw node selectors and failure summaries: [public scans](evidence/axe-public.json) and [authenticated scans](evidence/axe-members.json). Lighthouse accessibility scores for four production pages are in [performance report](PERFORMANCE-REPORT.md). **Neither tool proves WCAG compliance.**
 
 Coverage was 13 public route requests and 10 member/Studio route requests. Studio editor URLs resolved to the sign-in gate, and only one film detail URL was scanned by axe; the other 57 film detail URLs were checked for rendering but not individually scanned for content-specific accessibility issues.

@@ -1,5 +1,7 @@
 # Functional test report
 
+> Historical baseline. For the current post-fix status, see [the verification recheck](RECHECK-2026-12-05.md). Generated Playwright artifacts were refreshed by that recheck.
+
 ## Environment and cases
 
 Playwright Chromium used `http://127.0.0.1:3217`, launched automatically by [playwright.config.ts](../playwright.config.ts) via `npm run dev:test`. This clears Supabase credentials. Tests are in [audit.spec.ts](../tests/e2e/audit.spec.ts). The JSON and HTML results are [playwright-results.json](playwright-results.json) and [playwright-report/index.html](playwright-report/index.html).

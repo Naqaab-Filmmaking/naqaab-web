@@ -1,5 +1,7 @@
 # Performance report
 
+> Historical baseline. For the current post-fix status, see [the verification recheck](RECHECK-2026-12-05.md). The original Lighthouse JSON files below are retained for comparison.
+
 Lighthouse 13.7 ran on a **production Next.js build** at local port 3218, with its default mobile lab profile and no live Supabase connection. Raw JSON: [Home](lighthouse-home.json), [Movies](lighthouse-movies.json), [Events](lighthouse-events.json), [Join](lighthouse-join.json). Scores are lab results on this machine, not real-user Core Web Vitals.
 
 | Page | Performance | Accessibility | Best practices | SEO | FCP | LCP | TBT | CLS |

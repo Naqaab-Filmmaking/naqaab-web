@@ -1,5 +1,7 @@
 # UX and visual-design audit
 
+> Historical baseline. For the current post-fix status, see [the verification recheck](RECHECK-2026-12-05.md). Screenshots were refreshed by that recheck.
+
 This is a **heuristic review of rendered Chromium pages and simulated tasks**, not interviews, observation of real users, or evidence of conversion rates. Screenshots: [375px](screenshots/mobile-375) and [1440px](screenshots/desktop). The site uses a distinctive cinema language: mask artwork, film rails, ticket cards, restrained gold/blue accents, and purposeful motion. Keep that identity when fixing the specific issues below.
 
 ## Page-by-page assessment

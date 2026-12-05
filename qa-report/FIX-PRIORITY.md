@@ -1,5 +1,7 @@
 # Prioritised remediation roadmap
 
+> Historical baseline. For the current post-fix status, see [the verification recheck](RECHECK-2026-12-05.md).
+
 This is a triage plan, not authorization to change the site. Severity refers to user impact and likelihood; confidence states whether the issue was observed in a browser, found by automated scanning, or confirmed from source/docs. Each issue links to detailed evidence in the other reports.
 
 ## Before launch / before paid events

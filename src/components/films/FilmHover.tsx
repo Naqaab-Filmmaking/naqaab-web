@@ -35,6 +35,11 @@ function grow(r: DOMRect): Box {
   return { left: left + scrollX, top: top + scrollY, width, x: r.left - left, y: r.top - top, scale: r.width / width };
 }
 
+/** One gentle curve for the whole card: quick to start, long soft landing, no bounce. */
+const EASE = [0.22, 1, 0.36, 1] as const;
+const GROWING = { duration: 0.48, ease: EASE };
+const SHRINKING = { duration: 0.3, ease: [0.4, 0, 0.2, 1] as const };
+
 const round = "press grid size-12 shrink-0 place-items-center rounded-full bg-ink-600/70 text-paper hover:bg-ink-500";
 
 /**
@@ -94,7 +99,7 @@ export function FilmHover({ slug, info, art, className, children }: Props) {
 
   const small = box && (reduce ? { opacity: 0 } : { x: box.x, y: box.y, scale: box.scale });
   const large = reduce ? { opacity: 1 } : { x: 0, y: 0, scale: 1 };
-  const fade = { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 }, transition: { duration: 0.35 } };
+  const fade = { initial: { opacity: 0 }, animate: { opacity: 1, transition: { duration: 0.4 } }, exit: { opacity: 0, transition: { duration: 0.2 } } };
 
   return (
     <>
@@ -118,9 +123,9 @@ export function FilmHover({ slug, info, art, className, children }: Props) {
                 data-edit={`film/${slug}`}
                 initial={small!}
                 animate={large}
-                exit={{ ...small!, pointerEvents: "none" }}
-                transition={{ type: "spring", stiffness: 170, damping: 23 }}
-                style={{ left: box.left, top: box.top, width: box.width, originX: 0, originY: 0 }}
+                exit={{ ...small!, pointerEvents: "none", transition: SHRINKING }}
+                transition={GROWING}
+                style={{ left: box.left, top: box.top, width: box.width, originX: 0, originY: 0, willChange: "transform" }}
                 className="absolute z-[39]"
               >
                 <motion.div {...fade} className="absolute inset-0 rounded-xl shadow-[0_30px_80px_rgba(0,0,0,0.85)]" />
@@ -132,9 +137,9 @@ export function FilmHover({ slug, info, art, className, children }: Props) {
                   <motion.span {...fade} className="pointer-events-none absolute inset-x-0 -bottom-px h-1/5 bg-gradient-to-t from-ink-900 to-transparent" />
                 </div>
                 <motion.div
-                  initial={{ opacity: 0, y: reduce ? 0 : -12 }}
-                  animate={{ opacity: 1, y: 0, transition: { type: "spring", stiffness: 150, damping: 21, delay: 0.08 } }}
-                  exit={{ opacity: 0, transition: { duration: 0.16 } }}
+                  initial={{ opacity: 0, y: reduce ? 0 : -10 }}
+                  animate={{ opacity: 1, y: 0, transition: { duration: 0.42, ease: EASE, delay: 0.1 } }}
+                  exit={{ opacity: 0, transition: { duration: 0.14 } }}
                   className="relative -mt-px rounded-b-xl bg-ink-900 px-5 pb-5 pt-1"
                 >
                   <p className="truncate text-xl font-extrabold leading-tight tracking-tight">{info.title}</p>

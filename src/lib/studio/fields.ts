@@ -59,7 +59,7 @@ export const KINDS: Record<string, Kind> = {
       { name: "runtimeMin", label: "Length in minutes", kind: "number" },
       { name: "production", label: "Production", kind: "text" },
       { name: "credits", label: "Credits", kind: "list", max: 40, help: "Spell names as in the member records, so they show on members' profiles.", fields: [{ name: "role", label: "Role", kind: "text", required: true }, { name: "names", label: "Names", kind: "lines" }] },
-      { name: "bestOf", label: "Place in Best of Naqaab", kind: "number", help: "1 is first. Empty keeps it out of that row." },
+      { name: "bestOf", label: "Place in Best of Naqaab", kind: "number", help: "1 is first. Empty keeps it out of that row. Only films with a YouTube link and no portrait poster show there; the newest Naqaab Originals fill the rest." },
       { name: "latest", label: "Place in Latest", kind: "number" },
       { name: "note", label: "Note", kind: "text" },
     ],
