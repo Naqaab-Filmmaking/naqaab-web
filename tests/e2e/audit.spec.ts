@@ -252,6 +252,8 @@ test("axe scan authenticated routes", async ({ page }) => {
   const rows = [];
   for (const route of memberRoutes) {
     await safe(page, route);
+    // Some member pages redirect after loading (/account → /profile); scan the page it settles on.
+    await page.waitForLoadState("networkidle").catch(() => {});
     const result = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
     rows.push({ route, actual: new URL(page.url()).pathname, violations: result.violations.map(v => ({ id: v.id, impact: v.impact, help: v.help, nodes: v.nodes.map(n => ({ target: n.target, failureSummary: n.failureSummary })) })), incomplete: result.incomplete.length });
   }

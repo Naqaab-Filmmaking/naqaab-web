@@ -10,7 +10,6 @@ import { cn } from "@/lib/cn";
 import { MAX_TEXT } from "@/lib/limits";
 import { usePageState } from "@/lib/usePageState";
 import { useScrollLock } from "@/components/motion/SmoothScroll";
-import { TearStub } from "./TearStub";
 import { T } from "@/components/T";
 
 /**
@@ -27,6 +26,21 @@ export function RegisterPanel({ event: e }: { event: ClubEvent }) {
   const r = e.registration;
   const expired = isExpired(e);
   const canOpen = !expired && (r.status === "open" || r.status === "notify");
+
+  // Tearing the stub off this event's ticket (TearableTicket) lands here with #register.
+  useEffect(() => {
+    const check = () => {
+      if (location.hash !== "#register" || !canOpen) return;
+      history.replaceState(null, "", location.pathname + location.search);
+      setOpen(true);
+    };
+    const t = setTimeout(check);
+    addEventListener("hashchange", check);
+    return () => {
+      clearTimeout(t);
+      removeEventListener("hashchange", check);
+    };
+  }, [canOpen, setOpen]);
 
   useEffect(() => {
     if (!open) return;
@@ -154,9 +168,6 @@ function RegisterSteps({ event: e, onClose }: { event: ClubEvent; onClose: () =>
   const [msg, setMsg] = useState("");
   const [sending, setSending] = useState(false);
   const [code, setCode] = useState("");
-  const form = useRef<HTMLFormElement>(null);
-  const saved = useRef(""); // the code, held until the stub has finished tearing off
-  const show = () => setCode(saved.current);
 
   const set = (k: string) => (ev: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setV((s) => ({ ...s, [k]: ev.target.value }));
 
@@ -177,7 +188,7 @@ function RegisterSteps({ event: e, onClose }: { event: ClubEvent; onClose: () =>
     return Object.keys(err).length === 0;
   }
 
-  /** Sends the registration and keeps the ticket code; true when it was saved. The ticket shows via `show`. */
+  /** Sends the registration; true when it was saved, and the ticket shows. */
   async function submit(form: HTMLFormElement): Promise<boolean> {
     setSending(true);
     setMsg("");
@@ -189,7 +200,7 @@ function RegisterSteps({ event: e, onClose }: { event: ClubEvent; onClose: () =>
       });
       const data = await res.json();
       if (res.ok && data.ok) {
-        saved.current = data.code;
+        setCode(data.code);
         return true;
       }
       const errs: Record<string, string> = data.errors ?? {};
@@ -234,13 +245,12 @@ function RegisterSteps({ event: e, onClose }: { event: ClubEvent; onClose: () =>
       </ol>
 
       <form
-        ref={form}
         noValidate
         onSubmit={(ev) => {
           ev.preventDefault();
           if (step < 2) {
             if (check(step)) setStep(step + 1);
-          } else submit(ev.currentTarget).then((ok) => ok && show());
+          } else submit(ev.currentTarget);
         }}
       >
         <AnimatePresence mode="wait" initial={false}>
@@ -332,11 +342,12 @@ function RegisterSteps({ event: e, onClose }: { event: ClubEvent; onClose: () =>
             </button>
           </div>
         ) : (
-          // Last step: tear the stub off the ticket to confirm.
-          <div className="mt-6 space-y-3">
-            <TearStub price={r?.price} onTear={() => submit(form.current!)} onTorn={show} />
-            <button type="button" onClick={() => setStep(1)} disabled={sending} className="inline-flex items-center gap-1.5 text-sm font-semibold text-ink-300 hover:text-paper">
-              <ArrowLeft size={15} className="nudge nudge-back" /> <T>Back to edit</T>
+          <div className="mt-6 flex gap-3">
+            <button type="button" onClick={() => setStep(1)} className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 px-4 font-semibold">
+              <ArrowLeft size={16} className="nudge nudge-back" /> <T>Back</T>
+            </button>
+            <button type="submit" disabled={sending} className={btn}>
+              {sending ? <Loader2 size={18} className="animate-spin" /> : <Ticket size={18} />} <T>Confirm registration</T>
             </button>
           </div>
         )}

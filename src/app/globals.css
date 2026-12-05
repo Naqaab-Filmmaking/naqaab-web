@@ -206,13 +206,18 @@ button {
 :where(a, button):is(:hover, :focus-visible) .nudge {
   transform: translateX(var(--by));
 }
-/* "Pull this way" on the register stub (TearStub) */
+/* "Pull this way" on a ticket stub you can tear (TearableTicket) */
 @keyframes tear-hint {
   0%, 55%, 100% { transform: translateX(0); }
   25% { transform: translateX(5px); }
 }
 .tear-hint {
   animation: tear-hint 1.6s var(--ease-soft) infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tear-hint {
+    animation: none;
+  }
 }
 
 /*

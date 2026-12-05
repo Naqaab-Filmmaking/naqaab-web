@@ -56,6 +56,12 @@ The order of the Home sections for guests and members starts in `src/lib/section
 
 ## Change log
 
+### 2026-12-05 (v1.33 — tear the event ticket itself)
+
+- **The tear moved onto the ticket.** On Home and the Events page, the featured event's stub says "Tear to register". Pull it sideways: a short pull springs back, a full one rips it along a ragged edge (the ticket keeps the matching edge) and it falls away, then the event's register window opens (`/events/<slug>#register`). A tap or Enter tears it too. On phones the stub sits under the ticket and tears along its top edge; it still pulls sideways, so scrolling over it never tears it. Events you can't register for keep a plain stub. `TearableTicket` in `events/TearStub.tsx`.
+- The register window's last step is a plain **Confirm registration** button again.
+- Back to a page whose ticket you tore shows it whole again.
+
 ### 2026-12-05 (v1.32 — the tear you can see)
 
 - **The stub really tears now.** It rips along a ragged edge, and the kept half shows the matching edge, like real paper; the two edges are cut from one random tear line each time. It jolts, then flies off and drops; the ticket appears only after it has gone. Before, the ticket replaced the stub as soon as the server answered, so the tear was cut short.

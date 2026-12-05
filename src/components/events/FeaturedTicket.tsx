@@ -1,9 +1,10 @@
-import { ArrowRight, CalendarDays, ChevronRight, MapPin, Ticket, Users } from "lucide-react";
+import { ArrowRight, CalendarDays, ChevronRight, MapPin, Scissors, Ticket, Users } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { ctaLabel, dateStrip, isExpired, priceLabel, type ClubEvent } from "@/content/events";
 import { cn } from "@/lib/cn";
 import { Barcode, DateBlock } from "./EventCard";
+import { TearableTicket } from "./TearStub";
 import { T } from "@/components/T";
 
 /**
@@ -22,14 +23,9 @@ export function FeaturedTicket({ event: e, className, priority = false }: { even
     e.eligibility && { Icon: Users, v: e.eligibility },
   ].filter(Boolean) as { Icon: typeof MapPin; v: string }[];
 
-  return (
-    <Link
-      href={`/events/${e.slug}`}
-      data-edit={`event/${e.slug}`}
-      className={cn("group block focus-visible:outline-none", className)}
-    >
-      <div className="flex flex-col drop-shadow-[0_30px_60px_rgba(0,0,0,0.45)] transition-transform duration-700 ease-[var(--ease-soft)] group-hover:-translate-y-1 group-active:scale-[0.99] md:flex-row">
-        {/* Main */}
+  const href = `/events/${e.slug}`;
+  const main = (
+    <Link href={href} data-edit={`event/${e.slug}`} className="block h-full focus-visible:outline-none">
         <div className="ticket-main sheen relative min-h-[360px] flex-1 overflow-hidden rounded-t-[26px] bg-ink-850 md:min-h-[400px] md:rounded-l-[26px] md:rounded-tr-none">
           <Image
             src={e.image}
@@ -81,10 +77,12 @@ export function FeaturedTicket({ event: e, className, priority = false }: { even
           </div>
         </div>
 
-        {/* Stub */}
+    </Link>
+  );
+  const stub = (
         <div
           className={cn(
-            "ticket-stub relative flex origin-left items-center justify-between gap-4 rounded-b-[26px] px-6 py-5 text-ink-950 transition-transform duration-700 ease-[var(--ease-soft)] group-hover:rotate-[1.6deg] md:w-[200px] md:flex-col md:items-stretch md:justify-between md:rounded-r-[26px] md:rounded-bl-none md:px-6 md:py-8",
+            "ticket-stub relative flex h-full origin-left items-center justify-between gap-4 rounded-b-[26px] px-6 py-5 text-ink-950 transition-transform duration-700 ease-[var(--ease-soft)] group-hover:rotate-[1.6deg] md:w-[200px] md:flex-col md:items-stretch md:justify-between md:rounded-r-[26px] md:rounded-bl-none md:px-6 md:py-8",
             expired ? "bg-paper-200" : "bg-paper",
           )}
         >
@@ -99,12 +97,18 @@ export function FeaturedTicket({ event: e, className, priority = false }: { even
           </div>
           <div className="flex flex-col items-end gap-2 md:items-start">
             <Barcode className="h-8 md:h-10" />
-            <span className="type-wide text-[11px] font-black uppercase tracking-[0.25em] text-gold-ink"><T>Naqaab</T></span>
+            {open ? (
+              <span className="tear-hint inline-flex items-center gap-1.5 whitespace-nowrap text-[10px] font-black uppercase tracking-[0.14em] text-gold-ink">
+                <Scissors size={13} className="-scale-x-100" /> <T>Tear to register</T>
+              </span>
+            ) : (
+              <span className="type-wide text-[11px] font-black uppercase tracking-[0.25em] text-gold-ink"><T>Naqaab</T></span>
+            )}
           </div>
         </div>
-      </div>
-    </Link>
   );
+
+  return <TearableTicket href={href} title={e.title} canTear={open} main={main} stub={stub} className={className} />;
 }
 
 /** Slim ticket strip for lists: date block, title, venue, status, chevron. Notched left and right. */

@@ -1,119 +1,130 @@
 "use client";
 
-import { ChevronsRight, Loader2, Scissors } from "lucide-react";
 import { animate, motion, useMotionValue, useTransform } from "motion/react";
-import { useRef, useState } from "react";
-import { T } from "@/components/T";
-import { useReduceMotion } from "@/lib/useReduceMotion";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, type ReactNode } from "react";
+import { cn } from "@/lib/cn";
+import { useMedia, useReduceMotion } from "@/lib/useReduceMotion";
+import { usePageState } from "@/lib/usePageState";
 
-const RIP = 0.45; // how far (share of the stub's width) to pull before it tears off
-const FRAY = 7; // px: how far the torn edge wanders either side of the perforation
+const RIP = 0.4; // how far (share of the stub's size) to pull before it tears off
+const FRAY = 7; // px: how far the torn edge wanders from the perforation
+
+type Edge = { stub: string; kept: string };
 
 /**
- * A torn edge, as two matching clip-paths: the stub keeps the left side of the tear line, the
- * ticket the right side, so the two ragged edges would fit back together like real paper.
- * The kept part reaches FRAY px under the stub, which is where its ragged edge lives.
+ * A torn edge, as two clip-paths cut from one random line, so the stub and the ticket get
+ * matching ragged edges. `across` is a vertical tear (stub on the right, wide screens);
+ * otherwise the tear runs sideways (stub underneath, phones).
  */
-function tearLine() {
-  const rows = 15;
-  const at = Array.from({ length: rows + 1 }, (_, i) => ({
-    y: (i / rows) * 100,
-    x: Math.round((i % 2 ? 0.55 : 0.25) * FRAY + Math.random() * 0.45 * FRAY), // zig-zag with a little chance in it
+function tearLine(across: boolean): Edge {
+  const steps = across ? 16 : 26;
+  const at = Array.from({ length: steps + 1 }, (_, i) => ({
+    p: (i / steps) * 100,
+    d: Math.round((i % 2 ? 0.55 : 0.2) * FRAY + Math.random() * 0.45 * FRAY), // zig-zag with some chance in it
   }));
-  const stub = `polygon(${at.map((p) => `${p.x}px ${p.y}%`).join(", ")}, 100% 100%, 100% 0%)`;
-  const kept = `polygon(0% 0%, ${at.map((p) => `calc(100% - ${FRAY - p.x}px) ${p.y}%`).join(", ")}, 0% 100%)`;
-  return { stub, kept };
+  if (across)
+    return {
+      stub: `polygon(${at.map(({ p, d }) => `${d}px ${p}%`).join(", ")}, 100% 100%, 100% 0%)`,
+      kept: `polygon(0% 0%, ${at.map(({ p, d }) => `calc(100% - ${FRAY - d}px) ${p}%`).join(", ")}, 0% 100%)`,
+    };
+  return {
+    stub: `polygon(${at.map(({ p, d }) => `${p}% ${d}px`).join(", ")}, 100% 100%, 0% 100%)`,
+    kept: `polygon(0% 0%, 100% 0%, ${at
+      .slice()
+      .reverse()
+      .map(({ p, d }) => `${p}% calc(100% - ${FRAY - d}px)`)
+      .join(", ")})`,
+  };
 }
 
 /**
- * The last step of registering: pull the stub off the ticket. It follows the finger and bends
- * while you drag; a short pull springs back, a full one rips it along a ragged edge and it falls
- * away. `onTorn` runs only after it has gone, so the ticket never cuts the tear short. If saving
- * fails the stub comes back whole. A tap or Enter tears it too, for keyboards and screen readers.
+ * An event ticket whose stub you tear off to register (v1.33). Pull the stub sideways (to the
+ * right; on phones the stub sits under the ticket and tears along its top edge): a short pull springs back, a full one
+ * rips it along a ragged edge, it falls away, and the event's register sheet opens. A tap or
+ * Enter tears it too. `main` is the rest of the ticket, a link to the event's page.
+ * Events you can't register for get a plain stub that links to the page.
  */
-export function TearStub({ price, onTear, onTorn }: { price?: string; onTear: () => Promise<boolean>; onTorn: () => void }) {
+export function TearableTicket({ href, title, canTear, main, stub, className }: { href: string; title: string; canTear: boolean; main: ReactNode; stub: ReactNode; className?: string }) {
+  const router = useRouter();
   const reduce = useReduceMotion();
-  const stub = useRef<HTMLButtonElement>(null);
+  const wide = useMedia("(min-width: 768px)");
+  const box = useRef<HTMLButtonElement>(null);
   const dragged = useRef(false);
   const x = useMotionValue(0);
   const y = useMotionValue(0);
-  const rotate = useTransform(x, [0, 260, 620], [0, 9, 26]); // bends as it gives, then tumbles
-  const hint = useTransform(x, [0, 70], [1, 0]);
-  const [busy, setBusy] = useState(false);
-  const [edge, setEdge] = useState<ReturnType<typeof tearLine> | null>(null);
+  const rotate = useTransform(() => Math.min(x.get() / (wide ? 30 : 45), wide ? 28 : 14)); // bends as it gives, then tumbles
+  // Reset when the page is hidden, so Back shows the ticket whole again.
+  const [edge, setEdge] = usePageState<Edge | null>(null);
+  useEffect(() => {
+    if (edge) return;
+    x.set(0);
+    y.set(0);
+  }, [edge, x, y]);
 
   const spring = { type: "spring", stiffness: 420, damping: 30 } as const;
   const back = () => Promise.all([animate(x, 0, spring), animate(y, 0, spring)]);
 
   async function tear() {
-    if (busy) return;
-    setBusy(true);
-    setEdge(tearLine());
-    const width = stub.current?.offsetWidth ?? 240;
-    const saving = onTear();
+    if (edge) return;
+    setEdge(tearLine(wide));
     if (!reduce) {
-      // A small jolt as the fibres give, then off to the side and down.
-      await animate(x, Math.max(x.get(), 0) + 14, { duration: 0.09, ease: "easeOut" });
-      await Promise.all([
-        animate(x, width * 1.6, { type: "spring", stiffness: 90, damping: 16 }),
-        animate(y, 140, { duration: 0.7, ease: [0.5, 0, 0.85, 0.3], delay: 0.05 }),
-      ]);
+      const el = box.current!;
+      // A small jolt as the fibres give, then away and down.
+      if (wide) {
+        await animate(x, x.get() + 14, { duration: 0.09, ease: "easeOut" });
+        await Promise.all([
+          animate(x, el.offsetWidth * 1.9, { type: "spring", stiffness: 90, damping: 16 }),
+          animate(y, 160, { duration: 0.7, ease: [0.5, 0, 0.85, 0.3], delay: 0.05 }),
+        ]);
+      } else {
+        await animate(y, 10, { duration: 0.09, ease: "easeOut" });
+        await Promise.all([
+          animate(x, el.offsetWidth * 1.3, { type: "spring", stiffness: 90, damping: 16 }),
+          animate(y, 180, { duration: 0.7, ease: [0.5, 0, 0.85, 0.3], delay: 0.05 }),
+        ]);
+      }
     }
-    const ok = await saving;
-    if (ok) return onTorn();
-    setEdge(null); // it didn't count: the stub comes back in one piece
-    await back();
-    setBusy(false);
+    router.push(`${href}#register`);
   }
 
+  const stubClass = "relative shrink-0 select-none md:w-[200px]";
   return (
-    <div className="relative flex h-[68px] select-none items-stretch text-ink-950">
-      {/* The part you keep. It runs FRAY px under the stub, where its torn edge will be. */}
-      <div
-        className="relative z-0 -mr-[7px] flex shrink-0 flex-col justify-center overflow-hidden rounded-l-2xl bg-paper pl-4 pr-[23px]"
-        style={{ clipPath: edge?.kept }}
-      >
-        {/* Its half of the notches cut at the perforation */}
-        <span aria-hidden className="absolute -top-2.5 right-[7px] size-5 translate-x-1/2 rounded-full bg-ink-850" />
-        <span aria-hidden className="absolute -bottom-2.5 right-[7px] size-5 translate-x-1/2 rounded-full bg-ink-850" />
-        <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-ink-600"><T>Admit one</T></p>
-        <p className="text-lg font-black leading-tight">{price ?? "Free"}</p>
+    <div className={cn("group", className)}>
+      <div className="flex flex-col drop-shadow-[0_30px_60px_rgba(0,0,0,0.45)] transition-transform duration-700 ease-[var(--ease-soft)] group-hover:-translate-y-1 md:flex-row">
+        <div className="min-w-0 flex-1" style={{ clipPath: edge?.kept }}>
+          {main}
+        </div>
+        {canTear ? (
+          <motion.button
+            ref={box}
+            type="button"
+            aria-label={`Tear the stub to register for ${title}`}
+            // Sideways on every screen, so scrolling the page over a phone's stub never tears it.
+            drag={edge ? false : "x"}
+            dragConstraints={{ left: 0, right: 900 }}
+            dragElastic={0}
+            dragMomentum={false}
+            style={{ x, y, rotate, transformOrigin: "0% 0%", clipPath: edge?.stub }}
+            onDragStart={() => (dragged.current = true)}
+            onDragEnd={() => {
+              const el = box.current!;
+              if (x.get() > Math.min(el.offsetWidth * RIP, 140)) tear();
+              else back();
+              setTimeout(() => (dragged.current = false));
+            }}
+            onClick={() => !dragged.current && tear()}
+            className={cn(stubClass, "z-[1] cursor-grab touch-pan-y text-left active:cursor-grabbing")}
+          >
+            {stub}
+          </motion.button>
+        ) : (
+          <Link href={href} tabIndex={-1} aria-hidden className={stubClass}>
+            {stub}
+          </Link>
+        )}
       </div>
-      {busy && (
-        <p className="absolute inset-y-0 right-0 flex w-[62%] items-center justify-center gap-2 text-sm font-bold text-ink-300" role="status">
-          <Loader2 size={16} className="animate-spin" /> <T>Registering…</T>
-        </p>
-      )}
-      <motion.button
-        ref={stub}
-        type="button"
-        aria-label="Tear the stub to confirm your registration"
-        disabled={busy}
-        drag={busy ? false : "x"}
-        dragConstraints={{ left: 0, right: 640 }}
-        dragElastic={0}
-        dragMomentum={false}
-        style={{ x, y, rotate, transformOrigin: "0% 0%", clipPath: edge?.stub }}
-        onDragStart={() => (dragged.current = true)}
-        onDragEnd={() => {
-          const width = stub.current?.offsetWidth ?? 240;
-          if (x.get() > width * RIP) tear();
-          else back();
-          setTimeout(() => (dragged.current = false));
-        }}
-        onClick={() => !dragged.current && tear()}
-        className="relative z-[1] flex flex-1 cursor-grab overflow-hidden touch-pan-y items-center justify-center gap-2 rounded-r-2xl bg-gold font-black text-ink-950 shadow-[0_10px_30px_-12px_rgba(226,182,95,0.8)] active:cursor-grabbing"
-      >
-        {/* The stub's half of the notches, which leave with it, and the perforation, gone once torn */}
-        <span aria-hidden className="absolute -left-2.5 -top-2.5 size-5 rounded-full bg-ink-850" />
-        <span aria-hidden className="absolute -bottom-2.5 -left-2.5 size-5 rounded-full bg-ink-850" />
-        <span aria-hidden className={`absolute inset-y-2 left-0 border-l-2 border-dashed border-ink-950/35 transition-opacity duration-150 ${edge ? "opacity-0" : ""}`} />
-        <Scissors size={17} className="-scale-x-100" />
-        <T>Tear to register</T>
-        <motion.span style={{ opacity: hint }} className="inline-flex">
-          <ChevronsRight size={18} className={reduce ? "" : "tear-hint"} />
-        </motion.span>
-      </motion.button>
     </div>
   );
 }
