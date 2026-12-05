@@ -20,6 +20,7 @@ import { T } from "@/components/T";
  */
 export function RegisterPanel({ event: e }: { event: ClubEvent }) {
   const [open, setOpen] = usePageState(false);
+  const backdropDown = useRef(false);
   useScrollLock(open);
   // false on the server and during hydration, true after: safe gate for the portal.
   const mounted = useSyncExternalStore(noop, () => true, () => false);
@@ -95,7 +96,10 @@ export function RegisterPanel({ event: e }: { event: ClubEvent }) {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            onClick={() => setOpen(false)}
+            // Close only on a click that starts and ends on the backdrop. Pulling the ticket stub
+            // past the panel's edge ends over the backdrop too, and must not close the sheet.
+            onPointerDown={(ev) => (backdropDown.current = ev.target === ev.currentTarget)}
+            onClick={(ev) => backdropDown.current && ev.target === ev.currentTarget && setOpen(false)}
           >
             <motion.div
               role="dialog"
@@ -151,6 +155,8 @@ function RegisterSteps({ event: e, onClose }: { event: ClubEvent; onClose: () =>
   const [sending, setSending] = useState(false);
   const [code, setCode] = useState("");
   const form = useRef<HTMLFormElement>(null);
+  const saved = useRef(""); // the code, held until the stub has finished tearing off
+  const show = () => setCode(saved.current);
 
   const set = (k: string) => (ev: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setV((s) => ({ ...s, [k]: ev.target.value }));
 
@@ -171,7 +177,7 @@ function RegisterSteps({ event: e, onClose }: { event: ClubEvent; onClose: () =>
     return Object.keys(err).length === 0;
   }
 
-  /** Sends the registration; true when it was saved. */
+  /** Sends the registration and keeps the ticket code; true when it was saved. The ticket shows via `show`. */
   async function submit(form: HTMLFormElement): Promise<boolean> {
     setSending(true);
     setMsg("");
@@ -183,7 +189,7 @@ function RegisterSteps({ event: e, onClose }: { event: ClubEvent; onClose: () =>
       });
       const data = await res.json();
       if (res.ok && data.ok) {
-        setCode(data.code);
+        saved.current = data.code;
         return true;
       }
       const errs: Record<string, string> = data.errors ?? {};
@@ -234,7 +240,7 @@ function RegisterSteps({ event: e, onClose }: { event: ClubEvent; onClose: () =>
           ev.preventDefault();
           if (step < 2) {
             if (check(step)) setStep(step + 1);
-          } else submit(ev.currentTarget);
+          } else submit(ev.currentTarget).then((ok) => ok && show());
         }}
       >
         <AnimatePresence mode="wait" initial={false}>
@@ -328,7 +334,7 @@ function RegisterSteps({ event: e, onClose }: { event: ClubEvent; onClose: () =>
         ) : (
           // Last step: tear the stub off the ticket to confirm.
           <div className="mt-6 space-y-3">
-            <TearStub price={r?.price} onTear={() => submit(form.current!)} />
+            <TearStub price={r?.price} onTear={() => submit(form.current!)} onTorn={show} />
             <button type="button" onClick={() => setStep(1)} disabled={sending} className="inline-flex items-center gap-1.5 text-sm font-semibold text-ink-300 hover:text-paper">
               <ArrowLeft size={15} className="nudge nudge-back" /> <T>Back to edit</T>
             </button>

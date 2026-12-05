@@ -56,6 +56,11 @@ The order of the Home sections for guests and members starts in `src/lib/section
 
 ## Change log
 
+### 2026-12-05 (v1.32 — the tear you can see)
+
+- **The stub really tears now.** It rips along a ragged edge, and the kept half shows the matching edge, like real paper; the two edges are cut from one random tear line each time. It jolts, then flies off and drops; the ticket appears only after it has gone. Before, the ticket replaced the stub as soon as the server answered, so the tear was cut short.
+- Pulling the stub past the edge of the register window no longer closes the window. The backdrop now closes it only for a click that starts and ends on the backdrop.
+
 ### 2026-12-05 (v1.31 — tear to register, one way to each page)
 
 - **Tear the ticket to register.** The last step of registering is a ticket: pull its gold stub off at the perforation (`events/TearStub.tsx`). A short pull springs back; a full pull tears it away and saves. If saving fails, the stub comes back and the form shows what to fix. A tap or Enter tears it too.
