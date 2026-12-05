@@ -2,7 +2,8 @@
 
 import { ArrowLeft, ArrowRight, Check, Loader2, Search, X } from "lucide-react";
 import Link from "next/link";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
+import { useReduceMotion } from "@/lib/useReduceMotion";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { completeProfile } from "@/app/actions";
 import { cinemas } from "@/content/cinemas";
@@ -22,7 +23,7 @@ type Props = { details: [label: string, value: string][]; profile: Profile | nul
 
 /** First sign-in: check details, choose a cinema, choose five films. Counts down like the start of a film reel. */
 export function SetupWizard({ details, profile, posters }: Props) {
-  const reduce = useReducedMotion();
+  const reduce = useReduceMotion();
   const top = useRef<HTMLDivElement>(null);
   const [step, setStep] = useState(0);
   const [wrong, setWrong] = useState(!!profile?.correction);

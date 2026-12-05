@@ -16,6 +16,11 @@ export const CRAFTS = [
   "Publicity & design",
 ] as const;
 
+export const YEARS = ["1st year", "2nd year", "3rd year", "4th year", "Postgraduate"] as const;
+
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const PHONE = /^(\+?91)?[6-9]\d{9}$/;
+
 export type WaitlistInput = {
   name: string;
   email: string;
@@ -46,7 +51,13 @@ export function validateWaitlist(raw: Record<string, unknown>): WaitlistResult {
   };
   const errors: Partial<Record<keyof WaitlistInput, string>> = {};
 
-  // TODO(human): decide the rules for a valid waitlist entry and fill `errors`.
+  if (value.name.length < 2) errors.name = "Enter your full name.";
+  if (!EMAIL.test(value.email)) errors.email = "Enter a valid email address.";
+  if (value.phone && !PHONE.test(value.phone.replace(/[\s-]/g, ""))) errors.phone = "Enter a 10-digit mobile number, or leave it empty.";
+  if (!value.college) errors.college = "Tell us your college and branch.";
+  if (!YEARS.includes(value.year as (typeof YEARS)[number])) errors.year = "Choose your year of study.";
+  if (!value.crafts.length) errors.crafts = "Pick at least one thing you'd like to do.";
+  if (!value.consent) errors.consent = "Tick the box so we can email you.";
 
   return Object.keys(errors).length ? { ok: false, errors } : { ok: true, value };
 }

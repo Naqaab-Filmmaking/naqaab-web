@@ -1,6 +1,7 @@
 "use client";
 
-import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
+import { motion, useScroll, useTransform } from "motion/react";
+import { useReduceMotion } from "@/lib/useReduceMotion";
 import { useRef, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import { T } from "@/components/T";
@@ -57,7 +58,7 @@ export function SectionHeading({
   tone?: Tone;
   align?: "left" | "center";
 }) {
-  const reduce = useReducedMotion();
+  const reduce = useReduceMotion();
   const from = { opacity: 0, y: reduce ? 0 : 28 };
   const to = { opacity: 1, y: 0 };
   const paper = tone === "paper";
@@ -108,7 +109,7 @@ export function SectionHeading({
  */
 export function ScrollZoom({ children, className }: { children: ReactNode; className?: string }) {
   const ref = useRef<HTMLDivElement>(null);
-  const reduce = useReducedMotion();
+  const reduce = useReduceMotion();
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "start 0.35"] });
   const scale = useTransform(scrollYProgress, [0, 1], [reduce ? 1 : 0.92, 1]);
   const opacity = useTransform(scrollYProgress, [0, 0.6], [reduce ? 1 : 0.35, 1]);

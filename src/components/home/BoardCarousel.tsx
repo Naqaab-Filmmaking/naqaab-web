@@ -168,13 +168,14 @@ export function BoardCarousel({ people }: { people: Person[] }) {
     <div ref={ref} className="board-stage" role="group" aria-label="The board. Use the arrow keys to browse.">
       <div className="board-deck">
         {people.map((p) => (
-          <button key={p.id} type="button" data-edit={`person/${p.id}`} className="board-card" aria-label={`${p.name}, ${p.role}`}>
+          <button key={p.id} type="button" data-edit={`person/${p.id}`} className="board-card">
             <span className="board-portrait">
               {p.photo ? <Image src={p.photo} alt="" fill sizes="360px" draggable={false} /> : <span className="board-initials type-wide">{initials(p.name)}</span>}
             </span>
             <span className="board-footer">
               <span className="type-condensed min-w-0">
                 <span className="board-name">{p.name}</span>
+                <span className="sr-only">, </span>
                 <span className="board-role">{p.role}</span>
               </span>
             </span>

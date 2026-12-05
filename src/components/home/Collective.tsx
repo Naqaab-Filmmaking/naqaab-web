@@ -3,7 +3,8 @@
 import { ArrowRight } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
+import { motion, useScroll, useTransform } from "motion/react";
+import { useReduceMotion } from "@/lib/useReduceMotion";
 import { useRef } from "react";
 import { CountUp } from "@/components/motion/CountUp";
 import { Stagger, StaggerItem } from "@/components/motion/Reveal";
@@ -26,7 +27,7 @@ const PHOTOS = [
  */
 export function Collective({ tone, guest, collective }: { tone: Tone; guest: boolean; collective: SiteSettings["collective"] }) {
   const ref = useRef<HTMLDivElement>(null);
-  const reduce = useReducedMotion();
+  const reduce = useReduceMotion();
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
   const wordX = useTransform(scrollYProgress, [0, 1], reduce ? ["0%", "0%"] : ["8%", "-28%"]);
   const ys = [
@@ -143,7 +144,7 @@ export function Collective({ tone, guest, collective }: { tone: Tone; guest: boo
                 </StaggerItem>
               ))}
             </Stagger>
-            <p className="relative border-t border-ink-950/15 px-7 py-3 text-xs font-semibold text-ink-950/60 md:px-9">{collective.statsSource}</p>
+            <p className="relative border-t border-ink-950/15 px-7 py-3 text-xs font-semibold text-ink-950/75 md:px-9">{collective.statsSource}</p>
           </div>
         )}
       </div>
@@ -158,7 +159,7 @@ export function Collective({ tone, guest, collective }: { tone: Tone; guest: boo
 
 /** One word that rises out of its own mask; timing comes from the parent heading. */
 function WordReveal({ children }: { children: React.ReactNode }) {
-  const reduce = useReducedMotion();
+  const reduce = useReduceMotion();
   return (
     <span className="inline-block overflow-hidden pb-[0.06em] align-bottom">
       <motion.span

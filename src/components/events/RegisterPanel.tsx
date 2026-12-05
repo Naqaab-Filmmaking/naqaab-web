@@ -336,7 +336,7 @@ function TicketView({ event: e, code, name, onClose }: { event: ClubEvent; code:
         <Check size={28} strokeWidth={3} />
       </motion.span>
       <h2 className="type-wide mt-5 text-2xl font-black"><T>You’re registered.</T></h2>
-      <p className="mt-1 text-sm text-ink-400"><T>Screenshot this ticket and keep the code. Registering again with the same email shows the same code.</T></p>
+      <p className="mt-1 text-sm text-ink-400"><T>Screenshot this ticket and keep the code. We can’t show it again.</T></p>
       <motion.div initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.15 }} className="relative mx-auto mt-6 overflow-hidden rounded-2xl bg-paper text-left text-ink-950">
         <div className="flex items-center justify-between border-b border-dashed border-ink-950/25 px-5 py-4">
           <p className="eyebrow text-gold-ink"><T>Admit one</T></p>

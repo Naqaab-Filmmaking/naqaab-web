@@ -3,7 +3,8 @@
 import { VenetianMask } from "lucide-react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { animate, motion, useMotionValue, useReducedMotion, useTransform } from "motion/react";
+import { animate, motion, useMotionValue, useTransform } from "motion/react";
+import { useReduceMotion } from "@/lib/useReduceMotion";
 import { useEffect, useRef, useState } from "react";
 import { JoinGateDialog } from "./JoinGateDialog";
 import { T } from "@/components/T";
@@ -28,7 +29,7 @@ const buzz = (p: number | number[]) => {
 
 export function ExperienceToggle({ pathname, member }: { pathname: string; member: boolean }) {
   const router = useRouter();
-  const reduce = useReducedMotion();
+  const reduce = useReduceMotion();
   const picks = pathname.startsWith("/picks");
   const track = useRef<HTMLButtonElement>(null);
   const [travel, setTravel] = useState(132);

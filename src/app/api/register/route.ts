@@ -10,8 +10,13 @@ export async function POST(request: Request) {
   if (!ok) return Response.json({ ok: false, errors }, { status: 422 });
 
   try {
-    const code = await saveRegistration({ ...value, code: ticketCode() });
-    return Response.json({ ok: true, code });
+    const saved = await saveRegistration({ ...value, code: ticketCode() });
+    if ("taken" in saved)
+      return Response.json(
+        { ok: false, errors: { email: "This email is already registered for this event. Use the ticket from your first registration, or write to the club if you lost it." } },
+        { status: 409 },
+      );
+    return Response.json({ ok: true, code: saved.code });
   } catch (e) {
     console.error("[register]", e);
     return Response.json({ ok: false, message: "We couldn't save that just now. Try again in a minute." }, { status: 503 });

@@ -84,7 +84,7 @@ export function TopBar({ member }: { member: TopBarMember }) {
           <button
             onClick={() => setMenu((m) => !m)}
             aria-expanded={menu}
-            aria-label={member ? "Your account" : "Log in or join"}
+            aria-label={member ? `${initials(member.name)}, your account` : "Log in or join"}
             className={cn(
               "grid size-10 place-items-center rounded-full bg-gradient-to-br text-sm font-bold transition sm:size-11",
               member ? "from-gold to-gold-deep text-ink-950" : "from-[#b4495e] to-[#7a2d55] text-paper",

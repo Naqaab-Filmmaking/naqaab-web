@@ -62,7 +62,7 @@ export function YouTubePlayer({ youtubeId, title, poster }: { youtubeId?: string
               <button
                 onClick={() => setPlaying(true)}
                 className="group absolute inset-0 grid place-items-center"
-                aria-label={`Play ${title}`}
+                aria-label={`Watch film: ${title}`}
               >
                 <span className="flex flex-col items-center gap-4">
                   <span className="grid size-20 place-items-center rounded-full bg-gold text-ink-950 shadow-[0_0_60px_rgba(226,182,95,0.45)] transition-transform duration-700 ease-[var(--ease-soft)] group-hover:scale-110 md:size-24">

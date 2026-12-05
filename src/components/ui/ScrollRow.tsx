@@ -1,12 +1,13 @@
 "use client";
 
-import { animate, useMotionValue, useMotionValueEvent, useReducedMotion } from "motion/react";
+import { animate, useMotionValue, useMotionValueEvent } from "motion/react";
+import { useReduceMotion } from "@/lib/useReduceMotion";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { EdgeArrow, GLIDE } from "./EdgeArrow";
 
 /** Sideways-scrolling row. Edge arrows exist only in a direction that still has something to show. */
 export function ScrollRow({ children }: { children: ReactNode }) {
-  const reduce = useReducedMotion();
+  const reduce = useReduceMotion();
   const row = useRef<HTMLDivElement>(null);
   const goal = useRef(0); // where the current glide ends, so quick presses add up
   const at = useMotionValue(0);

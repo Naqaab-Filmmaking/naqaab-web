@@ -9,6 +9,7 @@ import { useScrollLock } from "@/components/motion/SmoothScroll";
 import { cn } from "@/lib/cn";
 import { usePageState } from "@/lib/usePageState";
 import { T } from "@/components/T";
+import "./MemberGrid.css";
 
 export type GridPerson = DirectoryEntry & { photo: string | null };
 
@@ -145,18 +146,23 @@ export function MemberGrid({ people }: { people: GridPerson[] }) {
   return (
     <>
       <ul ref={list} className="relative mt-12">
-        {people.map((p) => (
-          <li key={p.id} className="invisible absolute left-0 top-0 size-(--tile) will-change-transform">
+        {people.map((p, index) => (
+          <li key={p.id} className="@container invisible absolute left-0 top-0 size-(--tile) will-change-transform">
             <button
               onClick={(e) => setOpen({ person: p, tile: e.currentTarget })}
-              aria-label={`${p.name}, ${p.title}`}
-              className={cn("@container relative block size-full overflow-hidden rounded-[14%] [filter:grayscale(calc(1-var(--near)))_brightness(calc(0.7+0.3*var(--near)))]", open?.person.id === p.id && "opacity-0")}
+              className={cn("member-portrait-tile relative block size-full overflow-hidden [filter:grayscale(calc(1-var(--near)))_brightness(calc(0.7+0.3*var(--near)))]", open?.person.id === p.id && "opacity-0")}
             >
+              {/* Named by this hidden line, not aria-label: the tile also shows initials and a first name, and a label must contain what's shown. */}
+              <span className="sr-only">{`${p.name}, ${p.title}`}</span>
               <Portrait person={p} sizes="180px" />
-              <span className="absolute inset-x-0 bottom-0 truncate bg-gradient-to-t from-ink-950/85 to-transparent px-[8cqw] pb-[7cqw] pt-[16cqw] text-left text-[11.5cqw] font-bold leading-tight opacity-[calc((var(--near)-0.55)*4)]">
+              <span aria-hidden className="absolute inset-x-0 bottom-0 truncate bg-gradient-to-t from-ink-950/85 to-transparent px-[8cqw] pb-[7cqw] pt-[16cqw] text-left text-[11.5cqw] font-bold leading-tight opacity-[calc((var(--near)-0.55)*4)]">
                 {p.name.split(" ")[0]}
               </span>
             </button>
+            {/* Outside the button, so the button is still named only by the words people can say aloud. */}
+            <span className={cn("member-stamp-code pointer-events-none", open?.person.id === p.id && "opacity-0")} aria-hidden>
+              <T>NQ</T> {String(index + 1).padStart(3, "0")}
+            </span>
           </li>
         ))}
       </ul>

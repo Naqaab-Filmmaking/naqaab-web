@@ -245,7 +245,7 @@ On your computer this is stored in `.data`, which is private to you. Once the Su
 | --- | --- | --- |
 | 1 | Review and merge [pull request 8](https://github.com/Naqaab-Filmmaking/naqaab-web/pull/8), so everyone works from the same version | Web lead |
 | 2 | Choose hosting and a domain, and add the settings ([Part 7](#part-7--go-live)) | Owner |
-| 3 | Write the waitlist rules. The form accepts anything today: see `TODO(human)` in `src/lib/waitlist.ts`. **Good first task** | Developer |
+| 3 | Read the QA audit in `qa-report/` and test the fixes on a real phone with a screen reader | Developer |
 | 4 | Add YouTube links for the seven 10DFC 2026 films. The other 50 play | Anyone |
 | 5 | Add the missing board portrait, social links and recruitment dates | Anyone |
 | 6 | Write a privacy page in the Studio (**Extra pages**), because the forms collect personal details | Designated developer, plus faculty review |
@@ -257,7 +257,7 @@ On your computer this is stored in `.data`, which is private to you. Once the Su
 **Known problems:**
 
 - Nobody receives a confirmation email. People must screenshot their ticket.
-- Email addresses are not verified. Someone who types your email can see your ticket code and replace your details. Fix this before paid events or checking codes at the door.
+- Email addresses are not verified. So one email gets one registration per event, and a second try is refused without showing the code. Someone who loses their ticket must ask the club. Add email confirmation before paid events.
 - Event **capacity** is not enforced. Closing dates are.
 - Do not use an event's **Notify** option yet. It does not record which event the person asked about, and it can blank their waitlist entry.
 - The forms have a simple bot trap but no limit on repeated submissions. The waitlist stops at 5,000 entries and registrations at 10,000, so clear old ones each year.

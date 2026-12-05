@@ -59,7 +59,7 @@ export function EventCard({ event: e, className }: { event: ClubEvent; className
   const expired = isExpired(e);
   const open = !expired && e.registration.status === "open";
   return (
-    <Link href={`/events/${e.slug}`} data-edit={`event/${e.slug}`} aria-label={`${e.title}${expired ? " (expired)" : ""}`} className={cn("group block focus-visible:outline-none", className)}>
+    <Link href={`/events/${e.slug}`} data-edit={`event/${e.slug}`} className={cn("group block focus-visible:outline-none", className)}>
       <div className="transition-transform duration-700 ease-[var(--ease-soft)] group-hover:-translate-y-1.5 group-hover:-rotate-[1.2deg] group-focus-visible:-translate-y-1.5 group-active:scale-[0.98]">
         {/* Poster half */}
         <div className="ticket-top relative aspect-[4/5] overflow-hidden rounded-t-2xl bg-ink-800 ring-1 ring-inset ring-white/5 group-focus-visible:ring-2 group-focus-visible:ring-gold">
@@ -92,12 +92,11 @@ export function EventCard({ event: e, className }: { event: ClubEvent; className
           )}
         >
           <span aria-hidden className="absolute inset-x-3 top-0 border-t-2 border-dashed border-ink-950/20" />
-          <div className="flex gap-3">
-            <DateBlock event={e} />
-            <div className="min-w-0 flex-1">
-              <h3 className={cn("line-clamp-2 text-[15px] font-extrabold leading-tight", expired && "text-ink-700")}>{e.title}</h3>
-              <p className="mt-0.5 truncate text-xs text-ink-600">{e.venue ?? "Manipal"}</p>
-            </div>
+          {/* Phones: the title gets the full width on top, date and venue below. Wider: date on the left. */}
+          <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-2 sm:items-start sm:gap-y-0.5">
+            <h3 className={cn("col-span-2 line-clamp-3 text-[15px] font-extrabold leading-tight sm:col-span-1 sm:col-start-2 sm:row-start-1 sm:line-clamp-2", expired && "text-ink-700")}>{e.title}</h3>
+            <DateBlock event={e} className="sm:row-span-2 sm:row-start-1" />
+            <p className="truncate text-xs text-ink-600 sm:col-start-2">{e.venue ?? "Manipal"}</p>
           </div>
           <div className="mt-2.5 flex items-end justify-between gap-2">
             <div className="leading-tight">

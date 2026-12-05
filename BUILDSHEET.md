@@ -56,6 +56,19 @@ The order of the Home sections for guests and members starts in `src/lib/section
 
 ## Change log
 
+### 2026-12-05 (v1.30 — fixes from the QA audit)
+
+- **Waitlist checks on the server:** name, a real email, an Indian mobile number if given, college, year, at least one craft and consent. Wrong answers show under their field.
+- **Ticket codes stay private.** Registering again with the same email used to show the first code and replace the details, so anyone who knew your email could take your ticket. Now the second try is refused and shows nothing.
+- **Accessibility:** links and buttons are named by the words they show (logo, event tickets, board cards, the account button), the hero dots have 24px tap areas, the announcement link has a name on phones, the 404 has a page title, the featured event title is a level-2 heading, and the collective's source line has more contrast.
+- **No hydration warning with reduced motion:** `useReduceMotion` (`src/lib/useReduceMotion.ts`) replaces motion's hook, which read the setting during the first render.
+- Phones skip the hero's 600 KB video and its poster, and computers without a graphics card skip the starfield, which froze the page there.
+- Event ticket titles get the full card width on phones, up to three lines.
+
+### 2026-12-05 (v1.29 — member contact-sheet stamps)
+
+- Kept the members grid's cursor lens and gave its small resting portraits numbered, perforated film-stamp frames that recede as a portrait grows.
+
 ### 2026-12-05 (v1.28 — leaving a page, and smoother movement)
 
 - **Films stop when you leave their page.** Next keeps the last pages alive but hidden, so the player kept playing after Back, and `#play` in the address started it again. Film hover cards, the gallery viewer, the register sheet, event filters, member portraits and the hero's pause now reset too (`lib/usePageState.ts`).
@@ -245,7 +258,7 @@ The order of the Home sections for guests and members starts in `src/lib/section
   - **Expired**: 10DFC 2026 and its Premiere show "Event over" (disabled button), "This event is over." and a link to the films. The API refuses registrations for past events.
   - Home Events: the bento is replaced by a horizontal row of `EventCard`s.
 - Content model (`events.ts`): `status: upcoming | tba | past`, `endDate`, `dateNote`, `duration`, `language`, `thingsToKnow`, `poster`, and `registration.extraFields` (custom questions). Removed `kicker`, `rules`, `contacts`, the `waitlist` registration status and the placeholder "10DFC next edition" event. **Recruitments is now an open (free) registration of interest** with a craft question.
-- `src/lib/registrations.ts`: mobile number (Indian 10-digit) and college required, extra-field answers stored in `answers`, re-registering with the same email updates the row and keeps the same ticket code.
+- `src/lib/registrations.ts`: mobile number (Indian 10-digit) and college required, extra-field answers stored in `answers`, one registration per email and event; a repeat is refused without the code (v1.30).
 - Fixes: the register sheet is portalled to `<body>` (the sticky aside was trapping its z-index under the top bar); the Today / This weekend filters read the clock only after a click (Cache Components prerender rule) and use local, not UTC, dates.
 
 ### 2026-11-26 (v1.5 — Apple-style section system)

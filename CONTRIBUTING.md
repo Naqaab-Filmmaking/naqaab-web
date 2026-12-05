@@ -82,7 +82,7 @@ Scopes we use: `home`, `hero`, `rail`, `toggle`, `events`, `films`, `explore`, `
 
 ### Motion
 
-- Use `motion/react`. Every animation must have a reduced-motion path (`useReducedMotion()`).
+- Use `motion/react`. Every animation must have a reduced-motion path (`useReduceMotion()` from `src/lib/useReduceMotion.ts`, which hydrates safely; not motion's `useReducedMotion`).
 - Animate `transform` and `opacity`. Not `filter` on large blocks: it lags. Keep `transform` off a wrapper of fixed-position children (see `PageFlow`).
 - Respect the existing rhythm: entrances ~0.6–0.9s with `[0.22, 1, 0.36, 1]`; presses ~0.08–0.2s; springs for physical things (rail, toggle).
 

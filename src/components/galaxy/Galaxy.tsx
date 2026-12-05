@@ -388,6 +388,10 @@ const Galaxy = ({
       stencil: false
     });
     if (!container || !canvas || !gl) return undefined;
+    // Without a graphics card the browser draws WebGL on the processor, and the starfield would
+    // freeze the page. The background is already black, so just leave it empty.
+    const info = gl.getExtension('WEBGL_debug_renderer_info');
+    if (info && /swiftshader|llvmpipe|software|basic render/i.test(String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)))) return undefined;
 
     const parallel = gl.getExtension('KHR_parallel_shader_compile');
     const programs = new Map<number, Variant>();

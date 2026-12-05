@@ -3,7 +3,8 @@
 import { Clapperboard, House, Images, Ticket, Users, UsersRound, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { AnimatePresence, motion, useReducedMotion, useScroll, useSpring, useTransform, useVelocity, type MotionValue } from "motion/react";
+import { AnimatePresence, motion, useScroll, useSpring, useTransform, useVelocity, type MotionValue } from "motion/react";
+import { useReduceMotion } from "@/lib/useReduceMotion";
 import { useEffect, useState } from "react";
 import { railItems, type RailItem, type SectionId } from "@/lib/sections";
 import { scrollToSection } from "@/components/motion/SmoothScroll";
@@ -50,7 +51,7 @@ const smooth = (t: number) => {
 export function SideRail({ sections }: { sections: SectionId[] }) {
   const pathname = usePathname();
   const onHome = pathname === "/";
-  const reduce = useReducedMotion();
+  const reduce = useReduceMotion();
   const items = inOrder(sections);
   const page = PAGES.find(([path]) => pathname.startsWith(path))?.[1];
   const pageIndex = items.findIndex((i) => i.id === page);
@@ -133,7 +134,7 @@ export function SideRail({ sections }: { sections: SectionId[] }) {
 }
 
 function Item({ item, at, y, shown, current, onHome }: { item: RailItem; at: number; y: MotionValue<number>; shown: MotionValue<number>; current: boolean; onHome: boolean }) {
-  const reduce = useReducedMotion();
+  const reduce = useReduceMotion();
   const [hover, setHover] = useState(false);
   const Icon = ICONS[item.id] ?? House;
   // 1 when the disc is right behind this icon, 0 once it has left.

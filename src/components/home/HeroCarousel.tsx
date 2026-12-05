@@ -3,7 +3,8 @@
 import { ArrowRight, BadgeCheck, Info, Play, TrendingUp } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
+import { useMedia, useReduceMotion } from "@/lib/useReduceMotion";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { WatchlistButton } from "@/components/films/WatchlistButton";
 import { SplashLink } from "@/components/motion/Splash";
@@ -28,7 +29,7 @@ const FADE = { enter: { opacity: 0 }, rest: { opacity: 1 }, leave: { opacity: 0 
  * swipe and ←/→ keys, and stays still for visitors who prefer reduced motion.
  */
 export function HeroCarousel({ slides, memberName }: { slides: HeroSlide[]; memberName?: string }) {
-  const reduce = useReducedMotion();
+  const reduce = useReduceMotion();
   const [i, setI] = useState(0);
   const [paused, setPaused] = usePageState(false);
   const [dir, setDir] = useState(1);
@@ -148,7 +149,7 @@ export function HeroCarousel({ slides, memberName }: { slides: HeroSlide[]; memb
           {/* Arrows show only when the cursor is at an edge. The left one sits beside the side rail. */}
           <EdgeArrow side="left" label="Previous slide" onClick={() => go(i - 1, -1)} className="inset-y-0 w-32 pl-[84px]" />
           <EdgeArrow side="right" label="Next slide" onClick={() => go(i + 1, 1)} className="inset-y-0 w-24" />
-          <div className="absolute bottom-8 left-1/2 flex -translate-x-1/2 items-center gap-2" role="tablist" aria-label="Slides">
+          <div className="absolute bottom-8 left-1/2 flex -translate-x-1/2 items-center" role="tablist" aria-label="Slides">
             {slides.map((sl, k) => (
               <button
                 key={sl.id}
@@ -156,11 +157,13 @@ export function HeroCarousel({ slides, memberName }: { slides: HeroSlide[]; memb
                 aria-selected={k === i}
                 aria-label={`Go to slide ${k + 1}`}
                 onClick={() => go(k)}
-                className="group flex h-6 items-center transition-all duration-500 ease-[var(--ease-cinema)]"
-                style={{ width: k === i ? 28 : 8 }}
+                className="group flex h-6 min-w-6 items-center justify-center"
               >
-                {/* 24px-tall hit area around an 8px dot (v1.10, phone tap targets) */}
-                <span className="relative h-2 w-full overflow-hidden rounded-full bg-paper/30 transition-colors group-hover:bg-paper/55">
+                {/* A 24px hit area (WCAG 2.5.8) around the small dot */}
+                <span
+                  className="relative h-2 overflow-hidden rounded-full bg-paper/30 transition-[width,background-color] duration-500 ease-[var(--ease-cinema)] group-hover:bg-paper/55"
+                  style={{ width: k === i ? 28 : 8 }}
+                >
                   {k === i && !reduce && !paused && (
                     <motion.span
                       key={`${sl.id}-${i}`}
@@ -188,6 +191,7 @@ export function HeroCarousel({ slides, memberName }: { slides: HeroSlide[]; memb
 
 function SlideArt({ slide, reduce }: { slide: HeroSlide; reduce: boolean }) {
   const [videoFailed, setVideoFailed] = useState(false);
+  const wide = useMedia("(min-width: 768px)"); // phones keep the still art and skip a 600 KB video
   if (slide.keyArt) {
     const k = slide.keyArt;
     return (
@@ -226,14 +230,13 @@ function SlideArt({ slide, reduce }: { slide: HeroSlide; reduce: boolean }) {
   return (
     <>
       {slide.art && <Image src={slide.art} alt="" fill sizes="100vw" priority className="object-cover object-[65%_45%]" />}
-      {slide.video && !reduce && !videoFailed && (
+      {slide.video && wide && !reduce && !videoFailed && (
         <video
           className="absolute inset-0 h-full w-full object-cover object-[65%_45%]"
           autoPlay
           muted
           playsInline
           preload="auto"
-          poster={slide.art}
           onError={() => setVideoFailed(true)}
         >
           <source src={slide.video.webm} type="video/webm" />

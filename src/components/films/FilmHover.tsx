@@ -2,7 +2,8 @@
 
 import { BadgeCheck, Info, Play } from "lucide-react";
 import Link from "next/link";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
+import { useReduceMotion } from "@/lib/useReduceMotion";
 import { useCallback, useEffect, useRef, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { WatchlistButton } from "./WatchlistButton";
@@ -43,7 +44,7 @@ const round = "press grid size-12 shrink-0 place-items-center rounded-full bg-in
  * straight to the film page, which has the same actions.
  */
 export function FilmHover({ slug, info, art, className, children }: Props) {
-  const reduce = useReducedMotion();
+  const reduce = useReduceMotion();
   const link = useRef<HTMLAnchorElement>(null);
   const [stage, setStage] = usePageState<"idle" | "waiting" | "open">("idle");
   const [box, setBox] = usePageState<Box | null>(null);

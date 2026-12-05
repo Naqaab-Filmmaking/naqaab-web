@@ -1,6 +1,7 @@
 "use client";
 
-import { motion, useReducedMotion } from "motion/react";
+import { motion } from "motion/react";
+import { useReduceMotion } from "@/lib/useReduceMotion";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import { DriftWall } from "./DriftWall";
@@ -10,7 +11,7 @@ const photos = [5, 8, 1, 6, 10, 3, 9].map((n) => `/media/photos/screening-${n}.j
 
 /** Full-screen wall of our films with one pane of glass in front. Used where members sign in and set up. */
 export function WallStage({ children, wide }: { children: ReactNode; wide?: boolean }) {
-  const reduce = useReducedMotion();
+  const reduce = useReduceMotion();
   return (
     <main className="relative isolate -mt-[72px] grid min-h-dvh place-items-center overflow-clip px-4 pb-28 pt-28 md:pb-16 md:pl-[112px] md:pr-12">
       <div className="absolute inset-0 -z-10">

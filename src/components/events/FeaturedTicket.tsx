@@ -27,7 +27,6 @@ export function FeaturedTicket({ event: e, className, priority = false }: { even
       href={`/events/${e.slug}`}
       data-edit={`event/${e.slug}`}
       className={cn("group block focus-visible:outline-none", className)}
-      aria-label={`${e.title}: ${ctaLabel(e)}`}
     >
       <div className="flex flex-col drop-shadow-[0_30px_60px_rgba(0,0,0,0.45)] transition-transform duration-700 ease-[var(--ease-soft)] group-hover:-translate-y-1 group-active:scale-[0.99] md:flex-row">
         {/* Main */}
@@ -56,7 +55,7 @@ export function FeaturedTicket({ event: e, className, priority = false }: { even
               ) : null}
               <span className="rounded-full bg-ink-950/80 px-3 py-1 text-xs font-bold uppercase tracking-[0.12em] text-paper/90 backdrop-blur">{e.category}</span>
             </div>
-            <h3 className="type-wide text-[clamp(1.9rem,1.2rem+2.4vw,3rem)] font-black leading-[0.98] tracking-tight">{e.title}</h3>
+            <h2 className="type-wide text-[clamp(1.9rem,1.2rem+2.4vw,3rem)] font-black leading-[0.98] tracking-tight">{e.title}</h2>
             <p className="max-w-md text-[15px] leading-relaxed text-paper/80 md:text-base">{e.summary}</p>
             <ul className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-paper/85">
               {facts.map(({ Icon, v }) => (

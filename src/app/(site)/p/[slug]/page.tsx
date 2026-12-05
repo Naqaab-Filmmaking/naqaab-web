@@ -16,7 +16,8 @@ const find = async (params: Props["params"]) => {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const page = await find(params);
-  return { title: page?.title, description: page?.intro };
+  if (!page) return { title: "Page not found" };
+  return { title: page.title, description: page.intro };
 }
 
 /** A page built in the Studio from blocks. */

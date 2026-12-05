@@ -1,7 +1,8 @@
 "use client";
 
 import { Check, Plus } from "lucide-react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
+import { useReduceMotion } from "@/lib/useReduceMotion";
 import { useState } from "react";
 import { toggleSaved, useWatchlist } from "@/lib/watchlist";
 import { cn } from "@/lib/cn";
@@ -9,7 +10,7 @@ import { cn } from "@/lib/cn";
 const SPARKS = Array.from({ length: 8 }, (_, i) => (i * Math.PI) / 4);
 
 export function WatchlistButton({ slug, showLabel, className }: { slug: string; showLabel?: boolean; className?: string }) {
-  const reduce = useReducedMotion();
+  const reduce = useReduceMotion();
   const [saves, setSaves] = useState(0); // each save sends out its own sparks
   const saved = !!useWatchlist()?.includes(slug);
   const label = saved ? "Remove from watchlist" : "Add to watchlist";

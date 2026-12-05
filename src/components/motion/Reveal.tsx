@@ -1,6 +1,7 @@
 "use client";
 
-import { motion, useReducedMotion, type Variants } from "motion/react";
+import { motion, type Variants } from "motion/react";
+import { useReduceMotion } from "@/lib/useReduceMotion";
 import type { ReactNode } from "react";
 
 /** Content floats up and settles like something light being set down. */
@@ -20,7 +21,7 @@ export function Reveal({
   className?: string;
   as?: "div" | "section" | "li" | "header";
 }) {
-  const reduce = useReducedMotion();
+  const reduce = useReduceMotion();
   const Tag = motion[as];
   return (
     <Tag
@@ -50,7 +51,7 @@ export function Stagger({ children, className }: { children: ReactNode; classNam
 }
 
 export function StaggerItem({ children, className }: { children: ReactNode; className?: string }) {
-  const reduce = useReducedMotion();
+  const reduce = useReduceMotion();
   return (
     <motion.div
       className={className}
