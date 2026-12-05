@@ -53,7 +53,7 @@ Scopes we use: `home`, `hero`, `rail`, `toggle`, `events`, `films`, `explore`, `
 - [ ] Works on phone, tablet and desktop (375 / 768 / 1024 / 1440) with no sideways scroll
 - [ ] Keyboard and screen-reader friendly: real buttons/links, labels, visible focus, `aria-*` where needed
 - [ ] Contrast passes (`scripts/audit-ui.js`), motion respects reduced-motion
-- [ ] `npm run check` and `npm run build` pass
+- [ ] `npm run check` and `npm run build` pass, and `npm run test:e2e` if you changed a page, form or sign-in
 - [ ] Copy is factual (no invented numbers, loglines or promises)
 - [ ] `BUILDSHEET.md` change log updated; Notion Changelog row for user-visible changes; Decision Log row if you decided something
 

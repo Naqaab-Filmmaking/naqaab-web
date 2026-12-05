@@ -56,6 +56,11 @@ The order of the Home sections for guests and members starts in `src/lib/section
 
 ## Change log
 
+### 2026-12-06 (v1.34 — documentation check)
+
+- README: the tear-to-register ticket, the Best of Naqaab wide-picture rule, one "See all" link per Home section, `useReduceMotion`, and the browser tests (`npm run test:e2e`, `tests/e2e/`, `qa-report/`) with their two common errors. The launch list now starts with the web lead accepting the GitHub invitation and notes that she still needs Studio access.
+- CONTRIBUTING and the pull request template ask for `npm run test:e2e` when a page, form or sign-in changes.
+
 ### 2026-12-05 (v1.33 — tear the event ticket itself)
 
 - **The tear moved onto the ticket.** On Home and the Events page, the featured event's stub says "Tear to register". Pull it sideways: a short pull springs back, a full one rips it along a ragged edge (the ticket keeps the matching edge) and it falls away, then the event's register window opens (`/events/<slug>#register`). A tap or Enter tears it too. On phones the stub sits under the ticket and tears along its top edge; it still pulls sideways, so scrolling over it never tears it. Events you can't register for keep a plain stub. `TearableTicket` in `events/TearStub.tsx`.
@@ -69,7 +74,7 @@ The order of the Home sections for guests and members starts in `src/lib/section
 
 ### 2026-12-05 (v1.31 — tear to register, one way to each page)
 
-- **Tear the ticket to register.** The last step of registering is a ticket: pull its gold stub off at the perforation (`events/TearStub.tsx`). A short pull springs back; a full pull tears it away and saves. If saving fails, the stub comes back and the form shows what to fix. A tap or Enter tears it too.
+- **Tear the ticket to register** (moved onto the featured event ticket in v1.33). The last step of registering is a ticket: pull its gold stub off at the perforation (`events/TearStub.tsx`). A short pull springs back; a full pull tears it away and saves. If saving fails, the stub comes back and the form shows what to fix. A tap or Enter tears it too.
 - **One link per Home section**, always in the section heading and always "See all …": events, films and members. Removed the extra "More events" label and "Browse every event" card, and the films row's own "See all".
 - **Best of Naqaab shows wide thumbnails only:** the board's picks that have a YouTube thumbnail and no portrait poster, then the newest Naqaab Originals. A picked film comes back once its poster is replaced (`bestOfNaqaab` in `content/films.ts`).
 - The film hover card grows on one soft curve with no bounce, and shrinks back faster.

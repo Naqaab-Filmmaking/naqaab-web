@@ -75,9 +75,9 @@ No keys or passwords are needed. Form entries are saved in a private `.data` fol
 
 | Page | What to look at |
 | --- | --- |
-| `/` | Home page |
+| `/` | Home page. Pull the gold stub off the featured event ticket to tear it and register |
 | `/movies` | All films, with search |
-| `/events/recruitments` | Register for an event and get a ticket code |
+| `/events/recruitments` | Register for an event with the **Register** button and get a ticket code |
 | `/join` | Recruitment waitlist |
 | `/login` | Member view. Test account: `member@naqaab.demo`, password `naqaab-demo` (refused on the live site) |
 
@@ -209,8 +209,9 @@ registration: { status: "closed", note: "This event has ended." },
 **Good to know:**
 
 - `bestOf` and `latest` in `films.ts` set a film's place in those two rows. Leave them out to keep it off the row.
+- **Best of Naqaab shows only wide pictures:** a picked film appears there only if it has a YouTube link and no portrait `poster`. The newest Naqaab Originals fill the rest of the row.
 - A film's `synopsis` or `tagline` is the brief shown when someone hovers over its poster.
-- Keep three to five banners. The first open event becomes the featured ticket.
+- Keep three to five banners. The first open event becomes the featured ticket on Home and `/events`. People tear its stub off to register, which opens that event's register window.
 - Set `verified: true` on a number in `site.ts` only after the board has checked it.
 
 Keep every quote mark and comma. `npm run check` tells you the line if one is missing.
@@ -243,16 +244,17 @@ On your computer this is stored in `.data`, which is private to you. Once the Su
 
 | # | Job | Who can do it |
 | --- | --- | --- |
-| 1 | Review and merge [pull request 8](https://github.com/Naqaab-Filmmaking/naqaab-web/pull/8), so everyone works from the same version | Web lead |
-| 2 | Choose hosting and a domain, and add the settings ([Part 7](#part-7--go-live)) | Owner |
-| 3 | Read the QA audit in `qa-report/` and test the fixes on a real phone with a screen reader | Developer |
-| 4 | Add YouTube links for the seven 10DFC 2026 films. The other 50 play | Anyone |
-| 5 | Add the missing board portrait, social links and recruitment dates | Anyone |
-| 6 | Write a privacy page in the Studio (**Extra pages**), because the forms collect personal details | Designated developer, plus faculty review |
-| 7 | Fix the spreadsheet problems listed in pull request 8, import again, then send members their temporary passwords ([Part 5](#members-and-passwords)) | Web lead |
-| 8 | Choose the designated developers and [give them Studio access](STUDIO.md#giving-and-removing-access) | Owner |
-| 9 | Merge [pull request 3](https://github.com/Naqaab-Filmmaking/naqaab-web/pull/3), a security fix for a developer tool, then check the remaining [alerts](https://github.com/Naqaab-Filmmaking/naqaab-web/security/dependabot) | Developer |
-| 10 | Check the club numbers (Studio → **Club details**), and test the site on a real phone | Anyone |
+| 1 | Accept the invitation to the GitHub organisation before it expires on 10 December, then turn on two-factor authentication | Medhavi |
+| 2 | Review and merge [pull request 8](https://github.com/Naqaab-Filmmaking/naqaab-web/pull/8), so everyone works from the same version | Web lead |
+| 3 | Choose hosting and a domain, and add the settings ([Part 7](#part-7--go-live)) | Owner |
+| 4 | Read the QA audit in `qa-report/` and test the fixes on a real phone with a screen reader | Developer |
+| 5 | Add YouTube links for the seven 10DFC 2026 films. The other 50 play | Anyone |
+| 6 | Add the missing board portrait, social links and recruitment dates | Anyone |
+| 7 | Write a privacy page in the Studio (**Extra pages**), because the forms collect personal details | Designated developer, plus faculty review |
+| 8 | Fix the spreadsheet problems listed in pull request 8, import again, then send members their temporary passwords ([Part 5](#members-and-passwords)) | Web lead |
+| 9 | Choose the designated developers and [give them Studio access](STUDIO.md#giving-and-removing-access). The web lead has none yet: run `npm run studio -- allow NQ0009` and hand over the password in person | Owner |
+| 10 | Merge [pull request 3](https://github.com/Naqaab-Filmmaking/naqaab-web/pull/3), a security fix for a developer tool, then check the remaining [alerts](https://github.com/Naqaab-Filmmaking/naqaab-web/security/dependabot) | Developer |
+| 11 | Check the club numbers (Studio → **Club details**), and test the site on a real phone | Anyone |
 
 **Known problems:**
 
@@ -308,6 +310,7 @@ To make random text, run `node -e "console.log(require('crypto').randomBytes(32)
 | `npm run dev` | Start the site for development |
 | `npm run dev:test` | Start it without the live database. **Use this to try the Studio** |
 | `npm run check` | Lint and type check. Run before every push |
+| `npm run test:e2e` | Browser tests: pages, forms, sign-in, accessibility. Results go to `qa-report/` |
 | `npm run build` | Production build. CI runs this too |
 | `npm start` | Serve the production build |
 | `npm run members` | Import members and issue passwords ([Part 5](#members-and-passwords)) |
@@ -327,6 +330,8 @@ src/lib/               also: auth, members, registrations, waitlist, watchlist, 
 src/lib/studio/        Studio: what can be edited, sign-in, log
 supabase/schema.sql    database tables
 scripts/               member import, Studio access, test site and the UI check
+tests/e2e/             browser tests (Playwright and axe)
+qa-report/             the QA audit (December 2026) and the latest test results
 ```
 
 **Rules that prevent most bugs**
@@ -337,12 +342,13 @@ scripts/               member import, Studio access, test site and the UI check
 4. **Every feature gets its Studio part in the same pull request.** [STUDIO.md](STUDIO.md#for-developers-building-the-studio-part) lists what to add.
 5. **Changing a form means checking `supabase/schema.sql`.** Column names must match.
 6. **Use the colours in `globals.css`.** On cream use `gold-ink` and `alert-ink` for text. On dark do not use `ink-500` for text.
-7. **Respect reduced motion** in every animation.
+7. **Respect reduced motion** in every animation. Use `useReduceMotion()` from `src/lib/useReduceMotion.ts`, not motion's own hook, which causes a hydration warning.
 8. **CSS modules do not work here.** Use Tailwind classes, or a plain stylesheet with prefixed names.
 9. **A new style class does nothing?** Restart `npm run dev`.
 10. **Leaving a page only hides it**, so that Back is instant. Players, pop-ups and pauses must use `usePageState` instead of `useState`, or they carry on.
+11. **One link per Home section**, in its heading, always worded "See all …". Don't add a second way to the same page.
 
-**Before a release:** run `npm run check` and `npm run build`. Then, on each page at 375, 768, 1024 and 1440 pixels wide, paste `scripts/audit-ui.js` into the browser console. It checks text contrast and sideways scrolling. It cannot judge text over photos, so look at those yourself. Finish on a real phone.
+**Before a release:** run `npm run check`, `npm run build` and `npm run test:e2e`. Then, on each page at 375, 768, 1024 and 1440 pixels wide, paste `scripts/audit-ui.js` into the browser console. It checks text contrast and sideways scrolling. It cannot judge text over photos, so look at those yourself. Finish on a real phone.
 
 ---
 
@@ -360,6 +366,8 @@ scripts/               member import, Studio access, test site and the UI check
 | Type errors in `.next/...` | Delete the `.next` folder and run `npm run check` again |
 | `/studio` says "page not found" | You don't have access, or aren't signed in to the website. See [the guide](STUDIO.md#giving-and-removing-access) |
 | Live forms say "couldn't save" | The Supabase settings or tables are missing. See [Part 7](#part-7--go-live) |
+| `npm run test:e2e` says a browser is missing | Run `npx playwright install chromium` once |
+| `npm run test:e2e` says port 3217 is in use | A test site is still running. Close it, or stop the `node` process using that port |
 | `npm audit` lists warnings | Do not run `npm audit fix --force`. It can break the site. Dependabot opens update requests |
 
 **Dependabot pull requests** are automatic package updates. Merge the ones with a green tick after a quick look. Leave TypeScript 7 alone until the linter supports it.
