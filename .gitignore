@@ -15,6 +15,9 @@
 
 # next.js
 /.next/
+/.next-qa/
+/.next-lh/
+/1/
 /out/
 
 # production
@@ -49,3 +52,10 @@ public/uploads/
 
 # local tool settings (per machine)
 .claude/
+
+# QA audit output: keep the written reports, not the raw runs
+/qa-report/*.json
+/qa-report/playwright-report/
+/qa-report/test-results/
+/qa-report/screenshots/
+/qa-report/evidence/

@@ -22,6 +22,10 @@ const eslintConfig = defineConfig([
   globalIgnores([
     // Default ignores of eslint-config-next:
     ".next/**",
+    ".next-qa/**",
+    ".next-lh/**",
+    "1/**",
+    "qa-report/**",
     "out/**",
     "build/**",
     "next-env.d.ts",

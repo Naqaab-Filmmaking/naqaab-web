@@ -3,6 +3,7 @@ import type { NextConfig } from "next";
 const supabase = process.env.SUPABASE_URL && new URL(process.env.SUPABASE_URL).hostname;
 
 const nextConfig: NextConfig = {
+  ...(process.env.QA_NEXT_DIST_DIR ? { distDir: process.env.QA_NEXT_DIST_DIR } : {}),
   cacheComponents: true,
   partialPrefetching: true,
   experimental: { serverActions: { bodySizeLimit: "50kb" } }, // login, password and profile forms carry only text
