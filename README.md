@@ -71,6 +71,8 @@ The first downloads what the site needs. It takes a few minutes, and you only re
 
 No keys or passwords are needed. Form entries are saved in a private `.data` folder on your computer.
 
+**No Node.js on your computer, or a borrowed laptop?** Use a Codespace: a copy of the site that runs in your browser. On the repo page click **Code → Codespaces → Create codespace on main**. Wait for `npm ci` to finish in its terminal, type `npm run dev`, and the site opens in a new tab. Commit and push from its **Source Control** panel as you would in VS Code. Stop it from [your codespaces](https://github.com/codespaces) when you finish, because each account gets limited free hours a month.
+
 **Things to try:**
 
 | Page | What to look at |

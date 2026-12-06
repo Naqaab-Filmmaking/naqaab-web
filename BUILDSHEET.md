@@ -56,6 +56,10 @@ The order of the Home sections for guests and members starts in `src/lib/section
 
 ## Change log
 
+### 2026-12-06 (v1.35 — Codespaces)
+
+- The site runs in a GitHub Codespace: `.devcontainer/devcontainer.json` sets up Node 24, runs `npm ci` and opens port 3000. Inside a Codespace, `next.config.ts` lets the dev server and the sign-in forms answer from `*.app.github.dev`. README Part 2 explains it.
+
 ### 2026-12-06 (v1.34 — documentation check)
 
 - README: the tear-to-register ticket, the Best of Naqaab wide-picture rule, one "See all" link per Home section, `useReduceMotion`, and the browser tests (`npm run test:e2e`, `tests/e2e/`, `qa-report/`) with their two common errors. The launch list now starts with the web lead accepting the GitHub invitation and notes that she still needs Studio access.

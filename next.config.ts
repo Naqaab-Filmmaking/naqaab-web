@@ -1,12 +1,16 @@
 import type { NextConfig } from "next";
 
 const supabase = process.env.SUPABASE_URL && new URL(process.env.SUPABASE_URL).hostname;
+// In a GitHub Codespace the site is opened at <name>-3000.app.github.dev, not localhost.
+const codespace = process.env.CODESPACES === "true" ? ["*.app.github.dev"] : [];
 
 const nextConfig: NextConfig = {
   ...(process.env.QA_NEXT_DIST_DIR ? { distDir: process.env.QA_NEXT_DIST_DIR } : {}),
+  allowedDevOrigins: codespace,
   cacheComponents: true,
   partialPrefetching: true,
-  experimental: { serverActions: { bodySizeLimit: "50kb" } }, // login, password and profile forms carry only text
+  // Login, password and profile forms carry only text.
+  experimental: { serverActions: { bodySizeLimit: "50kb", allowedOrigins: codespace } },
   images: {
     remotePatterns: [
       // YouTube thumbnails for films that have no poster yet
