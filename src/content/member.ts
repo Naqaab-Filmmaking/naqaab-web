@@ -1,8 +1,8 @@
 /**
- * Member-only content for the member strip. Moves to Supabase/Sanity later.
+ * Member-only content for the member strip.
  * Keep entries real: leave a list empty rather than inventing items.
  */
-export type MemberNotice = { id: string; title: string; detail: string; when?: string; href?: string };
+export type MemberNotice = { id: string; title: string; detail: string; when?: string; href?: string; isNext?: boolean }; // isNext: the next club activity
 
 export const memberNotices: MemberNotice[] = [
   {
@@ -12,6 +12,3 @@ export const memberNotices: MemberNotice[] = [
     href: "/picks",
   },
 ];
-
-/** Next club activity for members. Undefined = nothing scheduled yet. */
-export const nextActivity: MemberNotice | undefined = undefined;

@@ -1,199 +1,212 @@
-# Naqaab Website — Buildsheet
+# Buildsheet
 
-The working record of what is built, how it is structured, what changed and what is left.
-**Update this file with every change** (newest entry at the top of the Change log). Product
-decisions live in the Notion hub (Naqaab Website — Project Hub); this file is the code-side mirror.
+How the Naqaab website is built, and the history of every change. Add a line to the [change log](#change-log) with every change, newest first.
 
-- Notion hub: https://app.notion.com/p/4230b0b9891f81619187c036fed021e0
-- PRD Changes v1.1 (functionality / design): in the hub
-- Figma: https://www.figma.com/design/0s0G8WJt21PxNo51fl75bB
-- Launch target: **Tue 15 Dec 2026**
+Everything else has one home:
 
----
-
-## 1. Status — 1 Dec 2026 (v1.10)
-
-Launch target **Tue 15 Dec 2026** (14 days). Legend: ✅ built and verified · 🟡 built, needs real data or a service · ⬜ not built.
-
-### What is present
-
-| Area | State | Notes |
-| --- | --- | --- |
-| Guest home (hero → films → collective → events → Picks teaser → gallery → team → join) | ✅ | Section rhythm v1.7, page flow v1.8 |
-| Member home (hero + member strip → films → collective → events → gallery → team) | 🟡 | Works with demo accounts until Supabase Auth |
-| Hero carousel (5 slides incl. Mannpasand key art, sting video, swipe, keys, autoplay) | ✅ | Arrows bottom-right; 24px dot hit areas |
-| Liquid side rail (goo bubble, follows sections, aligned to the logo axis x=48) | ✅ | Desktop/tablet ≥ 768px |
-| Top bar: haptic Naqaab ⇄ NQ Picks toggle with guest gate + join dialog, Explore grid, watchlist, profile menu | ✅ | Watchlist is a placeholder |
-| Announcement bar (audience, dates, priority, dismiss) | ✅ | |
-| Phone tab bar | ✅ | |
-| Explore Movies (search-first, chips, Netflix rows, `?q=`, splash transition in) | ✅ | |
-| Film pages with YouTube player (click-to-load, privacy mode) | 🟡 | **No YouTube IDs yet**, so films show "Premiering soon" |
-| Events: box office (featured boarding-pass ticket + ticket strips), `/events` filters, ticket cards, expired stamps | ✅ | v1.10 |
-| Event page: booking card, step-by-step registration, Admit One ticket code, expired state | 🟡 | Stores to `.data/` in dev; **needs Supabase** to work live |
-| Join Naqaab waitlist (form + API) | 🟡 | **Validation rules pending (TODO(human))**; needs Supabase live |
-| Member login / logout | 🟡 | Demo accounts only; refused in production |
-| NQ Picks | ⬜ R2 | Guest teaser + member "coming soon" page exist |
-| Naqaab Studio (Sanity) at `/studio` | 🟡 | **Built (v1.11)**: schemas, desk, content layer, publish webhook, seed script. Switch on with a Sanity project (README Part 5) |
-| Admin console (Supabase) | ⬜ | Plan in section 7 |
-| Accessibility + responsive audit | ✅ | v1.12: measurable text meets WCAG AA on 10 pages; no sideways scroll at 375 / 768 / 1024 / 1440. Text over photos is not measured |
-| Production build, types, lint | ✅ | `npm run build`, `tsc`, `eslint` clean |
-
-### What still needs to be built (in order)
-
-1. **Supabase** (blocks going live): project, tables `waitlist` (unique `email`) and `registrations` (unique `event,email`), env vars on Vercel. Without it the live forms return an error by design.
-2. **`validateWaitlist` rules** (TODO(human) in `src/lib/waitlist.ts`).
-3. **Real content**: YouTube IDs for every film, Mannpasand poster, Instagram/YouTube URLs, full 2026–27 board, recruitment dates.
-4. **Deploy**: Vercel project, domain, `SITE_URL`, `AUTH_SECRET`; privacy notice page.
-5. **Switch on Naqaab Studio**: create the Sanity project, keys, CORS, `npm run sanity:seed`, webhook (README Part 5, ~15 min). Steps B7–B8 (roles, editor guide) remain.
-6. **Confirmation emails** for registrations/waitlist (Resend or Supabase SMTP). Until then the ticket screen tells people to screenshot their code.
-7. **Admin console + Supabase Auth for members** (Phase C).
-8. **NQ Picks** (R2).
-
-## 2. Run it
-
-```bash
-cd naqaab-web
-npm install
-npm run dev          # http://localhost:3000
-npm run build        # production build check
-npx tsc --noEmit     # types
-npx eslint src       # lint
-```
-
-Demo login (development only): `member@naqaab.demo` / `naqaab-demo`, or `president@naqaab.demo` / `naqaab-demo`.
-Demo login is refused in production unless `ALLOW_DEMO_LOGIN=true`.
-
-Environment variables (`.env.local`, never committed):
-
-| Variable | Needed for |
+| For | Go to |
 | --- | --- |
-| `AUTH_SECRET` | Signing session cookies (32+ chars). Required in production. |
-| `SITE_URL` | Absolute URLs for share images, e.g. `https://naqaab.in` |
-| `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | Waitlist + registrations storage. Without them, dev writes to `.data/*.json` and production refuses. |
-| `ALLOW_DEMO_LOGIN` | Only for a staging demo. Never on the live site. |
-| `NEXT_PUBLIC_SANITY_PROJECT_ID`, `NEXT_PUBLIC_SANITY_DATASET`, `SANITY_API_READ_TOKEN`, `SANITY_REVALIDATE_SECRET` | Phase B Studio (section 7). Not used yet. |
+| Running the site, editing content, settings, going live | [README](README.md) |
+| What works and what is left | [README Part 6](README.md#part-6--what-works-and-what-is-left) |
+| What the Studio can change, and how to build for it | [STUDIO](STUDIO.md) |
+| Coding standards and reviews | [CONTRIBUTING](CONTRIBUTING.md) |
+| Plans and decisions | [Notion project hub](https://app.notion.com/p/4230b0b9891f81619187c036fed021e0) |
 
-## 3. Architecture
+## Architecture
 
-- **Next.js 16.4 (App Router, Turbopack), React 19.3, TypeScript, Tailwind CSS 4.**
-- **Cache Components is on.** Pages prerender a static shell; anything that reads the session cookie or the clock sits inside `<Suspense>` and streams at request time.
-  - Layout: `<SplashProvider>` → `<Suspense fallback={<GuestChrome/>}><SessionChrome/></Suspense>` → page → Footer. `app/template.tsx` wraps each page in `PageFlow`.
+- **Cache Components is on.** Each page ships a ready-made shell. Anything that reads the session or the clock sits inside `<Suspense>` and arrives afterwards.
+  - Layout: `SplashProvider` → `<Suspense><Suspense fallback={<GuestChrome/>}><SessionChrome/></Suspense></Suspense>` → page → footer. The outer one is needed for pages of newly added films and events. `src/app/(site)/template.tsx` adds the page-to-page motion.
   - Home: `<Suspense fallback={<HomeView role="guest"/>}><HomeForSession/></Suspense>`
-  - Rule: never call `cookies()`, `new Date()` or `Date.now()` outside a Suspense'd component (`getMember()` calls `connection()`); client code reads the clock only in event handlers.
-- **Motion:** `motion` for reveals, springs and gestures; `lenis` smooth scroll (lerp 0.075); all motion respects `prefers-reduced-motion`.
-- **Icons:** `lucide-react`. **Font:** Mona Sans variable with the `wdth` axis (`.type-wide` = 118).
+- **Content** is read through `src/lib/cms.ts`: the originals in `src/content` with the newest Studio edits on top.
+- **Members, waitlist and registrations** are stored in Supabase, or in `.data` on a computer without keys.
+- **The watchlist** is stored in the visitor's browser (`src/lib/watchlist.ts`).
+- **Motion:** `motion` for animation and `lenis` for smooth scrolling. **Icons:** `lucide-react`. **Font:** Mona Sans.
 
-```
-src/
-  app/        layout, template (page flow), page, actions.ts, api/{waitlist,register}, events, join, login, movies, picks, not-found
-  components/
-    shell/    AnnouncementBar, TopBar, ExperienceToggle (haptic switch), JoinGateDialog, SideRail (liquid), MobileTabBar, Footer, Chrome
-    home/     HeroCarousel, MemberStrip, Productions, Collective, Events (box office), PicksTeaser, Gallery, Team, JoinCTA, Section (+SectionHeading, ScrollZoom), HomeView
-    events/   EventCard (ticket + DateBlock + Barcode), FeaturedTicket (+TicketRow), EventsBrowser (filters), RegisterPanel (booking card + stepper + ticket)
-    films/    PosterCard (+TypePoster), FilmRow, ExploreClient (search-first Explore), YouTubePlayer
-    forms/    WaitlistForm, LoginForm
-    motion/   Reveal / Stagger, SmoothScroll, Splash (SplashProvider + SplashLink), PageFlow, CountUp
-    ui/       Logo
-  content/    films, events, slides, announcements, member, people, gallery, site   <- all content until the Studio
-  lib/        auth (sessions), waitlist, registrations, sections (home order + rail), cn
-public/media/ posters/, photos/, brand/, video/
-```
+## Routes
 
-## 4. Routes
+| Route | What |
+| --- | --- |
+| `/` | Home, for guests or members |
+| `/movies`, `/movies/[slug]` | All films with search; one film with its player |
+| `/events`, `/events/[slug]` | All events with filters; one event with registration |
+| `/watchlist` | Films saved in this browser |
+| `/members` | Everyone's name and role. Members only |
+| `/join` | Recruitment waitlist |
+| `/login`, `/account` | Sign in; replace a temporary password |
+| `/welcome`, `/profile` | First-time setup; a member's own profile and account settings |
+| `/picks` | NQ Picks: coming soon |
+| `/p/[slug]` | Extra pages built in the Studio |
+| `/studio` | Naqaab Studio. Designated developers only |
+| `/api/waitlist`, `/api/register` | Save a form |
+| `/api/films` | Film search for the setup. Members only |
+| `/api/photo` | A member's own profile photo |
 
-| Route | What | Rendering |
-| --- | --- | --- |
-| `/` | Guest or member home | Partial prerender; member flow streams |
-| `/movies` | Explore Movies (search-first) | Partial prerender |
-| `/movies/[slug]` | Film page with player | Static params for every film |
-| `/events` | Box office: featured tickets + filterable ticket grid | Partial prerender |
-| `/events/[slug]` | Event page, booking card, register stepper | Static params for every event |
-| `/join` | Waitlist form | Partial prerender |
-| `/login` | Member login | Partial prerender |
-| `/picks` | Guests: teaser · Members: coming soon | Partial prerender; member view streams |
-| `/api/waitlist` | POST waitlist entry | Dynamic |
-| `/api/register` | POST event registration, returns a ticket code | Dynamic |
-| `/studio/[[...tool]]` | Naqaab Studio (setup guide until Sanity is configured) | Full-screen, outside the site chrome |
-| `/api/revalidate` | Sanity webhook → `revalidateTag(type, "max")` | Dynamic |
+The order of the Home sections for guests and members starts in `src/lib/sections.ts` and can be changed in the Studio. The side menu reads the same list.
 
-## 5. Home flows (PRD Changes v1.1, F1)
+## Design system
 
-Defined once in `src/lib/sections.ts`; the rail reads the same list.
+- **Colours** (`globals.css`): `ink-950` to `ink-300`, `paper`, `gold`, `stage`, `ok` and `alert`. Text needs the safe versions: `gold-ink` and `alert-ink` on paper, `alert-soft` on dark. Never use `ink-500` for text on dark.
+- **Layout lines:** the logo and side menu centre on x = 48px. Content starts at x = 128px (`.gutter`).
+- **Sections:** `Section` and `SectionHeading` set the spacing and headings on Home.
+- **Text:** `.display`, `.headline`, `.type-wide`, `.eyebrow`.
+- **Touches:** `.press` on buttons, `.nudge` on arrows, `.sheen` on gold buttons, `.ticket-*` for ticket shapes.
+- **Movement:** `--ease-soft` is a gentle spring for anything that moves under the cursor. `Reveal` and `Stagger` settle the same way.
+- **Films:** `PosterCard` grows out of its place on hover (`FilmHover`). Sideways rows use `ScrollRow`, which adds the edge arrows.
+- **Accessibility:** gold focus ring, tap targets of at least 24px, AA contrast, and no motion for people who turn it off.
 
-- Guest: hero → productions → collective → events → picks (teaser) → gallery → team → join CTA
-- Member: hero (+ member strip) → productions → collective → events → gallery → team
+## Change log
 
-## 6. Design system in code
+### 2026-12-06 (v1.35 — Codespaces)
 
-- **Tokens** (`globals.css` `@theme`): `ink-950…300`, `paper`, `paper-200`, `gold`, `gold-deep`, `gold-soft`, `stage`, `ok`, `alert`; text-safe variants `gold-ink` (gold text on paper), `alert-ink` (red on paper), `alert-soft` (red on dark). Rule: never put `gold` / `gold-deep` / `alert` **text** on paper; never put `ink-500` text on dark.
-- **Layout lines:** left axis x = 48px (logo mask + rail centre), content line x = 128px (`.gutter`), rail bubble ends ≈ 88px.
-- **Section rhythm:** `.section` (`--section-y` ≈ 102px at 1440), `[data-hero] + .section` half top padding, `SectionHeading` (eyebrow + headline + grey sub), `--head-gap`.
-- **Utilities:** `.display`, `.headline`, `.type-wide`, `.eyebrow`, `.grain`, `.marquee`, `.no-scrollbar`.
-- **Tickets:** `.ticket-top` / `.ticket-bottom` (vertical), `.ticket-main` / `.ticket-stub` (horizontal from md up), `.ticket-strip`. Notches are CSS masks.
-- **Micro-interactions:** `.press` (every primary button and chip: squash to 0.965 on press), `.nudge` (arrows slide 4px on hover/focus), `.sheen` (one light sweep on gold CTAs and featured tickets), cards lift and tilt, ticket stubs "tear" on hover, rail bubble squash-and-stretch, toggle springs, page flow (rise from blur), splash into Explore. All off under reduced motion.
-- **Accessibility:** 2px gold focus ring; tap targets ≥ 24px; AA contrast audited per release (method in the v1.10 change-log entry).
+- The site runs in a GitHub Codespace: `.devcontainer/devcontainer.json` sets up Node 24, runs `npm ci` and opens port 3000. Inside a Codespace, `next.config.ts` lets the dev server and the sign-in forms answer from `*.app.github.dev`. README Part 2 explains it.
 
-## 7. Admin — how the site gets updated
+### 2026-12-06 (v1.34 — documentation check)
 
-Full plan in Notion: **Admin Plan — Updating the Site** and **Naqaab Studio — Implementation Plan**.
+- README: the tear-to-register ticket, the Best of Naqaab wide-picture rule, one "See all" link per Home section, `useReduceMotion`, and the browser tests (`npm run test:e2e`, `tests/e2e/`, `qa-report/`) with their two common errors. The launch list now starts with the web lead accepting the GitHub invitation and notes that she still needs Studio access.
+- CONTRIBUTING and the pull request template ask for `npm run test:e2e` when a page, form or sign-in changes.
 
-### Phase A — content as code (now, until the Studio ships)
+### 2026-12-05 (v1.33 — tear the event ticket itself)
 
-Edit the file in `src/content/`, push to GitHub, Vercel redeploys in about a minute.
+- **The tear moved onto the ticket.** On Home and the Events page, the featured event's stub says "Tear to register". Pull it sideways: a short pull springs back, a full one rips it along a ragged edge (the ticket keeps the matching edge) and it falls away, then the event's register window opens (`/events/<slug>#register`). A tap or Enter tears it too. On phones the stub sits under the ticket and tears along its top edge; it still pulls sideways, so scrolling over it never tears it. Events you can't register for keep a plain stub. `TearableTicket` in `events/TearStub.tsx`.
+- The register window's last step is a plain **Confirm registration** button again.
+- Back to a page whose ticket you tore shows it whole again.
 
-- New film → `films.ts` (slug, title, year, origin, poster path, credits); poster in `public/media/posters/`. Playable → `youtubeId`. Featured rows → `bestOf` / `latest` order.
-- Hero slide → `slides.ts` (eyebrow, title, meta, status, synopsis, `art` / `poster` / `keyArt`, CTA, audience). Keep 3–5 live.
-- Announcement → `announcements.ts` (message, link, audience, priority, start/end).
-- Member notice → `member.ts`.
-- Event → `events.ts`: `poster` (portrait) + `image` (landscape); open with `registration: { status: "open", kind, price, closesAt?, capacity?, extraFields? }`; `notify` before dates; when it's over set `status: "past"` + `registration: { status: "closed" }` and it shows as Expired everywhere. The first open event becomes the featured ticket on Home and /events.
-- Team → `people.ts` · Gallery → `gallery.ts` · Stats/socials → `site.ts` (`verified: true` only after a board check).
+### 2026-12-05 (v1.32 — the tear you can see)
 
-### Phase B — Naqaab Studio (Sanity, embedded at `/studio`)
+- **The stub really tears now.** It rips along a ragged edge, and the kept half shows the matching edge, like real paper; the two edges are cut from one random tear line each time. It jolts, then flies off and drops; the ticket appears only after it has gone. Before, the ticket replaced the stub as soon as the server answered, so the tear was cut short.
+- Pulling the stub past the edge of the register window no longer closes the window. The backdrop now closes it only for a click that starts and ends on the backdrop.
 
-**Goal:** the board edits films, events, slides and announcements in a web form and the site updates in seconds, with no code and no redeploy.
+### 2026-12-05 (v1.31 — tear to register, one way to each page)
 
-| Step | Work | Est. |
-| --- | --- | --- |
-| B1 | Create the Sanity project (free plan) + `production` dataset; add env vars; add `cdn.sanity.io` to `images.remotePatterns` | 0.5 d |
-| B2 | Install `sanity` + `next-sanity`; move site pages into a `(site)` route group so the Studio renders without the site chrome; add `app/studio/[[...tool]]/page.tsx` and `sanity.config.ts` | 0.5 d |
-| B3 | **Schemas** that mirror the TypeScript types 1:1, so components don't change: `film` (+ `credit`), `event` (+ `registration` object with `extraFields`), `heroSlide`, `announcement`, `person`, `galleryImage`, `memberNotice`, singleton `siteSettings` (stats, socials, collective copy). Image fields with hotspot; slug fields; validation (e.g. an open event needs a price) | 1 d |
-| B4 | **Seed script** `scripts/seed-sanity.ts`: reads `src/content/*`, uploads images, writes documents, so day one in the Studio matches the site | 0.5 d |
-| B5 | **Data layer** `src/lib/cms.ts`: `getFilms()`, `getEvents()`, `getSlides()`… each a `'use cache'` function with `cacheTag('<type>')` and `cacheLife('max')`, returning the same types as today. If the Sanity env vars are missing it falls back to `src/content/*`, so local dev keeps working. Swap component imports from `@/content/*` to `@/lib/cms` (server reads; client components receive props) | 1 d |
-| B6 | **Instant publish**: Sanity webhook (publish/unpublish) → `POST /api/revalidate` → verify the signature with `SANITY_REVALIDATE_SECRET` → `revalidateTag(doc._type, "max")`. The next visitor gets fresh content (stale-while-revalidate) | 0.5 d |
-| B7 | **Roles and guardrails**: Administrator (President, tech lead), Editor (content/PR team: can publish), Contributor (event coordinators: drafts only, the board publishes). Desk structure opens on "Live now" (open events, live slides, active announcements) | 0.5 d |
-| B8 | **Editor guide** in Notion (with screenshots) + a 20-minute walkthrough with the board | 0.5 d |
+- **Tear the ticket to register** (moved onto the featured event ticket in v1.33). The last step of registering is a ticket: pull its gold stub off at the perforation (`events/TearStub.tsx`). A short pull springs back; a full pull tears it away and saves. If saving fails, the stub comes back and the form shows what to fix. A tap or Enter tears it too.
+- **One link per Home section**, always in the section heading and always "See all …": events, films and members. Removed the extra "More events" label and "Browse every event" card, and the films row's own "See all".
+- **Best of Naqaab shows wide thumbnails only:** the board's picks that have a YouTube thumbnail and no portrait poster, then the newest Naqaab Originals. A picked film comes back once its poster is replaced (`bestOfNaqaab` in `content/films.ts`).
+- The film hover card grows on one soft curve with no bounce, and shrinks back faster.
+- Blocks that zoom into place on Home (the featured event, the Picks card) no longer fade in too. Fading kept their text below readable contrast until it was far up the screen; this clears the last contrast failures on Home from the QA recheck.
 
-Total ≈ **5 working days**. Later: Presentation tool / Draft Mode for live preview, scheduled publishing for slides and announcements.
+### 2026-12-05 (v1.30 — fixes from the QA audit)
 
-**Sequencing recommendation:** launch on 15 Dec with Phase A (all content is already in code) and ship the Studio in the week after launch, keeping launch risk low. If Supabase is finished by 8 Dec, B1–B6 can land before launch.
+- **Waitlist checks on the server:** name, a real email, an Indian mobile number if given, college, year, at least one craft and consent. Wrong answers show under their field.
+- **Ticket codes stay private.** Registering again with the same email used to show the first code and replace the details, so anyone who knew your email could take your ticket. Now the second try is refused and shows nothing.
+- **Accessibility:** links and buttons are named by the words they show (logo, event tickets, board cards, the account button), the hero dots have 24px tap areas, the announcement link has a name on phones, the 404 has a page title, the featured event title is a level-2 heading, and the collective's source line has more contrast.
+- **No hydration warning with reduced motion:** `useReduceMotion` (`src/lib/useReduceMotion.ts`) replaces motion's hook, which read the setting during the first render.
+- Phones skip the hero's 600 KB video and its poster, and computers without a graphics card skip the starfield, which froze the page there.
+- Event ticket titles get the full card width on phones, up to three lines.
 
-### Phase C — Admin console (`/admin`, Supabase)
+### 2026-12-05 (v1.29 — member contact-sheet stamps)
 
-Waitlist table + CSV export; event registrations per event (count, CSV, door check-in by ticket code); member accounts (CSV import, temporary passwords, forced reset, deactivate); Picks moderation (R2). Protected by Supabase Auth roles (`board`, `admin`).
+- Kept the members grid's cursor lens and gave its small resting portraits numbered, perforated film-stamp frames that recede as a portrait grows.
 
-## 8. Launch checklist (15 Dec)
+### 2026-12-05 (v1.28 — leaving a page, and smoother movement)
 
-- [ ] `validateWaitlist` rules (TODO(human) in `src/lib/waitlist.ts`)
-- [ ] Supabase project: `waitlist` + `registrations` tables, env vars on Vercel
-- [ ] Recruitment dates in `events.ts` once fixed
-- [ ] YouTube IDs for every film; Mannpasand poster or thumbnail
-- [ ] Instagram + YouTube URLs in `site.ts`
-- [ ] Full 2026–27 board in `people.ts` (photos optional)
-- [ ] Re-check the stats in `site.ts`
-- [ ] Vercel project + domain + `SITE_URL` + `AUTH_SECRET`
-- [ ] Privacy notice page (waitlist/registration data, retention)
-- [ ] Lighthouse on phone (target 90+) and a re-run of the v1.10 contrast/responsive audit
-- [ ] Supabase Auth for members (or hide member login at launch)
+- **Films stop when you leave their page.** Next keeps the last pages alive but hidden, so the player kept playing after Back, and `#play` in the address started it again. Film hover cards, the gallery viewer, the register sheet, event filters, member portraits and the hero's pause now reset too (`lib/usePageState.ts`).
+- The page behind a pop-up stays still and doesn't shift sideways (`useScrollLock`). A page opened mid-scroll starts at the top. Back closes the account menu and the Picks message. The Explore Movies button works from a film's page.
+- **Less work for the browser:** pages and section headings no longer blur in, and the starfield draws half as often while nothing moves.
+- YouTube thumbnails try again when they time out, instead of leaving an empty tile.
 
-## 9. Known gaps
+### 2026-12-05 (v1.27 — wide film tiles)
 
-- No confirmation emails yet (the ticket screen tells people to screenshot the code).
-- Hero sting ends on the grey mask frame; consider a gold re-render from `NQ Intro Redesign/source/render.py`.
-- Watchlist (bookmark, ＋) is a placeholder until member accounts and NQ Picks exist.
-- Team cards use initials until photos are provided.
-- Splash and page-flow timing were checked by measurement in a throttled preview; check the feel on a real phone before launch.
+- Film tiles are wide (16:9) thumbnails, like Prime Video's rows: in rows, search results, the watchlist, the profile and event pages. The YouTube thumbnail fills the tile.
+- A film with a portrait poster shows it whole beside its title, over a blurred copy. A film with neither gets a title tile.
+- Hover: the tile grows into one card, the thumbnail melting into the details: title, collection, Play (View film without a video), more info, watchlist, type, year, length, language, genres, director and brief. A detail the film doesn't have is left out.
 
-## 10. Change log
+### 2026-12-05 (v1.26 — the film archive)
+
+- **57 films**, 50 of them playable: the 49 other uploads from the video library workbook join the originals (`src/content/archive.ts`), and Mannpasand got its video, date and length. Stories and credits are as the uploads give them, lightly trimmed. View counts and other performance figures are left out.
+- Collections: Naqaab Originals, 10DFC 2026, 10DFC 2021, Naqaab Debuts, 50 Hour Films, Music Videos, Specials & Documentaries. Best of Naqaab and Latest are unchanged.
+- Film pages show the type and release date; the Studio's film form has both.
+
+### 2026-12-05 (v1.25 — members grid)
+
+- **Members page:** everyone is a small tile that grows near the cursor and shrinks back when it leaves. On phones the ones mid-screen grow. Click one for the portrait, name and role. The page is titled Naqaab Family; its search and filters are gone.
+- Photos come from members' own profiles, else from the board's portraits in the Studio. People without one get their initials. The profile page says that members see the photo.
+- **Background, whole public site:** a moving starfield (`Galaxy`, from React Bits) fixed behind every page. Dark Home sections show it, alternate ones faintly; the cream Picks section and the hero stay solid. Not on sign-in, setup or password pages (they have the poster wall) or in the Studio. It is faint and slow with darkened edges; scrolling flies through it (down goes in, up comes back, a fast scroll draws short streaks). Still for visitors who prefer reduced motion. Settings: `src/components/galaxy/StarField.tsx`.
+
+### 2026-12-05 (v1.24 — profile menu size, faster profile)
+
+- The profile menu is smaller, sized to its links.
+- The profile page shows its banner and an outline at once. Before, it stayed black until the database answered.
+- Phones: labels on the featured event are readable on bright photos, the film search hint fits, and the Register bar sits flush on the menu.
+
+### 2026-12-04 (v1.23 — account menu, profile banner)
+
+- **Profile picture in the top bar** opens a menu for members too: Profile, Watchlist, Members and Log out. The watchlist's bookmark icon is gone from the top bar; the menu has it.
+- **Profile** has a banner at the top, a wall of our film posters. Change it in the Studio under **Club details**.
+
+### 2026-12-04 (v1.22 — Naqaab Studio)
+
+- **Our own Studio** replaces Sanity, which was never connected. Designated developers click things on the page to edit them, or use forms. [STUDIO.md](STUDIO.md) lists what it can change and what needs code.
+- **Sign-in** takes the website account, a separate password and a code from an authenticator app. `npm run studio` decides who has access.
+- **Permanent log:** every edit and sign-in is a row in `studio_log`, which the database refuses to change or delete. The site's content is the newest rows on top of `src/content`.
+- **New rule:** every feature gets its Studio part in the same pull request. `npm run check` fails on fixed words outside `<T>`.
+- **Also new:** extra pages built from blocks, editable colours and Home order, and members' profile photos.
+- **Fixed:** film and event pages failed on the live build after their content changed, because the menus read the address outside `<Suspense>`.
+- **Try it safely** with `npm run dev:test`, which never touches the live data.
+
+### 2026-12-04 (v1.21 — size limits)
+
+- **Forms:** 150 characters an answer and 10,000 for a whole form, set in `src/lib/limits.ts`. Use `text()` and `readForm()` for anything new that people can send.
+- **Database:** no row over 16 KB, at most 5,000 waitlist entries and 10,000 registrations (`cap_table` in `supabase/schema.sql`). At its fullest this uses under half of the free space.
+- **Photos:** nothing can be uploaded yet. The Studio plan sets the limits for when it can.
+
+### 2026-12-04 (v1.20 — profile redesign)
+
+- **First login** ends on Home. Editing a profile returns to it.
+- **Profile** (`/profile`): a backdrop made from the member's five films, a tagline, their top five, the club films they are credited on, their watchlist and the cinemas they watch.
+- **Account settings** (change password, log out) now live on the profile. `/account` only replaces a temporary password. The avatar opens the profile directly.
+- **Filmography** matches full names in the film credits, so a credit must be spelled like the member's record.
+
+### 2026-12-04 (v1.19 — login wall, first-time setup, profiles)
+
+- **Login:** a drifting wall of our posters and photos (`DriftWall`, adapted from React Bits) behind a pane of glass. The password page and setup use it too (`WallStage`).
+- **First-time setup** (`/welcome`): members check their details, choose where they belong in cinema and pick five favourite films. It opens after sign-in until it is done, and can be put off.
+- **Profile** (`/profile`): staged as the opening of a film, with a clapperboard of their details, their top five and their home cinema.
+- **Film search** uses TMDB when `TMDB_TOKEN` is set, otherwise Wikidata. Both run on our server, because some Indian networks block TMDB.
+- **New table** `member_profiles`, created in Supabase on 4 December.
+
+### 2026-12-04 (v1.18 — softer movement, film-strip menu)
+
+- **Film hover:** the poster itself grows from its place in the row, shows Play, + and the brief over its lower part, and shrinks back when the cursor leaves.
+- **Whole site:** buttons lift to meet the cursor and spring back, arrows and tickets move with the same soft spring, and sections settle as they appear. Saving a film sends out a few gold sparks. People who turn motion off see none of this.
+- **Side menu:** a strip of film with one frame per section. Its holes run as the page scrolls, the gold circle stretches as it travels, and the new icon gives a small wiggle.
+
+### 2026-12-04 (v1.17 — film hover card, edge arrows, clean-up)
+
+- **Film hover card:** resting the cursor on a poster pops it into a card with Play, a watchlist button and a short brief. Films without a synopsis state who made them, from the credits. Touch goes straight to the film page.
+- **Edge arrows:** the Home banner and every film row show an arrow only when the cursor is at that edge. They replace the banner's two corner buttons. Both glide sideways with the same motion (`GLIDE` in `EdgeArrow.tsx`).
+- **Side menu:** the gold circle slides inside the bar instead of sticking out of it.
+- **Board cards:** one person glides to the centre and rests before the next follows. The speeds are at the top of `BoardCarousel.tsx`.
+- **Watchlist works:** + saves a film in this browser, signed in or not. `/watchlist` shows everything saved. It opens from the bookmark or the profile menu. The banner shows + on film slides only.
+- **Clean-up:** removed two unused images and unused event data. Each fact in the docs now has one home.
+
+
+### 2026-12-04 (v1.16 — new side rail)
+
+- **New look:** a dark rail with the current item on a gold disc, in a bite cut from its edge. The shape is a calculated path, which replaces the blur filter.
+- **Motion:** on Home the disc glides with the scroll and settles on an icon when scrolling stops. On Movies, Events and Members it moves to the matching item; on other pages it closes.
+
+### 2026-12-04 (v1.15 — board carousel)
+
+- **Team section on Home:** the board is a looping deck of cards (`BoardCarousel`), styled after ThreeUI's Character Filmstrip (MIT). It turns slowly by itself and the cursor steers it; click, arrow keys or a sideways swipe picks a card. Vertical scrolling always moves the page. The members page stays a list.
+- **CSS modules don't work here:** `next.config.ts` sends every `.css` file through Tailwind's loader, which drops the class names. Use a plain stylesheet with prefixed names.
+
+### 2026-12-03 (v1.14 — overlaps fixed, member directory)
+
+- **Member home:** the three cards sit below the banner instead of on top of its buttons.
+- **Banner:** text has its own space at every size (beside the picture from 1280px, below it on smaller screens) and words inside photos no longer show through.
+- **Other overlaps:** moving craft names behind the side menu, and the footer behind the booking bar on event pages.
+- **`/members`:** everyone's name and role (Board position, Mancom or Workcom) with search and filters. Opened from **View all members** in the Team section. Members only; guests are sent to login.
+- **Profile menu:** shows the member's name and role.
+
+### 2026-12-03 (v1.13 — member database)
+
+- **Normalised tables** in `supabase/schema.sql`: `members`, `member_terms` (one row per person per academic year), `member_departments`, `member_skills`, `member_accounts`. Phone and registration numbers, gender, college and year of study are left out.
+- **`npm run members`** imports the club spreadsheet and issues temporary passwords, into Supabase when configured and `.data/members.json` otherwise.
+- **Real member login** replaces the planned Supabase Auth: college email, temporary password, forced change on first sign-in (`/account`), lockout after five wrong tries. Test accounts still work in development only.
+- **Team section** shows the full 2026–27 board.
+- **Supabase keys:** uses the new `SUPABASE_SECRET_KEY` format. The old way of sending it would have been rejected.
+- **Not tested:** removing a skill or department when it disappears from a later spreadsheet.
+- **Supabase:** the tables are created and all 175 members are uploaded. No passwords issued yet.
 
 ### 2026-12-03 (v1.12 — handover review)
 
@@ -273,7 +286,7 @@ Waitlist table + CSV export; event registrations per event (count, CSV, door che
   - **Expired**: 10DFC 2026 and its Premiere show "Event over" (disabled button), "This event is over." and a link to the films. The API refuses registrations for past events.
   - Home Events: the bento is replaced by a horizontal row of `EventCard`s.
 - Content model (`events.ts`): `status: upcoming | tba | past`, `endDate`, `dateNote`, `duration`, `language`, `thingsToKnow`, `poster`, and `registration.extraFields` (custom questions). Removed `kicker`, `rules`, `contacts`, the `waitlist` registration status and the placeholder "10DFC next edition" event. **Recruitments is now an open (free) registration of interest** with a craft question.
-- `src/lib/registrations.ts`: mobile number (Indian 10-digit) and college required, extra-field answers stored in `answers`, re-registering with the same email updates the row and keeps the same ticket code.
+- `src/lib/registrations.ts`: mobile number (Indian 10-digit) and college required, extra-field answers stored in `answers`, one registration per email and event; a repeat is refused without the code (v1.30).
 - Fixes: the register sheet is portalled to `<body>` (the sticky aside was trapping its z-index under the top bar); the Today / This weekend filters read the clock only after a click (Cache Components prerender rule) and use local, not UTC, dates.
 
 ### 2026-11-26 (v1.5 — Apple-style section system)

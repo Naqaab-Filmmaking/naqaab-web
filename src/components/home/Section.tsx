@@ -1,14 +1,16 @@
 "use client";
 
-import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
+import { motion, useScroll, useTransform } from "motion/react";
+import { useReduceMotion } from "@/lib/useReduceMotion";
 import { useRef, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
+import { T } from "@/components/T";
 
 export type Tone = "base" | "alt" | "paper";
 
 const TONE: Record<Tone, string> = {
-  base: "bg-ink-950 text-paper",
-  alt: "bg-stage text-paper",
+  base: "text-paper", // see-through: the starfield shows
+  alt: "bg-stage/80 text-paper",
   paper: "bg-paper text-ink-950",
 };
 
@@ -39,7 +41,7 @@ const ease = [0.22, 1, 0.36, 1] as const;
 /**
  * Section heading (v1.7): a small coloured eyebrow, a short headline, and the explanation
  * as a normal grey line underneath (the v1.5 one-sentence two-tone headline ran to three lines).
- * The block rises and un-blurs as it enters.
+ * The block rises as it enters.
  */
 export function SectionHeading({
   eyebrow,
@@ -56,9 +58,9 @@ export function SectionHeading({
   tone?: Tone;
   align?: "left" | "center";
 }) {
-  const reduce = useReducedMotion();
-  const from = { opacity: 0, y: reduce ? 0 : 28, filter: reduce ? "none" : "blur(10px)" };
-  const to = { opacity: 1, y: 0, filter: "blur(0px)" };
+  const reduce = useReduceMotion();
+  const from = { opacity: 0, y: reduce ? 0 : 28 };
+  const to = { opacity: 1, y: 0 };
   const paper = tone === "paper";
   return (
     <header
@@ -76,10 +78,10 @@ export function SectionHeading({
             transition={{ duration: 0.7, ease }}
             className={cn("mb-3 text-[15px] font-bold tracking-[-0.01em]", paper ? "text-gold-ink" : "text-gold")}
           >
-            {eyebrow}
+            <T>{eyebrow}</T>
           </motion.p>
           <motion.h2 variants={{ from, to }} transition={{ duration: 0.8, ease }} className="headline">
-            {title}
+            <T>{title}</T>
           </motion.h2>
           {sub && (
             <motion.p
@@ -87,7 +89,7 @@ export function SectionHeading({
               transition={{ duration: 0.8, ease }}
               className={cn("mt-4 max-w-2xl text-lg leading-relaxed md:text-xl", paper ? "text-ink-600" : "text-ink-300", align === "center" && "mx-auto")}
             >
-              {sub}
+              <T>{sub}</T>
             </motion.p>
           )}
         </motion.div>
@@ -107,12 +109,12 @@ export function SectionHeading({
  */
 export function ScrollZoom({ children, className }: { children: ReactNode; className?: string }) {
   const ref = useRef<HTMLDivElement>(null);
-  const reduce = useReducedMotion();
+  const reduce = useReduceMotion();
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "start 0.35"] });
   const scale = useTransform(scrollYProgress, [0, 1], [reduce ? 1 : 0.92, 1]);
-  const opacity = useTransform(scrollYProgress, [0, 0.6], [reduce ? 1 : 0.35, 1]);
+  // Zoom only, no fade: a faded ticket or card is unreadable text (WCAG contrast) until it's far up the screen.
   return (
-    <motion.div ref={ref} style={{ scale, opacity }} className={cn("origin-top will-change-transform", className)}>
+    <motion.div ref={ref} style={{ scale }} className={cn("origin-top will-change-transform", className)}>
       {children}
     </motion.div>
   );

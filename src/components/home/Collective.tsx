@@ -3,19 +3,22 @@
 import { ArrowRight } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
+import { motion, useScroll, useTransform } from "motion/react";
+import { useReduceMotion } from "@/lib/useReduceMotion";
 import { useRef } from "react";
 import { CountUp } from "@/components/motion/CountUp";
 import { Stagger, StaggerItem } from "@/components/motion/Reveal";
 import type { SiteSettings } from "@/lib/cms";
 import { Section, type Tone } from "./Section";
+import { T } from "@/components/T";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
+/** Where each picture sits, and how fast it drifts. */
 const PHOTOS = [
-  { src: "/media/photos/screening-9.jpg", alt: "A packed MV Seminar Hall at the 10DFC 2026 premiere", cls: "left-0 top-6 w-[62%] -rotate-3", speed: -60 },
-  { src: "/media/photos/screening-3.jpg", alt: "The audience reacting during a screening", cls: "right-0 top-0 w-[46%] rotate-[4deg]", speed: 40 },
-  { src: "/media/photos/screening-10.jpg", alt: "Hosts at the podium", cls: "bottom-0 left-[22%] w-[48%] rotate-[2deg]", speed: -20 },
+  { cls: "left-0 top-6 w-[62%] -rotate-3", speed: -60 },
+  { cls: "right-0 top-0 w-[46%] rotate-[4deg]", speed: 40 },
+  { cls: "bottom-0 left-[22%] w-[48%] rotate-[2deg]", speed: -20 },
 ];
 
 /**
@@ -24,7 +27,7 @@ const PHOTOS = [
  */
 export function Collective({ tone, guest, collective }: { tone: Tone; guest: boolean; collective: SiteSettings["collective"] }) {
   const ref = useRef<HTMLDivElement>(null);
-  const reduce = useReducedMotion();
+  const reduce = useReduceMotion();
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
   const wordX = useTransform(scrollYProgress, [0, 1], reduce ? ["0%", "0%"] : ["8%", "-28%"]);
   const ys = [
@@ -32,7 +35,8 @@ export function Collective({ tone, guest, collective }: { tone: Tone; guest: boo
     useTransform(scrollYProgress, [0, 1], [0, reduce ? 0 : PHOTOS[1].speed]),
     useTransform(scrollYProgress, [0, 1], [0, reduce ? 0 : PHOTOS[2].speed]),
   ];
-  const stats = collective.stats.filter((s) => s.verified);
+  const { stats: numbers = [], crafts = [] } = collective; // either can be emptied in the Studio
+  const stats = numbers.filter((s) => s.verified);
 
   return (
     <Section id="collective" tone={tone}>
@@ -44,7 +48,7 @@ export function Collective({ tone, guest, collective }: { tone: Tone; guest: boo
         style={{ x: wordX }}
         className="type-wide pointer-events-none absolute left-0 top-10 whitespace-nowrap text-[22vw] font-black leading-none text-transparent [-webkit-text-stroke:1px_rgba(244,238,227,0.07)]"
       >
-        COLLECTIVE
+        <T>COLLECTIVE</T>
       </motion.p>
 
       <div className="gutter relative">
@@ -57,7 +61,7 @@ export function Collective({ tone, guest, collective }: { tone: Tone; guest: boo
               transition={{ duration: 0.8, ease }}
               className="mb-5 text-[15px] font-bold text-gold"
             >
-              The Naqaab Collective
+              <T>The Naqaab Collective</T>
             </motion.p>
             <motion.h2
               className="type-wide display text-[clamp(3rem,7.4vw,7rem)]"
@@ -66,10 +70,10 @@ export function Collective({ tone, guest, collective }: { tone: Tone; guest: boo
               viewport={{ once: true, amount: 0.25 }}
               transition={{ staggerChildren: 0.09 }}
             >
-              <WordReveal>Naqaab&nbsp;</WordReveal>
-              <WordReveal>means&nbsp;</WordReveal>
+              <WordReveal><T>Naqaab&nbsp;</T></WordReveal>
+              <WordReveal><T>means&nbsp;</T></WordReveal>
               <WordReveal>
-                <span className="text-gold">mask.</span>
+                <span className="text-gold"><T>mask.</T></span>
               </WordReveal>
             </motion.h2>
             <motion.p
@@ -79,28 +83,29 @@ export function Collective({ tone, guest, collective }: { tone: Tone; guest: boo
               transition={{ duration: 0.9, ease, delay: 0.3 }}
               className="type-wide mt-3 text-[clamp(1.6rem,3.2vw,2.8rem)] font-extrabold leading-tight text-paper/50"
             >
-              The work is the face.
+              <T>The work is the face.</T>
             </motion.p>
             <motion.p
               initial={{ opacity: 0, y: reduce ? 0 : 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.25 }}
               transition={{ duration: 0.9, ease, delay: 0.4 }}
+              data-edit="site/main"
               className="mt-8 max-w-xl text-xl leading-relaxed text-ink-300"
             >
               {collective.brief}
             </motion.p>
             {guest && (
               <Link href="/join" className="group mt-8 inline-flex items-center gap-3 rounded-full border border-gold/50 px-6 py-3 font-semibold text-gold transition hover:bg-gold hover:text-ink-950">
-                Make films with us <ArrowRight size={18} className="transition-transform group-hover:translate-x-1" />
+                <T>Make films with us</T> <ArrowRight size={18} className="nudge" />
               </Link>
             )}
           </div>
 
-          <div className="relative h-[380px] sm:h-[460px] lg:h-[520px]">
-            {PHOTOS.map((p, i) => (
+          <div data-edit="site/main" className="relative h-[380px] sm:h-[460px] lg:h-[520px]">
+            {PHOTOS.map((p, i) => collective.photos?.[i] && (
               <motion.div
-                key={p.src}
+                key={collective.photos[i].src}
                 style={{ y: ys[i] }}
                 initial={{ opacity: 0, scale: reduce ? 1 : 0.92 }}
                 whileInView={{ opacity: 1, scale: 1 }}
@@ -109,7 +114,7 @@ export function Collective({ tone, guest, collective }: { tone: Tone; guest: boo
                 className={`absolute ${p.cls}`}
               >
                 <div className="grain group relative aspect-[4/3] overflow-hidden rounded-2xl border-[6px] border-ink-900 shadow-[0_30px_80px_rgba(0,0,0,0.6)] transition-transform duration-700 hover:rotate-0 hover:scale-[1.03]">
-                  <Image src={p.src} alt={p.alt} fill sizes="(max-width:1024px) 60vw, 30vw" className="object-cover" />
+                  <Image src={collective.photos[i].src} alt={collective.photos[i].alt} fill sizes="(max-width:1024px) 60vw, 30vw" className="object-cover" />
                 </div>
               </motion.div>
             ))}
@@ -124,7 +129,7 @@ export function Collective({ tone, guest, collective }: { tone: Tone; guest: boo
         </div>
 
         {stats.length > 0 && (
-          <div className="relative overflow-hidden rounded-[32px] bg-gold text-ink-950" style={{ marginTop: "calc(var(--head-gap) * 1.5)" }}>
+          <div data-edit="site/main" className="relative overflow-hidden rounded-[32px] bg-gold text-ink-950" style={{ marginTop: "calc(var(--head-gap) * 1.5)" }}>
             <Image src="/media/brand/mask.png" alt="" width={420} height={420} className="pointer-events-none absolute -right-16 -top-20 opacity-[0.12] mix-blend-multiply" />
             <Stagger className="relative grid grid-cols-2 md:grid-cols-5">
               {stats.map((s, i) => (
@@ -139,14 +144,14 @@ export function Collective({ tone, guest, collective }: { tone: Tone; guest: boo
                 </StaggerItem>
               ))}
             </Stagger>
-            <p className="relative border-t border-ink-950/15 px-7 py-3 text-xs font-semibold text-ink-950/60 md:px-9">{collective.statsSource}</p>
+            <p className="relative border-t border-ink-950/15 px-7 py-3 text-xs font-semibold text-ink-950/75 md:px-9">{collective.statsSource}</p>
           </div>
         )}
       </div>
 
-      <div className="relative space-y-4" style={{ marginTop: "var(--head-gap)" }} aria-label="Crafts we work in">
-        <Marquee items={collective.crafts} />
-        <Marquee items={[...collective.crafts].reverse()} reverse outline />
+      <div data-edit="site/main" className="relative space-y-4" style={{ marginTop: "var(--head-gap)" }} aria-label="Crafts we work in">
+        <Marquee items={crafts} />
+        <Marquee items={[...crafts].reverse()} reverse outline />
       </div>
     </Section>
   );
@@ -154,7 +159,7 @@ export function Collective({ tone, guest, collective }: { tone: Tone; guest: boo
 
 /** One word that rises out of its own mask; timing comes from the parent heading. */
 function WordReveal({ children }: { children: React.ReactNode }) {
-  const reduce = useReducedMotion();
+  const reduce = useReduceMotion();
   return (
     <span className="inline-block overflow-hidden pb-[0.06em] align-bottom">
       <motion.span
@@ -169,7 +174,7 @@ function WordReveal({ children }: { children: React.ReactNode }) {
 
 function Marquee({ items, reverse = false, outline = false }: { items: string[]; reverse?: boolean; outline?: boolean }) {
   return (
-    <div className="overflow-hidden">
+    <div className="overflow-hidden md:[mask-image:linear-gradient(to_right,transparent_100px,#000_160px)]">
       <div className={`flex w-max gap-10 whitespace-nowrap ${reverse ? "marquee-reverse" : "marquee"}`}>
         {[...items, ...items].map((c, i) => (
           <span

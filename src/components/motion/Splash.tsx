@@ -3,8 +3,10 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
+import { useReduceMotion } from "@/lib/useReduceMotion";
 import { createContext, Suspense, useCallback, useContext, useEffect, useRef, useState } from "react";
+import { T } from "@/components/T";
 
 /**
  * "Splash" page change into Explore (PRD Changes v1.7).
@@ -24,7 +26,7 @@ const ease = [0.76, 0, 0.24, 1] as const;
 
 export function SplashProvider({ children }: { children: React.ReactNode }) {
   const router = useRouter();
-  const reduce = useReducedMotion();
+  const reduce = useReduceMotion();
   const [phase, setPhase] = useState<Phase>("idle");
   const [origin, setOrigin] = useState({ x: 0, y: 0, r: 0 });
   const target = useRef<string | null>(null);
@@ -95,7 +97,7 @@ export function SplashProvider({ children }: { children: React.ReactNode }) {
                 <motion.div animate={{ scale: [1, 1.06, 1] }} transition={{ duration: 1.2, repeat: Infinity, ease: "easeInOut" }}>
                   <Image src="/media/brand/mask.png" alt="" width={96} height={96} priority className="opacity-90" />
                 </motion.div>
-                <span className="type-wide text-sm font-bold uppercase tracking-[0.3em] text-gold">Explore</span>
+                <span className="type-wide text-sm font-bold uppercase tracking-[0.3em] text-gold"><T>Explore</T></span>
               </div>
             </motion.div>
           </motion.div>

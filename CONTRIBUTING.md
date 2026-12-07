@@ -5,7 +5,7 @@ Thanks for helping build this. This guide is the contract for how we work so the
 ## 1. The loop
 
 ```
-Backlog item / issue → branch → small commits → npm run check + build → PR (template) → CI + Vercel preview → review → squash-merge → log it
+Backlog item / issue → branch → small commits → npm run check + build → PR (template) → CI → review → squash-merge → log it
 ```
 
 - **Pick work** from the Notion [Backlog](https://app.notion.com/p/4230b0b9891f81f4b5d4e946f1a6eaae) or a GitHub issue. Assign yourself so nobody duplicates it.
@@ -21,7 +21,7 @@ Backlog item / issue → branch → small commits → npm run check + build → 
 | `feat/` | New user-facing behaviour (`feat/event-capacity`) |
 | `fix/` | Bug fixes (`fix/rail-bubble-picks`) |
 | `content/` | Content-model or seed changes (`content/add-workshop-fields`) |
-| `chore/` | Tooling, deps, CI (`chore/bump-sanity`) |
+| `chore/` | Tooling, deps, CI (`chore/bump-next`) |
 | `docs/` | README, BUILDSHEET, guides |
 | `refactor/` | Internal changes with no behaviour change |
 
@@ -35,7 +35,7 @@ Keep branches short-lived (days, not weeks). Rebase on `main` if it moves: `git 
 feat(events): show remaining seats on the booking card
 fix(toggle): stop guests reaching /picks via keyboard arrows
 content(film): add runtime and language to the schema
-chore(deps): bump next-sanity to 13.6
+chore(deps): bump motion to 14.15
 ```
 
 Scopes we use: `home`, `hero`, `rail`, `toggle`, `events`, `films`, `explore`, `join`, `auth`, `studio`, `cms`, `api`, `design`, `a11y`, `ci`, `deps`. Small, focused commits; the PR is squash-merged so its title becomes the final commit — write it in the same format.
@@ -44,8 +44,8 @@ Scopes we use: `home`, `hero`, `rail`, `toggle`, `events`, `films`, `explore`, `
 
 - Fill in the template: **what and why**, **how to check**, **screenshots (375px and 1440px)** for any visual change, and the checklist.
 - Keep PRs reviewable (< ~400 changed lines where possible). Split big work behind small PRs.
-- CI must be green. Open the **Vercel preview** on a real phone before asking for review.
-- One approval from a code owner is required. Reviewers: check behaviour on the preview, not just the diff.
+- CI must be green.
+- Get one approval from a code owner. Reviewers: run the branch and try the change, not just read the diff.
 - Resolve every review thread before merging. Squash-merge; delete the branch.
 
 ### Definition of done
@@ -53,9 +53,9 @@ Scopes we use: `home`, `hero`, `rail`, `toggle`, `events`, `films`, `explore`, `
 - [ ] Works on phone, tablet and desktop (375 / 768 / 1024 / 1440) with no sideways scroll
 - [ ] Keyboard and screen-reader friendly: real buttons/links, labels, visible focus, `aria-*` where needed
 - [ ] Contrast passes (`scripts/audit-ui.js`), motion respects reduced-motion
-- [ ] `npm run check` and `npm run build` pass
+- [ ] `npm run check` and `npm run build` pass, and `npm run test:e2e` if you changed a page, form or sign-in
 - [ ] Copy is factual (no invented numbers, loglines or promises)
-- [ ] `BUILDSHEET.md` §10 change log updated; Notion Changelog row for user-visible changes; Decision Log row if you decided something
+- [ ] `BUILDSHEET.md` change log updated; Notion Changelog row for user-visible changes; Decision Log row if you decided something
 
 ## 5. Code conventions
 
@@ -71,19 +71,19 @@ Scopes we use: `home`, `hero`, `rail`, `toggle`, `events`, `films`, `explore`, `
 ### TypeScript
 
 - `strict` is on. No `any`; prefer discriminated unions (see `Registration` in `content/events.ts`).
-- Types for content live next to their local data in `src/content/*`. The Sanity schema and the GROQ projection must match them (README Part 8).
+- Types for content live next to their local data in `src/content/*`. The Studio's fields in `src/lib/studio/fields.ts` must match them.
 
 ### Styling
 
 - Tailwind CSS 4 with the tokens in `globals.css` (`@theme`). **No hard-coded colours** in components; add a token if you need one.
-- Follow the contrast rules and layout lines in BUILDSHEET.md section 6. Use `.gutter` for page padding, `<Section>` + `<SectionHeading>` for Home sections.
+- Follow the contrast rules and layout lines in the BUILDSHEET.md design system. Use `.gutter` for page padding, `<Section>` + `<SectionHeading>` for Home sections.
 - Micro-interactions: `.press` on primary buttons/chips, `.nudge` on forward arrows, `.sheen` on gold CTAs. Don't invent one-off hover effects.
 - Use `cn()` from `lib/cn.ts` to merge class names.
 
 ### Motion
 
-- Use `motion/react`. Every animation must have a reduced-motion path (`useReducedMotion()`).
-- Animate `transform` and `opacity`. If you animate `transform`/`filter` on a wrapper of fixed-position children, clear it at the end (see `PageFlow`).
+- Use `motion/react`. Every animation must have a reduced-motion path (`useReduceMotion()` from `src/lib/useReduceMotion.ts`, which hydrates safely; not motion's `useReducedMotion`).
+- Animate `transform` and `opacity`. Not `filter` on large blocks: it lags. Keep `transform` off a wrapper of fixed-position children (see `PageFlow`).
 - Respect the existing rhythm: entrances ~0.6–0.9s with `[0.22, 1, 0.36, 1]`; presses ~0.08–0.2s; springs for physical things (rail, toggle).
 
 ### Files and naming
@@ -99,14 +99,14 @@ Scopes we use: `home`, `hero`, `rail`, `toggle`, `events`, `films`, `explore`, `
 - Dialogs: `role="dialog"`, `aria-modal`, Esc closes, focus stays inside.
 - Tap targets ≥ 24px (44px for primary phone actions).
 
-## 6. Changing the content model
+## 6. Every feature includes its Studio part
 
-Change these four together in one PR (README Part 8): the type in `src/content/<type>.ts`, the schema in `src/sanity/schemaTypes`, the projection in `src/lib/cms.ts`, and the mapping in `scripts/seed-sanity.ts`. Tell the content team in the PR description what changes in the Studio.
+Anything added or changed on the site must be editable in the Studio **in the same pull request**. [STUDIO.md](STUDIO.md#for-developers-building-the-studio-part) says what to add for each case. If something truly can't be edited there, list it under [What needs the dev team](STUDIO.md#what-needs-the-dev-team). Reviewers don't approve a pull request without one or the other.
 
 ## 7. Dependencies
 
 - Add a dependency only when it clearly beats a few lines of code; mention why in the PR.
-- Dependabot opens weekly grouped minor/patch PRs; majors for Next, React and Sanity are upgraded deliberately with the migration guide.
+- Dependabot opens weekly grouped minor/patch PRs; majors for Next and React are upgraded deliberately with the migration guide.
 - Never commit `.env*` files (except `.env.example`), `.data/`, or credentials.
 
 ## 8. Security

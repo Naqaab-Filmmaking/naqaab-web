@@ -4,6 +4,7 @@ import { promises as fs } from "node:fs";
 import path from "node:path";
 import { isExpired } from "@/content/events";
 import { getEvent } from "@/lib/cms";
+import { text as s } from "@/lib/limits";
 
 /** Event registrations (PRD Changes v1.6). One row per event + email; re-registering updates it. */
 
@@ -19,7 +20,6 @@ export type RegistrationInput = {
   answers: Record<string, string>;
 };
 
-const s = (v: unknown) => (typeof v === "string" ? v.trim() : "");
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const PHONE = /^(\+?91)?[6-9]\d{9}$/;
 
@@ -71,38 +71,33 @@ export async function parseRegistration(raw: Record<string, unknown>) {
 
 export const ticketCode = () => "NQ-" + randomBytes(4).toString("hex").toUpperCase().slice(0, 6);
 
-/** Supabase table `registrations` (unique event+email) when configured; `.data/registrations.json` in dev. */
-export async function saveRegistration(entry: RegistrationInput & { code: string }) {
+/**
+ * Supabase table `registrations` (unique event+email) when configured; `.data/registrations.json` in dev.
+ * One registration per email and event. A second try with the same email changes nothing and gets no code back,
+ * because we can't check the person owns that email: otherwise anyone could read or overwrite someone else's ticket.
+ */
+export async function saveRegistration(entry: RegistrationInput & { code: string }): Promise<{ code: string } | { taken: true }> {
   const row = { ...entry, created_at: new Date().toISOString() };
   const url = process.env.SUPABASE_URL;
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const key = process.env.SUPABASE_SECRET_KEY;
   if (url && key) {
-    const headers = { apikey: key, Authorization: `Bearer ${key}`, "Content-Type": "application/json" };
-    const table = `${url}/rest/v1/registrations`;
-    // Registering again keeps the first ticket code.
-    const found = await fetch(`${table}?select=code&event=eq.${encodeURIComponent(entry.event)}&email=eq.${encodeURIComponent(entry.email)}`, { headers, cache: "no-store" });
-    if (!found.ok) throw new Error(`Registration lookup failed (${found.status})`);
-    const code = ((await found.json()) as { code: string }[])[0]?.code ?? entry.code;
     const { teamName, teamSize, ...rest } = entry;
-    const res = await fetch(`${table}?on_conflict=event,email`, {
+    const res = await fetch(`${url}/rest/v1/registrations`, {
       method: "POST",
-      headers: { ...headers, Prefer: "resolution=merge-duplicates,return=minimal" },
-      // Columns: supabase/schema.sql
-      body: JSON.stringify({ ...rest, code, team_name: teamName, team_size: teamSize, updated_at: row.created_at }),
+      headers: { apikey: key, "Content-Type": "application/json", Prefer: "return=minimal" },
+      // Columns: supabase/schema.sql. The unique (event, email) index turns a repeat into 409.
+      body: JSON.stringify({ ...rest, team_name: teamName, team_size: teamSize, updated_at: row.created_at }),
     });
+    if (res.status === 409) return { taken: true };
     if (!res.ok) throw new Error(`Registration insert failed (${res.status})`);
-    return code;
+    return { code: entry.code };
   }
   if (process.env.NODE_ENV === "production") throw new Error("Registration storage is not configured");
   const file = path.join(process.cwd(), ".data", "registrations.json");
   await fs.mkdir(path.dirname(file), { recursive: true });
   const list: Array<typeof row> = JSON.parse(await fs.readFile(file, "utf8").catch(() => "[]"));
-  const i = list.findIndex((r) => r.event === row.event && r.email === row.email);
-  let code = entry.code;
-  if (i >= 0) {
-    code = list[i].code; // same ticket if they register again
-    list[i] = { ...row, code };
-  } else list.push(row);
+  if (list.some((r) => r.event === row.event && r.email === row.email)) return { taken: true };
+  list.push(row);
   await fs.writeFile(file, JSON.stringify(list, null, 2));
-  return code;
+  return { code: entry.code };
 }

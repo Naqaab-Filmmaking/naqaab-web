@@ -3,14 +3,17 @@
 import { X } from "lucide-react";
 import Image from "next/image";
 import { AnimatePresence, motion } from "motion/react";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import type { Photo } from "@/content/gallery";
 import { Stagger, StaggerItem } from "@/components/motion/Reveal";
 import { ScrollZoom, Section, SectionHeading, type Tone } from "./Section";
+import { useScrollLock } from "@/components/motion/SmoothScroll";
 import { cn } from "@/lib/cn";
+import { usePageState } from "@/lib/usePageState";
 
 export function Gallery({ tone, photos: gallery }: { tone: Tone; photos: Photo[] }) {
-  const [open, setOpen] = useState<number | null>(null);
+  const [open, setOpen] = usePageState<number | null>(null);
+  useScrollLock(open !== null);
 
   useEffect(() => {
     if (open === null) return;
@@ -21,7 +24,7 @@ export function Gallery({ tone, photos: gallery }: { tone: Tone; photos: Photo[]
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [open, gallery.length]);
+  }, [open, setOpen, gallery.length]);
 
   return (
     <Section id="gallery" tone={tone}>
@@ -32,6 +35,7 @@ export function Gallery({ tone, photos: gallery }: { tone: Tone; photos: Photo[]
           {gallery.map((p, i) => (
             <StaggerItem key={p.src} className={cn(p.wide && "col-span-2", i === 0 && "md:row-span-2")}>
               <button
+                data-edit={`photo/${p.id}`}
                 onClick={() => setOpen(i)}
                 className="group relative block h-full w-full overflow-hidden rounded-2xl"
                 aria-label={`Open photo: ${p.alt}`}

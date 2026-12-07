@@ -1,12 +1,9 @@
+import { readForm } from "@/lib/limits";
 import { saveWaitlist, validateWaitlist } from "@/lib/waitlist";
 
 export async function POST(request: Request) {
-  let raw: Record<string, unknown>;
-  try {
-    raw = await request.json();
-  } catch {
-    return Response.json({ ok: false, message: "Send the form as JSON." }, { status: 400 });
-  }
+  const raw = await readForm(request);
+  if (!raw) return Response.json({ ok: false, message: "We couldn't read that form. Shorten your answers and try again." }, { status: 400 });
 
   // Simple bot trap: real people never fill the hidden "website" field.
   if (typeof raw.website === "string" && raw.website.length > 0) return Response.json({ ok: true });

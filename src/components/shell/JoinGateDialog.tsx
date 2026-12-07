@@ -6,6 +6,7 @@ import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
+import { T } from "@/components/T";
 
 const noop = () => () => {};
 
@@ -17,7 +18,11 @@ export function JoinGateDialog({ open, onClose }: { open: boolean; onClose: () =
     if (!open) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     addEventListener("keydown", onKey);
-    return () => removeEventListener("keydown", onKey);
+    addEventListener("popstate", onClose); // Back and forward
+    return () => {
+      removeEventListener("keydown", onKey);
+      removeEventListener("popstate", onClose);
+    };
   }, [open, onClose]);
 
   if (!mounted) return null;
@@ -54,9 +59,9 @@ export function JoinGateDialog({ open, onClose }: { open: boolean; onClose: () =
             >
               <Image src="/media/brand/mask.png" alt="" width={52} height={52} />
             </motion.div>
-            <p className="relative mt-5 text-[13px] font-bold uppercase tracking-[0.18em] text-gold">NQ Picks · Members only</p>
+            <p className="relative mt-5 text-[13px] font-bold uppercase tracking-[0.18em] text-gold"><T>NQ Picks · Members only</T></p>
             <h2 id="gate-title" className="type-wide relative mt-2 text-[1.7rem] font-black leading-tight">
-              Join Naqaab to access the community.
+              <T>Join Naqaab to access the community.</T>
             </h2>
             <ul className="relative mx-auto mt-5 max-w-xs space-y-2.5 text-left text-sm text-ink-300">
               {[
@@ -77,13 +82,13 @@ export function JoinGateDialog({ open, onClose }: { open: boolean; onClose: () =
             </ul>
             <div className="relative mt-7 grid gap-2.5">
               <Link href="/join" onClick={onClose} className="press sheen group inline-flex items-center justify-center gap-2 rounded-xl bg-gold py-3.5 font-bold text-ink-950 transition hover:bg-gold-soft">
-                Join Naqaab <ArrowRight size={18} className="transition-transform group-hover:translate-x-1" />
+                <T>Join Naqaab</T> <ArrowRight size={18} className="nudge" />
               </Link>
               <Link href="/login" onClick={onClose} className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/12 py-3 text-sm font-semibold text-ink-300 hover:text-paper">
-                <LogIn size={16} /> I’m a member · Log in
+                <LogIn size={16} /> <T>I’m a member · Log in</T>
               </Link>
             </div>
-            <p className="relative mt-4 text-xs text-ink-400">Membership opens through Naqaab recruitments.</p>
+            <p className="relative mt-4 text-xs text-ink-400"><T>Membership opens through Naqaab recruitments.</T></p>
           </motion.div>
         </motion.div>
       )}

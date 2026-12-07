@@ -50,13 +50,14 @@ export function AnnouncementBar({ announcement }: { announcement?: Announcement 
           className="relative z-50 overflow-hidden bg-gold text-ink-950"
           role="region"
           aria-label="Announcement"
+          data-edit={`announcement/${announcement.id}`}
         >
           <div className="flex items-center justify-center gap-2 px-12 py-2.5 text-center text-[13px] font-semibold">
             <span>{announcement.message}</span>
             {announcement.href && (
               <Link href={announcement.href} className="group inline-flex items-center gap-1.5 underline-offset-4 hover:underline">
-                <span className="hidden sm:inline">{announcement.linkLabel ?? "Learn more"}</span>
-                <span className="grid size-[18px] place-items-center rounded-full bg-ink-950 text-gold transition-transform duration-300 group-hover:rotate-45">
+                <span className="sr-only sm:not-sr-only">{announcement.linkLabel ?? "Learn more"}</span>
+                <span className="grid size-[18px] place-items-center rounded-full bg-ink-950 text-gold transition-transform duration-500 ease-[var(--ease-soft)] group-hover:rotate-45">
                   <ArrowUpRight size={12} strokeWidth={2.5} />
                 </span>
               </Link>

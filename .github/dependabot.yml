@@ -11,16 +11,12 @@ updates:
       minor-and-patch:
         update-types: [minor, patch]
     ignore:
-      # Next.js, React and Sanity majors are upgraded deliberately (read the migration guide first).
+      # Next.js and React majors are upgraded deliberately (read the migration guide first).
       - dependency-name: next
         update-types: [version-update:semver-major]
       - dependency-name: react
         update-types: [version-update:semver-major]
       - dependency-name: react-dom
-        update-types: [version-update:semver-major]
-      - dependency-name: sanity
-        update-types: [version-update:semver-major]
-      - dependency-name: next-sanity
         update-types: [version-update:semver-major]
 
   - package-ecosystem: github-actions

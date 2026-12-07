@@ -4,8 +4,11 @@ import { ChevronDown, SlidersHorizontal, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useMemo, useState } from "react";
 import { isExpired, type ClubEvent, type EventCategory } from "@/content/events";
+import { useScrollLock } from "@/components/motion/SmoothScroll";
 import { cn } from "@/lib/cn";
+import { usePageState } from "@/lib/usePageState";
 import { EventCard } from "./EventCard";
+import { T } from "@/components/T";
 
 type When = "Upcoming" | "Today" | "This weekend" | "Expired";
 const WHEN: When[] = ["Upcoming", "Today", "This weekend", "Expired"];
@@ -39,7 +42,8 @@ export function EventsBrowser({ events }: { events: ClubEvent[] }) {
   const [when, setWhen] = useState<When | null>(null);
   const [cats, setCats] = useState<EventCategory[]>([]);
   const [price, setPrice] = useState<(typeof PRICES)[number] | null>(null);
-  const [sheet, setSheet] = useState(false);
+  const [sheet, setSheet] = usePageState(false);
+  useScrollLock(sheet);
 
   const list = useMemo(() => {
     return events
@@ -92,10 +96,10 @@ export function EventsBrowser({ events }: { events: ClubEvent[] }) {
       <aside className="hidden lg:block">
         <div className="sticky top-28">
           <div className="mb-4 flex items-center justify-between">
-            <h2 className="text-xl font-extrabold">Filters</h2>
+            <h2 className="text-xl font-extrabold"><T>Filters</T></h2>
             {active > 0 && (
               <button onClick={clear} className="text-sm font-semibold text-gold">
-                Clear
+                <T>Clear</T>
               </button>
             )}
           </div>
@@ -107,7 +111,7 @@ export function EventsBrowser({ events }: { events: ClubEvent[] }) {
         {/* Phone: quick chips + filter sheet */}
         <div className="no-scrollbar -mx-5 mb-6 flex gap-2 overflow-x-auto px-5 lg:hidden">
           <button onClick={() => setSheet(true)} className="flex shrink-0 items-center gap-2 rounded-full border border-white/15 px-4 py-2 text-sm font-semibold">
-            <SlidersHorizontal size={15} /> Filters {active > 0 && <span className="rounded-full bg-gold px-1.5 text-xs text-ink-950">{active}</span>}
+            <SlidersHorizontal size={15} /> <T>Filters</T> {active > 0 && <span className="rounded-full bg-gold px-1.5 text-xs text-ink-950">{active}</span>}
           </button>
           {WHEN.map((w) => (
             <Chip key={w} on={when === w} onClick={() => setWhen(when === w ? null : w)} pill>
@@ -118,7 +122,7 @@ export function EventsBrowser({ events }: { events: ClubEvent[] }) {
 
         <div className="mb-6 flex items-end justify-between">
           <p className="text-ink-400">
-            <span className="font-bold text-paper">{list.length}</span> {list.length === 1 ? "event" : "events"}
+            <span className="font-bold text-paper">{list.length}</span> <T>{list.length === 1 ? "event" : "events"}</T>
           </p>
         </div>
 
@@ -137,9 +141,9 @@ export function EventsBrowser({ events }: { events: ClubEvent[] }) {
             </motion.div>
           ) : (
             <motion.div key="empty" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="rounded-2xl border border-dashed border-white/10 p-10 text-center">
-              <p className="font-bold">No events match these filters.</p>
+              <p className="font-bold"><T>No events match these filters.</T></p>
               <button onClick={clear} className="mt-3 text-sm font-semibold text-gold">
-                Clear filters
+                <T>Clear filters</T>
               </button>
             </motion.div>
           )}
@@ -159,7 +163,7 @@ export function EventsBrowser({ events }: { events: ClubEvent[] }) {
               data-lenis-prevent
             >
               <div className="mb-4 flex items-center justify-between">
-                <h2 className="text-xl font-extrabold">Filters</h2>
+                <h2 className="text-xl font-extrabold"><T>Filters</T></h2>
                 <button onClick={() => setSheet(false)} aria-label="Close filters" className="grid size-9 place-items-center rounded-full bg-white/8">
                   <X size={18} />
                 </button>
@@ -167,10 +171,10 @@ export function EventsBrowser({ events }: { events: ClubEvent[] }) {
               {filters}
               <div className="mt-6 flex gap-3">
                 <button onClick={clear} className="flex-1 rounded-xl border border-white/15 py-3 font-semibold">
-                  Clear
+                  <T>Clear</T>
                 </button>
                 <button onClick={() => setSheet(false)} className="press flex-1 rounded-xl bg-gold py-3 font-bold text-ink-950">
-                  Show {list.length}
+                  <T>Show</T> {list.length}
                 </button>
               </div>
             </motion.div>
@@ -186,7 +190,7 @@ function FilterGroup({ title, children }: { title: string; children: React.React
   return (
     <div className="rounded-xl border border-white/8 bg-ink-850">
       <button onClick={() => setOpen((o) => !o)} aria-expanded={open} className="flex w-full items-center justify-between px-4 py-3.5 text-left font-bold">
-        <span className={cn(open && "text-gold")}>{title}</span>
+        <span className={cn(open && "text-gold")}><T>{title}</T></span>
         <ChevronDown size={18} className={cn("text-ink-400 transition-transform", open && "rotate-180")} />
       </button>
       {open && <div className="flex flex-wrap gap-2 px-4 pb-4">{children}</div>}

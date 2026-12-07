@@ -2,6 +2,7 @@ import { Lock, MessagesSquare, Star, VenetianMask } from "lucide-react";
 import Link from "next/link";
 import { Stagger, StaggerItem } from "@/components/motion/Reveal";
 import { ScrollZoom, Section, SectionHeading } from "./Section";
+import { T } from "@/components/T";
 
 const FEATURES = [
   { Icon: VenetianMask, t: "Rate in masks", d: "Score every film from half a mask to five." },
@@ -21,7 +22,7 @@ export function PicksTeaser() {
           sub="Members only. Coming soon."
           aside={
             <span className="inline-flex items-center gap-2 rounded-full bg-ink-950 px-4 py-2 text-sm font-bold text-gold">
-              <Lock size={14} /> Coming soon
+              <Lock size={14} /> <T>Coming soon</T>
             </span>
           }
         />
@@ -33,8 +34,8 @@ export function PicksTeaser() {
                   <Icon size={20} />
                 </span>
                 <div>
-                  <p className="text-xl font-extrabold">{t}</p>
-                  <p className="text-ink-600">{d}</p>
+                  <p className="text-xl font-extrabold"><T>{t}</T></p>
+                  <p className="text-ink-600"><T>{d}</T></p>
                 </div>
               </StaggerItem>
             ))}
@@ -55,10 +56,10 @@ export function PicksTeaser() {
             <div className="absolute inset-0 grid place-items-center">
               <div className="max-w-sm rounded-3xl bg-ink-950 p-8 text-center text-paper shadow-2xl">
                 <VenetianMask className="mx-auto mb-4 text-gold" size={34} />
-                <p className="text-2xl font-extrabold">Picks is for members.</p>
-                <p className="mt-2 text-ink-300">Members get in when it opens. The way in is recruitment.</p>
+                <p className="text-2xl font-extrabold"><T>Picks is for members.</T></p>
+                <p className="mt-2 text-ink-300"><T>Members get in when it opens. The way in is recruitment.</T></p>
                 <Link href="/join" className="press mt-6 inline-flex rounded-full bg-gold px-6 py-3 font-bold text-ink-950 transition hover:bg-gold-soft">
-                  Join the waitlist
+                  <T>Join the waitlist</T>
                 </Link>
               </div>
             </div>

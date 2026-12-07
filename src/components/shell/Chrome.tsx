@@ -1,18 +1,18 @@
 import { activeAnnouncement, staticAnnouncement, type Announcement } from "@/content/announcements";
 import { getMember } from "@/lib/auth";
-import { getAnnouncements } from "@/lib/cms";
-import { homeSections, type Role } from "@/lib/sections";
+import { getAnnouncements, getHomeSections } from "@/lib/cms";
+import type { Role } from "@/lib/sections";
 import { AnnouncementBar } from "./AnnouncementBar";
 import { MobileTabBar } from "./MobileTabBar";
 import { SideRail } from "./SideRail";
 import { TopBar, type TopBarMember } from "./TopBar";
 
-function ChromeView({ role, member, announcement }: { role: Role; member: TopBarMember; announcement?: Announcement }) {
+async function ChromeView({ role, member, announcement }: { role: Role; member: TopBarMember; announcement?: Announcement }) {
   return (
     <>
       <AnnouncementBar announcement={announcement} />
       <TopBar member={member} />
-      <SideRail sections={homeSections(role)} />
+      <SideRail sections={await getHomeSections(role)} />
       <MobileTabBar role={role} />
     </>
   );
@@ -30,7 +30,7 @@ export async function SessionChrome() {
   return (
     <ChromeView
       role={role}
-      member={member ? { name: member.name, department: member.department } : null}
+      member={member ? { name: member.name, role: member.role } : null}
       announcement={activeAnnouncement(role, new Date(), await getAnnouncements())}
     />
   );

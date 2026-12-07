@@ -15,6 +15,9 @@
 
 # next.js
 /.next/
+/.next-qa/
+/.next-lh/
+/1/
 /out/
 
 # production
@@ -32,6 +35,7 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+!.env.example
 
 # vercel
 .vercel
@@ -40,12 +44,18 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# local waitlist store (dev only)
+# members and form entries on this computer: never commit
 /.data/
-!.env.example
 
-# Sanity CLI cache
-.sanity/
+# Photos uploaded in the Studio on this computer
+public/uploads/
 
 # local tool settings (per machine)
 .claude/
+
+# QA audit output: keep the written reports, not the raw runs
+/qa-report/*.json
+/qa-report/playwright-report/
+/qa-report/test-results/
+/qa-report/screenshots/
+/qa-report/evidence/

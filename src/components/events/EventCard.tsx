@@ -3,9 +3,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { isExpired, priceLabel, type ClubEvent } from "@/content/events";
 import { cn } from "@/lib/cn";
+import { T } from "@/components/T";
 
 /** Day + month for the stub ("05" / "Nov"), or null when the date isn't fixed yet. */
-export function stubDate(e: ClubEvent) {
+function stubDate(e: ClubEvent) {
   const iso = isExpired(e) ? (e.endDate ?? e.date) : e.date;
   if (!iso) return null;
   const d = new Date(iso + "T00:00:00");
@@ -32,7 +33,7 @@ export function DateBlock({ event: e, dark = false, className }: { event: ClubEv
       ) : (
         <>
           <CalendarClock size={18} strokeWidth={2.2} />
-          <span className="mt-1 text-[11px] font-bold uppercase tracking-[0.1em]">TBA</span>
+          <span className="mt-1 text-[11px] font-bold uppercase tracking-[0.1em]"><T>TBA</T></span>
         </>
       )}
     </div>
@@ -58,8 +59,8 @@ export function EventCard({ event: e, className }: { event: ClubEvent; className
   const expired = isExpired(e);
   const open = !expired && e.registration.status === "open";
   return (
-    <Link href={`/events/${e.slug}`} aria-label={`${e.title}${expired ? " (expired)" : ""}`} className={cn("group block focus-visible:outline-none", className)}>
-      <div className="transition-transform duration-500 ease-[var(--ease-cinema)] group-hover:-translate-y-1.5 group-hover:-rotate-[1.2deg] group-focus-visible:-translate-y-1.5 group-active:scale-[0.98]">
+    <Link href={`/events/${e.slug}`} data-edit={`event/${e.slug}`} className={cn("group block focus-visible:outline-none", className)}>
+      <div className="transition-transform duration-700 ease-[var(--ease-soft)] group-hover:-translate-y-1.5 group-hover:-rotate-[1.2deg] group-focus-visible:-translate-y-1.5 group-active:scale-[0.98]">
         {/* Poster half */}
         <div className="ticket-top relative aspect-[4/5] overflow-hidden rounded-t-2xl bg-ink-800 ring-1 ring-inset ring-white/5 group-focus-visible:ring-2 group-focus-visible:ring-gold">
           <Image
@@ -72,12 +73,12 @@ export function EventCard({ event: e, className }: { event: ClubEvent; className
           <div className="absolute inset-0 bg-gradient-to-t from-ink-950/75 via-transparent to-ink-950/20" />
           {open && (
             <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-ink-950/80 px-2.5 py-1 text-[11px] font-black uppercase tracking-[0.12em] text-ok backdrop-blur">
-              <span className="size-1.5 animate-pulse rounded-full bg-ok" /> Registering
+              <span className="size-1.5 animate-pulse rounded-full bg-ok" /> <T>Registering</T>
             </span>
           )}
           {expired && (
             <span className="absolute left-1/2 top-[42%] -translate-x-1/2 -translate-y-1/2 -rotate-[14deg] rounded-md border-[3px] border-alert bg-ink-950/35 px-3 py-1 text-xl font-black uppercase tracking-[0.18em] text-alert-soft backdrop-blur-[1px]">
-              Expired
+              <T>Expired</T>
             </span>
           )}
           <span className="absolute bottom-3 left-3 rounded bg-paper px-2 py-0.5 text-[11px] font-black uppercase tracking-[0.12em] text-ink-950">{e.category}</span>
@@ -86,21 +87,20 @@ export function EventCard({ event: e, className }: { event: ClubEvent; className
         {/* Stub */}
         <div
           className={cn(
-            "ticket-bottom relative origin-top-left rounded-b-2xl px-3.5 pb-3.5 pt-3 text-ink-950 transition-transform duration-500 ease-[var(--ease-cinema)] group-hover:translate-y-[3px] group-hover:rotate-[2.2deg]",
+            "ticket-bottom relative origin-top-left rounded-b-2xl px-3.5 pb-3.5 pt-3 text-ink-950 transition-transform duration-700 ease-[var(--ease-soft)] group-hover:translate-y-[3px] group-hover:rotate-[2.2deg]",
             expired ? "bg-paper-200" : "bg-paper",
           )}
         >
           <span aria-hidden className="absolute inset-x-3 top-0 border-t-2 border-dashed border-ink-950/20" />
-          <div className="flex gap-3">
-            <DateBlock event={e} />
-            <div className="min-w-0 flex-1">
-              <h3 className={cn("line-clamp-2 text-[15px] font-extrabold leading-tight", expired && "text-ink-700")}>{e.title}</h3>
-              <p className="mt-0.5 truncate text-xs text-ink-600">{e.venue ?? "Manipal"}</p>
-            </div>
+          {/* Phones: the title gets the full width on top, date and venue below. Wider: date on the left. */}
+          <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-2 sm:items-start sm:gap-y-0.5">
+            <h3 className={cn("col-span-2 line-clamp-3 text-[15px] font-extrabold leading-tight sm:col-span-1 sm:col-start-2 sm:row-start-1 sm:line-clamp-2", expired && "text-ink-700")}>{e.title}</h3>
+            <DateBlock event={e} className="sm:row-span-2 sm:row-start-1" />
+            <p className="truncate text-xs text-ink-600 sm:col-start-2">{e.venue ?? "Manipal"}</p>
           </div>
           <div className="mt-2.5 flex items-end justify-between gap-2">
             <div className="leading-tight">
-              <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-ink-600">Admit one</p>
+              <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-ink-600"><T>Admit one</T></p>
               <p className={cn("text-sm font-black", expired ? "text-alert-ink" : "text-ink-950")}>{priceLabel(e)}</p>
             </div>
             <Barcode />

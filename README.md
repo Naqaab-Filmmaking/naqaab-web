@@ -14,7 +14,7 @@ You do not need to read everything. Find your row:
 | See the site on my computer | [Part 2: Run the site](#part-2--run-the-site-on-your-computer) |
 | Change something | [Part 3: Make a change](#part-3--make-a-change) |
 | Join the team, or add someone to it | [Part 4: Working as a team on GitHub](#part-4--working-as-a-team-on-github) |
-| Update films, events, banners or announcements | [Part 5: Update the content](#part-5--update-the-content) |
+| Update films, events, banners, words or colours | [The Studio guide](STUDIO.md), or [Part 5: Update the content](#part-5--update-the-content) |
 | Know what is finished | [Part 6: What works and what is left](#part-6--what-works-and-what-is-left) |
 | Put the site on the internet | [Part 7: Go live](#part-7--go-live) |
 | Write code | [Part 8: Developer guide](#part-8--developer-guide) |
@@ -71,16 +71,17 @@ The first downloads what the site needs. It takes a few minutes, and you only re
 
 No keys or passwords are needed. Form entries are saved in a private `.data` folder on your computer.
 
+**No Node.js on your computer, or a borrowed laptop?** Use a Codespace: a copy of the site that runs in your browser. On the repo page click **Code → Codespaces → Create codespace on main**. Wait for `npm ci` to finish in its terminal, type `npm run dev`, and the site opens in a new tab. Commit and push from its **Source Control** panel as you would in VS Code. Stop it from [your codespaces](https://github.com/codespaces) when you finish, because each account gets limited free hours a month.
+
 **Things to try:**
 
 | Page | What to look at |
 | --- | --- |
-| `/` | Home page |
+| `/` | Home page. Pull the gold stub off the featured event ticket to tear it and register |
 | `/movies` | All films, with search |
-| `/events/recruitments` | Register for an event and get a ticket code |
+| `/events/recruitments` | Register for an event with the **Register** button and get a ticket code |
 | `/join` | Recruitment waitlist |
 | `/login` | Member view. Test account: `member@naqaab.demo`, password `naqaab-demo` (refused on the live site) |
-| `/studio` | The content editor. Shows setup steps until it is connected |
 
 ---
 
@@ -164,7 +165,13 @@ Give people the lowest role that lets them do their job.
 
 ## Part 5 · Update the content
 
-Films, events and banners live in plain files in `src/content`. Edit one, then follow [Part 3](#part-3--make-a-change).
+### The easy way: Naqaab Studio
+
+Designated developers can change almost everything on the site without code: click it on the page, retype it, publish. **[STUDIO.md](STUDIO.md)** explains how, what the Studio can and can't change, and how to give someone access.
+
+### In the code
+
+The site's original content is in plain files in `src/content`. **Once something has been edited in the Studio, the Studio's version shows** and changing the file does nothing. To change a file, edit it and follow [Part 3](#part-3--make-a-change).
 
 | To change… | Edit |
 | --- | --- |
@@ -201,53 +208,72 @@ endDate: "2027-01-20",
 registration: { status: "closed", note: "This event has ended." },
 ```
 
+**Good to know:**
+
+- `bestOf` and `latest` in `films.ts` set a film's place in those two rows. Leave them out to keep it off the row.
+- **Best of Naqaab shows only wide pictures:** a picked film appears there only if it has a YouTube link and no portrait `poster`. The newest Naqaab Originals fill the rest of the row.
+- A film's `synopsis` or `tagline` is the brief shown when someone hovers over its poster.
+- Keep three to five banners. The first open event becomes the featured ticket on Home and `/events`. People tear its stub off to register, which opens that event's register window.
+- Set `verified: true` on a number in `site.ts` only after the board has checked it.
+
 Keep every quote mark and comma. `npm run check` tells you the line if one is missing.
 
-### Naqaab Studio: editing with forms
+### Members and passwords
 
-The Studio at `/studio` lets people edit the same content in a browser, without code. It is built but **not connected**, and editing inside it is untested. To connect it:
+Members sign in with their college email. Their details come from the club's spreadsheet, and the site keeps only what it uses: ID, name, sign-in email, committee, position, departments and film skills. Phone and registration numbers are never copied.
 
-1. At [sanity.io/manage](https://www.sanity.io/manage), create a project with a dataset named `production`. Use a club account.
-2. Copy `.env.example` to a new file named `.env.local` and fill in `NEXT_PUBLIC_SANITY_PROJECT_ID`. Restart the site.
-3. In the Sanity project, under **API → CORS origins**, add `http://localhost:3000` and tick **Allow credentials**. Add the live address later.
-4. Run `npx sanity login`, then `npm run sanity:seed` to copy today's content in. Do this **once**: running it again overwrites edits made in the Studio.
-5. After the site is live, under **API → Webhooks**, add `https://YOUR-DOMAIN/api/revalidate`. Trigger on create, update and delete, set the projection to `{_type}`, and use the same secret as `SANITY_REVALIDATE_SECRET`. Without this, published edits can take up to 30 days to appear.
+| Job | Command |
+| --- | --- |
+| Add or update everyone from the spreadsheet | `npm run members -- import "C:/folder/Naqaab Database.xlsx"` |
+| Give one person a temporary password | `npm run members -- password NQ0001` |
+| Give one to everyone who has no account yet | `npm run members -- password --all` |
 
-Know before you start:
+People must choose their own password the first time they sign in. They then check their details, choose the cinema they belong to and pick their five favourite films, which fill their profile page. Later they can change their password or edit any of this from their profile. If they say their details are wrong, the note is in the `correction` column of `member_profiles` in Supabase. Fix the spreadsheet and import again.
 
-- Once connected, the site reads from Sanity and **ignores** the files above, so do step 4 straight away.
-- After publishing, reload twice. The first visit can still show the old page.
-- Sanity's [free plan](https://www.sanity.io/pricing) has only **Administrator** (can edit everything) and **Viewer** roles.
-- On the free plan the data is publicly readable. Never put private information in it, including in member notices.
+**Film search** is free. Create an account at [themoviedb.org](https://www.themoviedb.org/settings/api), ask for a non-commercial API key, and put its **API Read Access Token** in `.env.local` as `TMDB_TOKEN`. Without it the search still works, but films have no posters. TMDB asks for its logo on an about or credits page, so add that before launch.
+
+Anyone missing from a new spreadsheet, or whose status is not Active, loses access. The import lists people with no email, who cannot sign in until the spreadsheet is fixed.
+
+On your computer this is stored in `.data`, which is private to you. Once the Supabase keys are in `.env.local`, the same commands fill the live database. **Never put the spreadsheet or the `.data` folder on GitHub**, and delete `.data/temporary-passwords.csv` after sending the passwords.
 
 ---
 
 ## Part 6 · What works and what is left
 
-**Works now:** home page for guests and members, films page with search, event pages with step-by-step registration and ticket codes, waitlist form, and phone, tablet and desktop layouts.
+**Works now:** home page for guests and members, films page with search and a watchlist, event pages with step-by-step registration and ticket codes, waitlist form, member sign-in with a members' directory, first-time setup, a profile page with a photo, the Studio for editing the site, and phone, tablet and desktop layouts. The member database is set up in Supabase.
 
 **Needed before launch:**
 
 | # | Job | Who can do it |
 | --- | --- | --- |
-| 1 | Connect Supabase so live forms save ([Part 7](#part-7--go-live)) | Developer |
-| 2 | Write the waitlist rules. The form accepts anything today: see `TODO(human)` in `src/lib/waitlist.ts`. **Good first task** | Developer |
-| 3 | Add YouTube links. No film plays yet | Anyone |
-| 4 | Add social links, the full board and recruitment dates | Anyone |
-| 5 | Write a privacy page, because the forms collect personal details | Anyone, plus faculty review |
-| 6 | Choose hosting and a domain | Owner |
+| 1 | Accept the invitation to the GitHub organisation before it expires on 10 December, then turn on two-factor authentication | Medhavi |
+| 2 | Review and merge [pull request 8](https://github.com/Naqaab-Filmmaking/naqaab-web/pull/8), so everyone works from the same version | Web lead |
+| 3 | Choose hosting and a domain, and add the settings ([Part 7](#part-7--go-live)) | Owner |
+| 4 | Read the QA audit in `qa-report/` and test the fixes on a real phone with a screen reader | Developer |
+| 5 | Add YouTube links for the seven 10DFC 2026 films. The other 50 play | Anyone |
+| 6 | Add the missing board portrait, social links and recruitment dates | Anyone |
+| 7 | Write a privacy page in the Studio (**Extra pages**), because the forms collect personal details | Designated developer, plus faculty review |
+| 8 | Fix the spreadsheet problems listed in pull request 8, import again, then send members their temporary passwords ([Part 5](#members-and-passwords)) | Web lead |
+| 9 | Choose the designated developers and [give them Studio access](STUDIO.md#giving-and-removing-access). The web lead has none yet: run `npm run studio -- allow NQ0009` and hand over the password in person | Owner |
+| 10 | Merge [pull request 3](https://github.com/Naqaab-Filmmaking/naqaab-web/pull/3), a security fix for a developer tool, then check the remaining [alerts](https://github.com/Naqaab-Filmmaking/naqaab-web/security/dependabot) | Developer |
+| 11 | Check the club numbers (Studio → **Club details**), and test the site on a real phone | Anyone |
 
 **Known problems:**
 
 - Nobody receives a confirmation email. People must screenshot their ticket.
-- Email addresses are not verified. Someone who types your email can see your ticket code and replace your details. Fix this before paid events or checking codes at the door.
+- Email addresses are not verified. So one email gets one registration per event, and a second try is refused without showing the code. Someone who loses their ticket must ask the club. Add email confirmation before paid events.
 - Event **capacity** is not enforced. Closing dates are.
 - Do not use an event's **Notify** option yet. It does not record which event the person asked about, and it can blank their waitlist entry.
-- The forms have a simple bot trap but no limit on repeated submissions.
+- The forms have a simple bot trap but no limit on repeated submissions. The waitlist stops at 5,000 entries and registrations at 10,000, so clear old ones each year.
+- Films in members' top fives show title cards instead of posters until the film search token is added ([Part 5](#members-and-passwords)). Some small and regional films will have no poster even then.
+- The watchlist stays in one browser. It does not follow a member to another device.
 - Pop-up windows do not keep keyboard focus inside them.
-- Member login uses test accounts. Real accounts, an admin page and NQ Picks come after launch.
+- Someone who forgets their password has to ask an admin for a new temporary one.
+- The Studio can't check tickets at the door, add members or filter the waitlist yet.
+- Supabase pauses a free project that nobody uses for about a week. Open its dashboard to start it again.
+- NQ Picks comes after launch.
 
-[BUILDSHEET.md](BUILDSHEET.md) has the detailed status and the history of every change.
+[BUILDSHEET.md](BUILDSHEET.md) has the history of every change.
 
 ---
 
@@ -255,7 +281,7 @@ Know before you start:
 
 > **Choose hosting first.** The usual host is Vercel, but its free plan [does not support teams on private repos](https://vercel.com/docs/deployments/troubleshoot-project-collaboration) and cannot deploy a private repo owned by an organisation. Choose one: pay for Vercel Pro, make the repo public, or use another host that supports Next.js 16.
 
-1. **Database.** Create a project at [supabase.com](https://supabase.com). Open **SQL Editor**, paste all of [`supabase/schema.sql`](supabase/schema.sql) and click **Run**.
+1. **Database.** Already set up in the club's Supabase project. If [`supabase/schema.sql`](supabase/schema.sql) changes, paste all of it into **SQL Editor** and click **Run**.
 2. **Host.** Import the GitHub repo.
 3. **Settings.** Add these as environment variables on the host:
 
@@ -264,59 +290,67 @@ Know before you start:
 | `SITE_URL` | Yes | The full live address, such as `https://example.com` |
 | `AUTH_SECRET` | Yes | 32 or more random characters that protect logins |
 | `SUPABASE_URL` | Yes | From Supabase project settings |
-| `SUPABASE_SERVICE_ROLE_KEY` | Yes | From Supabase. **Secret:** it can read everyone's details |
-| `NEXT_PUBLIC_SANITY_PROJECT_ID` | For the Studio | From Sanity |
-| `NEXT_PUBLIC_SANITY_DATASET` | For the Studio | `production` |
-| `SANITY_REVALIDATE_SECRET` | For the Studio | Any long random text, the same as in the webhook |
+| `SUPABASE_SECRET_KEY` | Yes | Supabase → Project Settings → API Keys → Secret keys. **Secret:** it can read everyone's details |
+| `TMDB_TOKEN` | For film posters | Film search in the profile setup. See [Part 5](#members-and-passwords) |
 | `ALLOW_DEMO_LOGIN` | **Never** on the live site | Turns on the test accounts |
 
 To make random text, run `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`.
 
-4. **Test the live site.** Register for an event, join the waitlist, and check that both rows appear in Supabase.
+4. **Members.** Put the two Supabase values in your own `.env.local`, then issue passwords as in [Part 5](#members-and-passwords).
+5. **Test the live site.** Register for an event, join the waitlist, and check that both rows appear in Supabase. Then sign in as a member.
 
 ---
 
 ## Part 8 · Developer guide
 
-**Stack:** Next.js 16.4, React 19.3, TypeScript, Tailwind CSS 4, Motion and Lenis for animation, Sanity for the Studio, Supabase for forms.
+**Stack:** Next.js 16.4, React 19.3, TypeScript, Tailwind CSS 4, Motion and Lenis for animation, Supabase for members, forms, photos and the Studio.
 
 **Commands**
 
 | Command | Does |
 | --- | --- |
 | `npm run dev` | Start the site for development |
+| `npm run dev:test` | Start it without the live database. **Use this to try the Studio** |
 | `npm run check` | Lint and type check. Run before every push |
+| `npm run test:e2e` | Browser tests: pages, forms, sign-in, accessibility. Results go to `qa-report/` |
 | `npm run build` | Production build. CI runs this too |
 | `npm start` | Serve the production build |
-| `npm run sanity:seed` | Copy local content into Sanity |
+| `npm run members` | Import members and issue passwords ([Part 5](#members-and-passwords)) |
+| `npm run studio` | Choose who may enter the Studio ([guide](STUDIO.md#giving-and-removing-access)) |
 
 **Where things are**
 
 ```
-src/app/(site)/        pages: home, movies, events, join, login, picks
+src/app/(site)/        pages: home, movies, watchlist, events, members, join, login, account, profile, picks, and extra pages (p)
 src/app/studio/        Naqaab Studio
-src/app/api/           register, waitlist, revalidate (Sanity webhook)
+src/app/api/           register, waitlist, film search, profile photo
 src/app/globals.css    colours, spacing and shared styles
-src/components/        shell (menus), home, events, films, forms, motion
-src/content/           content, its types and small helpers
+src/components/        shell (menus), home, events, films, members, profile, forms, studio, galaxy (stars), wall (poster wall), motion, ui
+src/content/           the original content, its types and small helpers
 src/lib/cms.ts         the one place pages read content from
-src/lib/               also: auth, registrations, waitlist, sections
-src/sanity/            Studio forms
+src/lib/               also: auth, members, registrations, waitlist, watchlist, sections
+src/lib/studio/        Studio: what can be edited, sign-in, log
 supabase/schema.sql    database tables
-scripts/               Sanity import and the UI check
+scripts/               member import, Studio access, test site and the UI check
+tests/e2e/             browser tests (Playwright and axe)
+qa-report/             the QA audit (December 2026) and the latest test results
 ```
 
 **Rules that prevent most bugs**
 
 1. **This Next.js version differs from older tutorials.** Use the matching docs in `node_modules/next/dist/docs/`.
 2. **Request data goes inside `<Suspense>`.** That covers `cookies()`, `params`, `new Date()` and `Date.now()`. Otherwise the build fails. Copy the pattern in `src/app/(site)/page.tsx`.
-3. **Read content through `src/lib/cms.ts`**, not from the arrays in `src/content`. It uses Sanity when connected and the local files when not.
-4. **Changing a content type means four files:** `src/content/`, `src/sanity/schemaTypes/`, the query in `src/lib/cms.ts`, and `scripts/seed-sanity.ts`.
+3. **Read content through `src/lib/cms.ts`**, not from the arrays in `src/content`. It puts Studio edits on top of those files.
+4. **Every feature gets its Studio part in the same pull request.** [STUDIO.md](STUDIO.md#for-developers-building-the-studio-part) lists what to add.
 5. **Changing a form means checking `supabase/schema.sql`.** Column names must match.
 6. **Use the colours in `globals.css`.** On cream use `gold-ink` and `alert-ink` for text. On dark do not use `ink-500` for text.
-7. **Respect reduced motion** in every animation.
+7. **Respect reduced motion** in every animation. Use `useReduceMotion()` from `src/lib/useReduceMotion.ts`, not motion's own hook, which causes a hydration warning.
+8. **CSS modules do not work here.** Use Tailwind classes, or a plain stylesheet with prefixed names.
+9. **A new style class does nothing?** Restart `npm run dev`.
+10. **Leaving a page only hides it**, so that Back is instant. Players, pop-ups and pauses must use `usePageState` instead of `useState`, or they carry on.
+11. **One link per Home section**, in its heading, always worded "See all …". Don't add a second way to the same page.
 
-**Before a release:** run `npm run check` and `npm run build`. Then, on each page at 375, 768, 1024 and 1440 pixels wide, paste `scripts/audit-ui.js` into the browser console. It checks text contrast and sideways scrolling. It cannot judge text over photos, so look at those yourself. Finish on a real phone.
+**Before a release:** run `npm run check`, `npm run build` and `npm run test:e2e`. Then, on each page at 375, 768, 1024 and 1440 pixels wide, paste `scripts/audit-ui.js` into the browser console. It checks text contrast and sideways scrolling. It cannot judge text over photos, so look at those yourself. Finish on a real phone.
 
 ---
 
@@ -332,9 +366,11 @@ scripts/               Sanity import and the UI check
 | Red cross on a pull request | Click **Details** and read the first error. `npm run check` shows most of them locally |
 | "This branch has conflicts" | Update your branch from `main` in GitHub Desktop and choose which lines to keep. Ask if unsure |
 | Type errors in `.next/...` | Delete the `.next` folder and run `npm run check` again |
-| `/studio` says "Almost ready" | It is not connected. See [Part 5](#naqaab-studio-editing-with-forms) |
+| `/studio` says "page not found" | You don't have access, or aren't signed in to the website. See [the guide](STUDIO.md#giving-and-removing-access) |
 | Live forms say "couldn't save" | The Supabase settings or tables are missing. See [Part 7](#part-7--go-live) |
-| `npm audit` lists warnings | Do not run `npm audit fix --force`. It can break the Studio. Dependabot opens update requests |
+| `npm run test:e2e` says a browser is missing | Run `npx playwright install chromium` once |
+| `npm run test:e2e` says port 3217 is in use | A test site is still running. Close it, or stop the `node` process using that port |
+| `npm audit` lists warnings | Do not run `npm audit fix --force`. It can break the site. Dependabot opens update requests |
 
 **Dependabot pull requests** are automatic package updates. Merge the ones with a green tick after a quick look. Leave TypeScript 7 alone until the linter supports it.
 
@@ -348,7 +384,8 @@ scripts/               Sanity import and the UI check
 | [Notion project hub](https://app.notion.com/p/4230b0b9891f81619187c036fed021e0) | Plans, decisions, tasks | In use |
 | [Figma](https://www.figma.com/design/0s0G8WJt21PxNo51fl75bB) | Designs | In use |
 | [Brand folder](https://drive.google.com/drive/folders/1tWFSaU3zeNOxlOkMAWrImyrKNWMYXNd-) | Logos and artwork | In use |
-| Supabase, Sanity, hosting | Forms, Studio, live site | Not set up |
+| [Supabase](https://supabase.com/dashboard) | Members, forms, Studio, photos | Set up. Not connected to a live site yet |
+| Hosting | Live site | Not set up |
 
 If a link will not open, ask Tharun or Medhavi for access.
 
@@ -359,11 +396,10 @@ If a link will not open, ask Tharun or Medhavi for access.
 | [Backlog](https://app.notion.com/p/4230b0b9891f81f4b5d4e946f1a6eaae) | Tasks to pick up |
 | [Decision Log](https://app.notion.com/p/4230b0b9891f81818a7afb7a5b7807c6) and [Changelog](https://app.notion.com/p/4230b0b9891f81c4ab2dd1fcbc35b2d7) | What was decided and changed |
 | [Open Questions](https://app.notion.com/p/4230b0b9891f8188a82dfd508a412ca5) | Things nobody has decided |
-| [Studio plan](https://app.notion.com/p/4290b0b9891f81afaaacea8485866403) and [Admin plan](https://app.notion.com/p/4230b0b9891f8150bf21c8a3dbe67afd) | How editing will work |
 | [NQ Picks spec](https://app.notion.com/p/4230b0b9891f816d9921e28e7e66a1b8) | The members' community |
 | [Film Inventory](https://app.notion.com/p/4230b0b9891f813bbb3cd52ed80f30f3) | Every film and its files |
 | [Handover Runbook](https://app.notion.com/p/4230b0b9891f819c8ab8f3feaa367eb1) | Passing the project on |
 
 **People:** Tharun Adithyan (President, project lead) · Medhavi, [@Medhavi14589](https://github.com/Medhavi14589) (web lead) · Mr. Devicharan R (Faculty Advisor) · club email naqaabfilms.mit@manipal.edu
 
-**Other files:** [CONTRIBUTING.md](CONTRIBUTING.md) for coding standards · [BUILDSHEET.md](BUILDSHEET.md) for status and history · [SECURITY.md](SECURITY.md) for reporting a security problem privately
+**Other files:** [CONTRIBUTING.md](CONTRIBUTING.md) for coding standards · [BUILDSHEET.md](BUILDSHEET.md) for design notes and history · [SECURITY.md](SECURITY.md) for reporting a security problem privately

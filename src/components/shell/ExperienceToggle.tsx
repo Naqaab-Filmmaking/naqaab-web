@@ -3,9 +3,11 @@
 import { VenetianMask } from "lucide-react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { animate, motion, useMotionValue, useReducedMotion, useTransform } from "motion/react";
+import { animate, motion, useMotionValue, useTransform } from "motion/react";
+import { useReduceMotion } from "@/lib/useReduceMotion";
 import { useEffect, useRef, useState } from "react";
 import { JoinGateDialog } from "./JoinGateDialog";
+import { T } from "@/components/T";
 
 /**
  * Naqaab ⇄ NQ Picks switch (PRD Changes v1.8), shaped like a date pill: a big knob on one
@@ -27,7 +29,7 @@ const buzz = (p: number | number[]) => {
 
 export function ExperienceToggle({ pathname, member }: { pathname: string; member: boolean }) {
   const router = useRouter();
-  const reduce = useReducedMotion();
+  const reduce = useReduceMotion();
   const picks = pathname.startsWith("/picks");
   const track = useRef<HTMLButtonElement>(null);
   const [travel, setTravel] = useState(132);
@@ -138,12 +140,12 @@ export function ExperienceToggle({ pathname, member }: { pathname: string; membe
       >
         {/* Two-line labels, crossfading as the knob passes */}
         <motion.span style={{ opacity: rightLabel }} className="pointer-events-none absolute inset-y-0 right-4 flex flex-col items-end justify-center text-right leading-none sm:right-5">
-          <span className="text-[14px] font-bold text-paper">Naqaab,</span>
-          <span className="mt-1 text-[11px] font-medium text-ink-300">{member ? "slide for Picks" : "Picks: members"}</span>
+          <span className="text-[14px] font-bold text-paper"><T>Naqaab,</T></span>
+          <span className="mt-1 text-[11px] font-medium text-ink-300"><T>{member ? "slide for Picks" : "Picks: members"}</T></span>
         </motion.span>
         <motion.span style={{ opacity: leftLabel }} className="pointer-events-none absolute inset-y-0 left-4 flex flex-col items-start justify-center leading-none sm:left-5">
-          <span className="text-[14px] font-bold text-gold">NQ Picks,</span>
-          <span className="mt-1 text-[11px] font-medium text-ink-300">film room</span>
+          <span className="text-[14px] font-bold text-gold"><T>NQ Picks,</T></span>
+          <span className="mt-1 text-[11px] font-medium text-ink-300"><T>film room</T></span>
         </motion.span>
 
         {/* Knob */}

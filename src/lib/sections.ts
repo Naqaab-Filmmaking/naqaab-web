@@ -1,15 +1,13 @@
-/**
- * Home section order per audience (PRD Changes v1.1, F1).
- * The left rail reads the same list, so order changes in one place.
- */
+/** The sections of Home. */
 export type SectionId = "hero" | "productions" | "collective" | "events" | "picks" | "gallery" | "team" | "join";
 
 export type Role = "guest" | "member";
 
-const GUEST: SectionId[] = ["hero", "productions", "collective", "events", "picks", "gallery", "team", "join"];
-const MEMBER: SectionId[] = ["hero", "productions", "collective", "events", "gallery", "team"];
-
-export const homeSections = (role: Role) => (role === "member" ? MEMBER : GUEST);
+/** The order until someone changes it in the Studio. The banners ("hero") always come first. The left rail follows it too. */
+export const homeDefaults: Record<Role, SectionId[]> = {
+  guest: ["productions", "collective", "events", "picks", "gallery", "team", "join"],
+  member: ["productions", "collective", "events", "gallery", "team"],
+};
 
 /**
  * Left rail = the sections of Home only (PRD Changes v1.2). NQ Picks lives in the top toggle,

@@ -1,10 +1,12 @@
 /**
- * Film catalogue. Until Sanity is connected, this file is the source of truth.
+ * Film catalogue. The original films. Studio edits show on top of these.
  * Facts come from the club's posters and records. Do not invent loglines:
  * leave `tagline`/`synopsis` undefined until the team provides them.
  *
  * To make a film playable, add its YouTube video ID (the part after `v=`).
  */
+
+import { archive } from "./archive";
 
 export type Credit = { role: string; names: string[] };
 
@@ -14,7 +16,9 @@ export type Film = {
   /** Title in its original script, when the poster uses one. */
   titleNative?: string;
   year: number;
-  origin: "Naqaab Original" | "10DFC 2026";
+  format?: string; // Short Film, Music Video, …
+  published?: string; // YouTube release date, YYYY-MM-DD
+  origin: string; // the collection it belongs to, such as "Naqaab Original"
   language?: string;
   genres?: string[];
   tagline?: string;
@@ -31,12 +35,17 @@ export type Film = {
   note?: string;
 };
 
-export const films: Film[] = [
+const originals: Film[] = [
   {
     slug: "mannpasand",
     title: "Mannpasand",
     year: 2026,
     origin: "Naqaab Original",
+    format: "Short Film",
+    published: "2026-10-08",
+    youtubeId: "yF3ATSiuEF8",
+    runtimeMin: 27,
+    titleNative: "मनपसंद",
     language: "Hindi",
     genres: ["Romance", "Drama"],
     tagline: "Being obeyed is not the same as being chosen.",
@@ -208,12 +217,35 @@ export const films: Film[] = [
   },
 ];
 
-// Helpers are pure: pass the list from `@/lib/cms` (getFilms). The default is this file,
-// which is also the fallback when Sanity isn't configured.
+export const films: Film[] = [...originals, ...archive];
+
+// Helpers are pure: pass the list from `@/lib/cms` (getFilms). The default is this file.
 export const getFilm = (slug: string, list: Film[] = films) => list.find((f) => f.slug === slug);
 
-export const bestOfNaqaab = (list: Film[] = films) =>
-  list.filter((f) => f.bestOf != null).sort((a, b) => a.bestOf! - b.bestOf!);
+/** The films someone is credited on, with what they did. Matches full names only: "Aditi" could be anyone. */
+export const creditsOf = (name: string, list: Film[] = films) =>
+  list
+    .map((film) => ({
+      film,
+      roles: film.credits.filter((c) => name.trim().includes(" ") && c.names.some((n) => n.toLowerCase() === name.trim().toLowerCase())).map((c) => c.role.replace(/ by$/, "")),
+    }))
+    .filter((w) => w.roles.length);
+
+/** Wide art: the film plays on YouTube and has no portrait poster, so its tile shows the 16:9 thumbnail. */
+export const isLandscape = (f: Film) => !!f.youtubeId && !f.poster;
+
+/**
+ * The big top row. Wide thumbnails only, because portrait posters look small in its large tiles:
+ * the board's picks that have one, in their order, then the newest Naqaab Originals to fill it.
+ * A picked film with only a poster joins as soon as it gets a YouTube link and its poster is removed.
+ */
+export const bestOfNaqaab = (list: Film[] = films, fill = 10) => {
+  const picked = list.filter((f) => f.bestOf != null && isLandscape(f)).sort((a, b) => a.bestOf! - b.bestOf!);
+  const newest = list
+    .filter((f) => f.bestOf == null && isLandscape(f) && f.origin === "Naqaab Original")
+    .sort((a, b) => (b.published ?? "").localeCompare(a.published ?? ""));
+  return [...picked, ...newest].slice(0, Math.max(fill, picked.length));
+};
 
 export const latestFilms = (list: Film[] = films) =>
   list.filter((f) => f.latest != null).sort((a, b) => a.latest! - b.latest!);
@@ -222,3 +254,11 @@ export const filmsByOrigin = (origin: Film["origin"], list: Film[] = films) => l
 
 export const directorsOf = (f: Film) =>
   f.credits.find((c) => /direct|a film by/i.test(c.role))?.names ?? [];
+
+/** One or two lines about a film. Without a synopsis it states who made it, from the credits. */
+export function briefOf(f: Film) {
+  if (f.synopsis ?? f.tagline) return (f.synopsis ?? f.tagline)!;
+  const by = directorsOf(f).join(" & ") || f.production;
+  const cast = f.credits.find((c) => /^(cast|starring)$/i.test(c.role))?.names;
+  return `A ${f.origin} film${by ? ` by ${by}` : ""}${cast ? `, starring ${cast.join(", ")}` : ""}`.replace(/\.?$/, ".");
+}

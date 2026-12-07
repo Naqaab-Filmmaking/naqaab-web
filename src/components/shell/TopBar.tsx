@@ -1,51 +1,54 @@
 "use client";
 
-import { Bookmark, LayoutGrid, LogIn, LogOut, UserPlus, UserRound, VenetianMask } from "lucide-react";
+import { Bookmark, LayoutGrid, LogIn, LogOut, UserPlus, UserRound, UsersRound } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "motion/react";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState } from "react";
+import { logout } from "@/app/actions";
 import { SplashLink } from "@/components/motion/Splash";
 import { Logo } from "@/components/ui/Logo";
 import { ExperienceToggle } from "./ExperienceToggle";
-import { logout } from "@/app/actions";
+import { initials } from "@/content/people";
 import { cn } from "@/lib/cn";
+import { T } from "@/components/T";
 
-export type TopBarMember = { name: string; department: string } | null;
-type Panel = "bookmark" | "profile" | null;
+export type TopBarMember = { name: string; role: string } | null;
 
 /**
  * Top bar (PRD Changes v1.3): logo on the left; on the right an iOS-style
  * Naqaab / NQ Picks segmented control, then Prime Video–style icons:
- * Explore Movies (grid), watchlist (bookmark) and the profile avatar, which reveals
- * Member login / Join Naqaab for guests.
+ * Explore Movies (grid) and the avatar, which opens a menu:
+ * profile and account links for members, Member login / Join Naqaab for guests.
  */
 export function TopBar({ member }: { member: TopBarMember }) {
   const pathname = usePathname();
   const { scrollY } = useScroll();
   const [solid, setSolid] = useState(false);
-  const [panel, setPanel] = useState<Panel>(null);
+  const [menu, setMenu] = useState(false);
   const wrap = useRef<HTMLDivElement>(null);
   useMotionValueEvent(scrollY, "change", (y) => setSolid(y > 40));
 
   useEffect(() => {
-    if (!panel) return;
+    if (!menu) return;
+    const close = () => setMenu(false);
     const onDown = (e: MouseEvent) => {
-      if (wrap.current && !wrap.current.contains(e.target as Node)) setPanel(null);
+      if (wrap.current && !wrap.current.contains(e.target as Node)) setMenu(false);
     };
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setPanel(null);
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setMenu(false);
     document.addEventListener("mousedown", onDown);
     document.addEventListener("keydown", onKey);
+    addEventListener("popstate", close); // Back and forward
     return () => {
       document.removeEventListener("mousedown", onDown);
       document.removeEventListener("keydown", onKey);
+      removeEventListener("popstate", close);
     };
-  }, [panel]);
+  }, [menu]);
 
-  const toggle = (p: Panel) => setPanel((cur) => (cur === p ? null : p));
-  const close = () => setPanel(null);
-  const initials = member?.name.split(/\s+/).slice(0, 2).map((p) => p[0]).join("");
+  const close = () => setMenu(false);
   const onMovies = pathname.startsWith("/movies");
+  const Explore = onMovies ? Link : SplashLink; // no splash from a film back to the films
 
   return (
     <header
@@ -66,105 +69,93 @@ export function TopBar({ member }: { member: TopBarMember }) {
           <ExperienceToggle pathname={pathname} member={!!member} />
 
           <div className="flex items-center gap-0.5 sm:gap-1">
-            <SplashLink
+            <Explore
               href="/movies"
-              onClick={(e) => {
-                close();
-                if (onMovies) e.preventDefault(); // already there: no splash
-              }}
+              onClick={close}
               aria-label="Explore Movies"
               title="Explore Movies"
               aria-current={onMovies ? "page" : undefined}
               className={cn(iconCls, onMovies && "bg-white/12 text-paper")}
             >
               <LayoutGrid size={21} strokeWidth={1.8} />
-            </SplashLink>
-            <button
-              onClick={() => toggle("bookmark")}
-              aria-label="Watchlist"
-              title="Watchlist"
-              aria-expanded={panel === "bookmark"}
-              className={cn(iconCls, "hidden sm:grid", panel === "bookmark" && "bg-white/12 text-paper")}
-            >
-              <Bookmark size={21} strokeWidth={1.8} />
-            </button>
+            </Explore>
           </div>
 
           <button
-            onClick={() => toggle("profile")}
-            aria-expanded={panel === "profile"}
-            aria-label={member ? "Account menu" : "Log in or join"}
+            onClick={() => setMenu((m) => !m)}
+            aria-expanded={menu}
+            aria-label={member ? `${initials(member.name)}, your account` : "Log in or join"}
             className={cn(
-              "grid size-10 place-items-center rounded-full text-sm font-bold transition sm:size-11",
-              member ? "bg-gradient-to-br from-gold to-gold-deep text-ink-950" : "bg-gradient-to-br from-[#b4495e] to-[#7a2d55] text-paper",
-              panel === "profile" ? "ring-2 ring-paper ring-offset-2 ring-offset-ink-950" : "hover:ring-2 hover:ring-white/40",
+              "grid size-10 place-items-center rounded-full bg-gradient-to-br text-sm font-bold transition sm:size-11",
+              member ? "from-gold to-gold-deep text-ink-950" : "from-[#b4495e] to-[#7a2d55] text-paper",
+              menu || (member && pathname === "/profile") ? "ring-2 ring-paper ring-offset-2 ring-offset-ink-950" : "hover:ring-2 hover:ring-white/40",
             )}
           >
-            {member ? initials : <UserRound size={21} strokeWidth={1.8} />}
+            {member ? initials(member.name) : <UserRound size={21} strokeWidth={1.8} />}
           </button>
 
           <AnimatePresence>
-            {panel && (
+            {menu && (
               <motion.div
-                key={panel}
                 initial={{ opacity: 0, y: -8, scale: 0.98 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: -6 }}
                 transition={{ duration: 0.18 }}
-                className="absolute right-0 top-[calc(100%+12px)] w-72 origin-top-right rounded-2xl border border-white/10 bg-ink-850/95 p-2 shadow-2xl shadow-black/50 backdrop-blur-xl"
+                className={cn(
+                  "absolute right-0 top-[calc(100%+10px)] max-h-[calc(100dvh-11rem)] origin-top-right overflow-y-auto rounded-2xl border border-white/10 bg-ink-850/95 p-2 shadow-2xl shadow-black/50 backdrop-blur-xl",
+                  member ? "w-56" : "w-72",
+                )}
               >
-                {panel === "bookmark" && (
-                  <div className="p-4">
-                    <p className="font-bold">Your watchlist</p>
-                    <p className="mt-1 text-sm text-ink-400">
-                      {member ? "Save films to watch later. Arriving with NQ Picks." : "Members can save films to watch later."}
+                {member ? (
+                  <div>
+                    <p className="mb-2 border-b border-white/8 px-3 pb-3 pt-2 leading-tight">
+                      <span className="block truncate text-[15px] font-bold">{member.name}</span>
+                      <span className="mt-1 block truncate text-[13px] text-gold">{member.role}</span>
                     </p>
-                    {!member && (
-                      <Link href="/login" onClick={close} className="mt-4 inline-flex text-sm font-semibold text-gold">
-                        Member login →
-                      </Link>
-                    )}
+                    <Link href="/profile" onClick={close} className={itemCls}>
+                      <UserRound size={17} /> <T>Profile</T>
+                    </Link>
+                    <Link href="/watchlist" onClick={close} className={itemCls}>
+                      <Bookmark size={17} /> <T>Watchlist</T>
+                    </Link>
+                    <Link href="/members" onClick={close} className={itemCls}>
+                      <UsersRound size={17} /> <T>Members</T>
+                    </Link>
+                    <div className="my-2 h-px bg-white/8" />
+                    <form
+                      action={() => {
+                        close();
+                        return logout();
+                      }}
+                    >
+                      <button className={itemCls}>
+                        <LogOut size={17} /> <T>Log out</T>
+                      </button>
+                    </form>
+                  </div>
+                ) : (
+                  <div className="p-2">
+                    <Link href="/watchlist" onClick={close} className={itemCls}>
+                      <Bookmark size={17} /> <T>Watchlist</T>
+                    </Link>
+                    <div className="my-2 h-px bg-white/8" />
+                    <p className="px-2 pb-3 pt-1 text-sm text-ink-400"><T>Naqaab members log in here. Not a member yet? Join the waitlist for recruitments.</T></p>
+                    <Link
+                      href="/login"
+                      onClick={close}
+                      className="press flex items-center justify-center gap-2 rounded-xl bg-paper py-3 font-bold text-ink-950 transition hover:bg-white"
+                    >
+                      <LogIn size={17} /> <T>Member login</T>
+                    </Link>
+                    <Link
+                      href="/join"
+                      onClick={close}
+                      className="press mt-2 flex items-center justify-center gap-2 rounded-xl bg-gold py-3 font-bold text-ink-950 transition hover:bg-gold-soft"
+                    >
+                      <UserPlus size={17} /> <T>Join Naqaab</T>
+                    </Link>
                   </div>
                 )}
-                {panel === "profile" &&
-                  (member ? (
-                    <div>
-                      <div className="flex items-center gap-3 px-3 py-3">
-                        <span className="grid size-10 place-items-center rounded-full bg-gradient-to-br from-gold to-gold-deep font-bold text-ink-950">{initials}</span>
-                        <div>
-                          <p className="font-semibold leading-tight">{member.name}</p>
-                          <p className="text-xs text-ink-400">{member.department} · Club member</p>
-                        </div>
-                      </div>
-                      <div className="my-1 h-px bg-white/8" />
-                      <MenuLink href="/picks" icon={<VenetianMask size={17} />} onPick={close} note="Soon">
-                        NQ Picks
-                      </MenuLink>
-                      <form action={logout}>
-                        <button className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm text-ink-300 transition hover:bg-white/6 hover:text-paper">
-                          <LogOut size={17} /> Log out
-                        </button>
-                      </form>
-                    </div>
-                  ) : (
-                    <div className="p-2">
-                      <p className="px-2 pb-3 pt-1 text-sm text-ink-400">Naqaab members log in here. Not a member yet? Join the waitlist for recruitments.</p>
-                      <Link
-                        href="/login"
-                        onClick={close}
-                        className="press flex items-center justify-center gap-2 rounded-xl bg-paper py-3 font-bold text-ink-950 transition hover:bg-white"
-                      >
-                        <LogIn size={17} /> Member login
-                      </Link>
-                      <Link
-                        href="/join"
-                        onClick={close}
-                        className="press mt-2 flex items-center justify-center gap-2 rounded-xl bg-gold py-3 font-bold text-ink-950 transition hover:bg-gold-soft"
-                      >
-                        <UserPlus size={17} /> Join Naqaab
-                      </Link>
-                    </div>
-                  ))}
               </motion.div>
             )}
           </AnimatePresence>
@@ -174,17 +165,5 @@ export function TopBar({ member }: { member: TopBarMember }) {
   );
 }
 
-/**
- * iOS-style segmented control: a frosted track with a raised thumb that springs
- * between the two segments. Picks gets a gold thumb so the mode change is felt.
- */
-function MenuLink({ href, icon, children, onPick, note }: { href: string; icon: ReactNode; children: ReactNode; onPick: () => void; note?: string }) {
-  return (
-    <Link href={href} onClick={onPick} className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-ink-300 transition hover:bg-white/6 hover:text-paper">
-      {icon} {children}
-      {note && <span className="ml-auto rounded-full bg-gold/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-gold">{note}</span>}
-    </Link>
-  );
-}
-
+const itemCls = "flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm text-ink-300 transition hover:bg-white/6 hover:text-paper";
 const iconCls = "grid size-10 place-items-center rounded-full text-paper/85 transition hover:bg-white/8 hover:text-paper sm:size-11";
